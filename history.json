@@ -8482,8 +8482,8 @@
  },
  "2026-11-30": {
   "bugs": {
-   "done": 407,
-   "total": 510
+   "done": 408,
+   "total": 511
   },
   "bugs_by_rca": {
    "empty": {
@@ -8491,8 +8491,8 @@
     "total": 265
    },
    "filled": {
-    "done": 222,
-    "total": 245
+    "done": 223,
+    "total": 246
    }
   },
   "bugs_by_status": {
@@ -8501,8 +8501,8 @@
     "total": 46
    },
    "Done": {
-    "done": 377,
-    "total": 377
+    "done": 378,
+    "total": 378
    },
    "Eng build": {
     "done": 6,
@@ -8540,7 +8540,7 @@
   "bugs_by_team": {
    "MDI_System": {
     "done": 5,
-    "total": 33
+    "total": 36
    },
    "MDT_App": {
     "done": 12,
@@ -8559,8 +8559,8 @@
     "total": 9
    },
    "TS_CPAA": {
-    "done": 323,
-    "total": 343
+    "done": 324,
+    "total": 341
    },
    "TS_FW": {
     "done": 34,
