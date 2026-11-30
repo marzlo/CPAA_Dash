@@ -8483,12 +8483,12 @@
  "2026-11-30": {
   "bugs": {
    "done": 408,
-   "total": 513
+   "total": 514
   },
   "bugs_by_rca": {
    "empty": {
     "done": 185,
-    "total": 266
+    "total": 267
    },
    "filled": {
     "done": 223,
@@ -8534,7 +8534,7 @@
    },
    "To Do": {
     "done": 0,
-    "total": 21
+    "total": 22
    }
   },
   "bugs_by_team": {
@@ -8560,7 +8560,7 @@
    },
    "TS_CPAA": {
     "done": 324,
-    "total": 343
+    "total": 344
    },
    "TS_FW": {
     "done": 34,
@@ -8574,14 +8574,15 @@
   "date": "2026-11-30",
   "pretest": {
    "AA": {
-    "open": 16,
+    "open": 17,
     "open_by_status": {
      "Blocked": 9,
      "In Progress": 5,
      "Ready for integration": 1,
-     "Reopen": 1
+     "Reopen": 1,
+     "To Do": 1
     },
-    "total": 79,
+    "total": 80,
     "unknown": 2
    },
    "CP": {
@@ -8596,15 +8597,15 @@
     "unknown": 2
    },
    "all": {
-    "open": 44,
+    "open": 45,
     "open_by_status": {
      "Blocked": 26,
      "In Progress": 11,
      "Ready for integration": 5,
      "Reopen": 1,
-     "To Do": 1
+     "To Do": 2
     },
-    "total": 166,
+    "total": 167,
     "unknown": 2
    }
   },
