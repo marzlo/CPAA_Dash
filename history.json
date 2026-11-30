@@ -8482,17 +8482,17 @@
  },
  "2026-11-30": {
   "bugs": {
-   "done": 408,
-   "total": 515
+   "done": 409,
+   "total": 517
   },
   "bugs_by_rca": {
    "empty": {
     "done": 185,
-    "total": 268
+    "total": 269
    },
    "filled": {
-    "done": 223,
-    "total": 247
+    "done": 224,
+    "total": 248
    }
   },
   "bugs_by_status": {
@@ -8501,8 +8501,8 @@
     "total": 49
    },
    "Done": {
-    "done": 380,
-    "total": 380
+    "done": 383,
+    "total": 383
    },
    "Eng build": {
     "done": 6,
@@ -8513,8 +8513,8 @@
     "total": 24
    },
    "Monitoring": {
-    "done": 2,
-    "total": 2
+    "done": 1,
+    "total": 1
    },
    "Non-issue": {
     "done": 14,
@@ -8525,8 +8525,8 @@
     "total": 5
    },
    "Ready for test": {
-    "done": 6,
-    "total": 6
+    "done": 5,
+    "total": 5
    },
    "Reopen": {
     "done": 0,
@@ -8534,7 +8534,7 @@
    },
    "To Do": {
     "done": 0,
-    "total": 23
+    "total": 24
    }
   },
   "bugs_by_team": {
@@ -8544,7 +8544,7 @@
    },
    "MDT_App": {
     "done": 12,
-    "total": 39
+    "total": 41
    },
    "MDT_PM": {
     "done": 24,
@@ -8559,7 +8559,7 @@
     "total": 11
    },
    "TS_CPAA": {
-    "done": 324,
+    "done": 325,
     "total": 345
    },
    "TS_FW": {
@@ -8574,15 +8574,15 @@
   "date": "2026-11-30",
   "pretest": {
    "AA": {
-    "open": 18,
+    "open": 20,
     "open_by_status": {
      "Blocked": 9,
      "In Progress": 5,
      "Ready for integration": 1,
      "Reopen": 1,
-     "To Do": 2
+     "To Do": 4
     },
-    "total": 81,
+    "total": 83,
     "unknown": 2
    },
    "CP": {
@@ -8597,20 +8597,20 @@
     "unknown": 2
    },
    "all": {
-    "open": 46,
+    "open": 48,
     "open_by_status": {
      "Blocked": 26,
      "In Progress": 11,
      "Ready for integration": 5,
      "Reopen": 1,
-     "To Do": 3
+     "To Do": 5
     },
-    "total": 168,
+    "total": 170,
     "unknown": 2
    }
   },
   "swe2": {
-   "done": 886,
+   "done": 889,
    "total": 1149
   },
   "swe3": {
