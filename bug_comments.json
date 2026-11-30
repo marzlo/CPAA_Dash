@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-27T04:10:02.972Z",
+  "updated_at": "2026-11-30T06:49:16.638Z",
   "updated_by": "Leyo",
   "comments": {
     "NR1LT-5647": [
@@ -582,6 +582,12 @@
         "text": "問CTC 同事實車上有多少麥克風",
         "by": "Leyo",
         "at": "2026-11-23T02:44:26.636Z"
+      },
+      {
+        "id": "mx2wqriquxwrk",
+        "text": "Blocked by Harman performance (can only be tin), will checked with TS whether we can pass Pre-cert without this",
+        "by": "Leyo",
+        "at": "2026-11-30T06:49:15.986Z"
       }
     ],
     "NR1LT-4712": [
