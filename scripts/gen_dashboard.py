@@ -12607,7 +12607,7 @@ function schComments(id) { return SCHED_NOTES.comments[id] || []; }
 // Tasks that need the real vehicle. Matched by name (letters only, lower-case) so the
 // tag survives a rebuild from a newer workbook and covers every certification round.
 // 'vehicleavailable' added 2026-11-30 (Leyo): the Vehicle Available milestone of each round.
-const SCH_VEH_NAMES = ['itutsiriesiri', 'locationtest', 'vehicleassessment', 'invehicletest', 'vehicleavailable'];
+const SCH_VEH_NAMES = ['itutsiri', 'locationtest', 'vehicleassessment', 'invehicletest', 'vehicleavailable'];
 function schIsVehicle(task) {
   const k = String(task.name || '').toLowerCase().replace(/[^a-z]/g, '');
   return SCH_VEH_NAMES.some(n => k.startsWith(n));

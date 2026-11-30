@@ -74,6 +74,22 @@ def cell_rgb(cell):
     return rgb[-6:].upper()
 
 
+# Words dropped from task names on import (2026-11-30, Leyo): the workbook calls the
+# CarPlay voice test "ITUT & siri&esiri", the dashboard shows "ITUT & siri". Cleaned
+# before ids are made, so the id follows the shown name whether or not the workbook
+# itself is ever edited — and the previous-revision diff cleans its side the same way.
+NAME_DROP = [
+    re.compile(r"\s*[&/,+\uff06\u3001]\s*e-?siri\b", re.I),     # "siri&esiri" -> "siri"
+    re.compile(r"\be-?siri\b\s*[&/,+\uff06\u3001]?\s*", re.I),  # a leading / lone "eSiri"
+]
+
+
+def clean_name(name):
+    for rx in NAME_DROP:
+        name = rx.sub("", name)
+    return re.sub(r"\s{2,}", " ", name).strip(" &/,+")
+
+
 def slug(s):
     s = re.sub(r"[^a-z0-9]+", "-", str(s).lower()).strip("-")
     return s or "x"
@@ -90,7 +106,9 @@ def parse_sheet(ws, feature):
             phase = str(b).strip()
         if not name:
             continue
-        name = str(name).strip()
+        name = clean_name(str(name).strip())
+        if not name:
+            continue
 
         cells = []          # (week index, kind or None, text or None)
         for c in cols:
