@@ -8540,7 +8540,7 @@
   "bugs_by_team": {
    "MDI_System": {
     "done": 5,
-    "total": 39
+    "total": 40
    },
    "MDT_App": {
     "done": 12,
@@ -8560,7 +8560,7 @@
    },
    "TS_CPAA": {
     "done": 325,
-    "total": 343
+    "total": 342
    },
    "TS_FW": {
     "done": 34,
@@ -8614,7 +8614,7 @@
    "total": 1149
   },
   "swe3": {
-   "done": 270,
+   "done": 271,
    "total": 307
   },
   "swe5": {
