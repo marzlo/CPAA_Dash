@@ -8482,17 +8482,17 @@
  },
  "2026-11-30": {
   "bugs": {
-   "done": 409,
+   "done": 412,
    "total": 519
   },
   "bugs_by_rca": {
    "empty": {
     "done": 185,
-    "total": 271
+    "total": 267
    },
    "filled": {
-    "done": 224,
-    "total": 248
+    "done": 227,
+    "total": 252
    }
   },
   "bugs_by_status": {
@@ -8505,16 +8505,16 @@
     "total": 383
    },
    "Eng build": {
-    "done": 6,
-    "total": 6
+    "done": 8,
+    "total": 8
    },
    "In Progress": {
     "done": 0,
-    "total": 24
+    "total": 23
    },
    "Monitoring": {
-    "done": 1,
-    "total": 1
+    "done": 2,
+    "total": 2
    },
    "Non-issue": {
     "done": 14,
@@ -8534,17 +8534,17 @@
    },
    "To Do": {
     "done": 0,
-    "total": 26
+    "total": 24
    }
   },
   "bugs_by_team": {
    "MDI_System": {
-    "done": 5,
-    "total": 42
+    "done": 7,
+    "total": 41
    },
    "MDT_App": {
     "done": 12,
-    "total": 39
+    "total": 40
    },
    "MDT_PM": {
     "done": 24,
@@ -8559,7 +8559,7 @@
     "total": 11
    },
    "TS_CPAA": {
-    "done": 325,
+    "done": 326,
     "total": 343
    },
    "TS_FW": {
@@ -8610,7 +8610,7 @@
    }
   },
   "swe2": {
-   "done": 893,
+   "done": 894,
    "total": 1149
   },
   "swe3": {
