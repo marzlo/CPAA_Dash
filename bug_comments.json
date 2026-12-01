@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T02:34:20.137Z",
+  "updated_at": "2026-12-01T03:09:15.575Z",
   "updated_by": "Leyo",
   "comments": {
     "NR1LT-5647": [
@@ -682,6 +682,14 @@
         "text": "Related to NR1LB-284",
         "by": "Leyo",
         "at": "2026-11-27T04:08:54.357Z"
+      }
+    ],
+    "NR1LT-7722": [
+      {
+        "id": "mx44bo64o7vcb",
+        "text": "請Andrea 看看有沒有軟體面的解決方案",
+        "by": "Leyo",
+        "at": "2026-12-01T03:09:14.908Z"
       }
     ]
   }
