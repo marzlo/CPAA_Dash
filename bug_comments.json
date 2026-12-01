@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T03:50:06.303Z",
+  "updated_at": "2026-12-01T07:22:31.925Z",
   "updated_by": "Leyo",
   "comments": {
     "NR1LT-5647": [
@@ -648,12 +648,6 @@
         "text": "Related to NR1LB-220",
         "by": "Leyo",
         "at": "2026-11-27T04:04:51.793Z"
-      },
-      {
-        "id": "mx45pbm4xd11t",
-        "text": "NR1LT-7348 is linked to NR1LB-220. However, they appear to be tracking different issues. NR1LT-7348 needs to be linked to the correct Harman ticket.\nNR1LT-7348: Concerns a fixed 100 ms sleep in AAudioServiceEndpointMMAP::close(), which occurs during the audio playback termination phase.\nNR1LB-220: Concerns the execution time of requestHarmanAudioSetup, which occurs during the audio playback initiation phase.",
-        "by": "Leyo",
-        "at": "2026-12-01T03:47:51.436Z"
       }
     ],
     "NR1LT-7367": [
