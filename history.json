@@ -8621,5 +8621,147 @@
    "done": 101,
    "total": 119
   }
+ },
+ "2026-12-01": {
+  "bugs": {
+   "done": 412,
+   "total": 519
+  },
+  "bugs_by_rca": {
+   "empty": {
+    "done": 185,
+    "total": 267
+   },
+   "filled": {
+    "done": 227,
+    "total": 252
+   }
+  },
+  "bugs_by_status": {
+   "Blocked": {
+    "done": 0,
+    "total": 51
+   },
+   "Done": {
+    "done": 383,
+    "total": 383
+   },
+   "Eng build": {
+    "done": 8,
+    "total": 8
+   },
+   "In Progress": {
+    "done": 0,
+    "total": 22
+   },
+   "Monitoring": {
+    "done": 2,
+    "total": 2
+   },
+   "Non-issue": {
+    "done": 14,
+    "total": 14
+   },
+   "Ready for integration": {
+    "done": 0,
+    "total": 5
+   },
+   "Ready for test": {
+    "done": 5,
+    "total": 5
+   },
+   "Reopen": {
+    "done": 0,
+    "total": 5
+   },
+   "To Do": {
+    "done": 0,
+    "total": 24
+   }
+  },
+  "bugs_by_team": {
+   "MDI_System": {
+    "done": 7,
+    "total": 39
+   },
+   "MDT_App": {
+    "done": 12,
+    "total": 39
+   },
+   "MDT_PM": {
+    "done": 24,
+    "total": 38
+   },
+   "MDT_Sys_QA": {
+    "done": 4,
+    "total": 5
+   },
+   "MDT_System": {
+    "done": 3,
+    "total": 11
+   },
+   "TS_CPAA": {
+    "done": 326,
+    "total": 346
+   },
+   "TS_FW": {
+    "done": 34,
+    "total": 38
+   },
+   "Unknown": {
+    "done": 2,
+    "total": 3
+   }
+  },
+  "date": "2026-12-01",
+  "pretest": {
+   "AA": {
+    "open": 22,
+    "open_by_status": {
+     "Blocked": 10,
+     "In Progress": 4,
+     "Ready for integration": 1,
+     "Reopen": 1,
+     "To Do": 6
+    },
+    "total": 85,
+    "unknown": 2
+   },
+   "CP": {
+    "open": 34,
+    "open_by_status": {
+     "Blocked": 20,
+     "In Progress": 9,
+     "Ready for integration": 4,
+     "To Do": 1
+    },
+    "total": 96,
+    "unknown": 2
+   },
+   "all": {
+    "open": 50,
+    "open_by_status": {
+     "Blocked": 27,
+     "In Progress": 10,
+     "Ready for integration": 5,
+     "Reopen": 1,
+     "To Do": 7
+    },
+    "total": 172,
+    "unknown": 2
+   }
+  },
+  "swe2": {
+   "done": 894,
+   "total": 1149
+  },
+  "swe3": {
+   "done": 271,
+   "total": 307
+  },
+  "swe5": {
+   "done": 101,
+   "total": 119
+  }
  }
 }
