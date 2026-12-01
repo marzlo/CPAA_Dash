@@ -189,6 +189,8 @@ TEAM_MAP = {
     # grouped bug view.
     'Afzal Amanullah': 'MDI_System',
     'Hemanth Rag S': 'MDI_System',
+    # Added per user confirmation (2026-12-01).
+    '陈璐瑶': 'TS_CPAA',
 }
 
 # Per-assignee team corrections made from the dashboard itself and committed back to
