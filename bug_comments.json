@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T07:22:31.925Z",
+  "updated_at": "2026-12-02T08:44:25.244Z",
   "updated_by": "Leyo",
   "comments": {
     "NR1LT-5647": [
@@ -504,6 +504,12 @@
         "text": "Related to ICS powerdown. \nSantosh said Harman will release in R8 (Feb 8, 2027). but CPAA pretest have to finish before Dec 31, 2026",
         "by": "Leyo",
         "at": "2026-11-27T01:32:55.913Z"
+      },
+      {
+        "id": "mx5vqjksxkv9z",
+        "text": "CPAA Pretest will do power off/on for ignition cycle.​\n\nVehicle assessment will perform in March​",
+        "by": "Leyo",
+        "at": "2026-12-02T08:44:24.604Z"
       }
     ],
     "NR1LT-7643": [
