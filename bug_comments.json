@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T08:44:25.244Z",
+  "updated_at": "2026-12-03T01:07:19.548Z",
   "updated_by": "Leyo",
   "comments": {
     "NR1LT-5647": [
@@ -606,6 +606,12 @@
         "text": "> MT1 also needs the uplink gain update from the Harman ECNR tuning, expected by the end of January 2027 (see NR1LT-7576).\n\nSubbu mentioned that the in-vehicle ITU-T issue cannot be resolved until January 2027. However, this ticket concerns bench certification and should be tracked independently with high priority.\n\nThe current low microphone input level is already affecting the user experience. Therefore, it should be considered not only a performance issue but also a functional issue.\n\nThe AA specification explicitly requires a minimum microphone input level of 2,500 RMS. The microphone gain needs to be adjusted ahead of the ECNR tuning schedule to ensure that bench certification can be passed.\n\n**Note:** Based on our experience, typical projects can achieve an input level of 3,000 RMS, whereas our current measurement is only 2,000 RMS.",
         "by": "Leyo",
         "at": "2026-12-01T03:50:05.650Z"
+      },
+      {
+        "id": "mx6uukg7x7gg8",
+        "text": "Now Harman ask Cerence for providing the tuning file to pass the test case",
+        "by": "Leyo",
+        "at": "2026-12-03T01:07:18.919Z"
       }
     ],
     "NR1LT-4712": [
