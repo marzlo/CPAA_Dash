@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T01:59:07.993Z",
+  "updated_at": "2026-12-03T02:02:04.329Z",
   "updated_by": "Leyo",
   "comments": {
     "NR1LT-5647": [
@@ -538,6 +538,12 @@
         "text": "請Frank查明需求",
         "by": "Leyo",
         "at": "2026-11-27T03:06:49.079Z"
+      },
+      {
+        "id": "mx6wsz2b5jsyl",
+        "text": "Blocked by NR1LB-291",
+        "by": "Leyo",
+        "at": "2026-12-03T02:02:03.779Z"
       }
     ],
     "NR1LT-5217": [
