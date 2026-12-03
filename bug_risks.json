@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-01T03:48:04.494Z",
+  "updated_at": "2026-12-03T02:01:47.001Z",
   "updated_by": "Leyo",
   "risks": {
     "NR1LT-7747": {
@@ -148,7 +148,7 @@
     "NR1LT-7723": {
       "by": "Leyo",
       "at": "2026-12-01T02:57:25.660Z",
-      "label": "Must have"
+      "label": "Harman dependency"
     }
   }
 }
