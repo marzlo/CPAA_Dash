@@ -8911,7 +8911,7 @@
  },
  "2026-12-03": {
   "bugs": {
-   "done": 425,
+   "done": 426,
    "total": 526
   },
   "bugs_by_rca": {
@@ -8920,7 +8920,7 @@
     "total": 257
    },
    "filled": {
-    "done": 240,
+    "done": 241,
     "total": 269
    }
   },
@@ -8955,11 +8955,11 @@
    },
    "Ready for integration": {
     "done": 0,
-    "total": 12
+    "total": 11
    },
    "Ready for test": {
-    "done": 15,
-    "total": 15
+    "done": 16,
+    "total": 16
    },
    "Reopen": {
     "done": 0,
@@ -8992,7 +8992,7 @@
     "total": 9
    },
    "TS_CPAA": {
-    "done": 340,
+    "done": 341,
     "total": 364
    },
    "TS_FW": {
@@ -9011,11 +9011,11 @@
   "date": "2026-12-03",
   "pretest": {
    "AA": {
-    "open": 20,
+    "open": 19,
     "open_by_status": {
      "Blocked": 11,
      "In Progress": 6,
-     "Ready for integration": 3
+     "Ready for integration": 2
     },
     "total": 85,
     "unknown": 2
@@ -9032,11 +9032,11 @@
     "unknown": 2
    },
    "all": {
-    "open": 43,
+    "open": 42,
     "open_by_status": {
      "Blocked": 28,
      "In Progress": 8,
-     "Ready for integration": 6,
+     "Ready for integration": 5,
      "To Do": 1
     },
     "total": 172,
