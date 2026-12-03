@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03T01:07:19.548Z",
+  "updated_at": "2026-12-03T01:59:07.993Z",
   "updated_by": "Leyo",
   "comments": {
     "NR1LT-5647": [
@@ -708,6 +708,14 @@
         "text": "請Andrea 看看有沒有軟體面的解決方案",
         "by": "Leyo",
         "at": "2026-12-01T03:09:14.908Z"
+      }
+    ],
+    "NR1LT-7373": [
+      {
+        "id": "mx6wp6zwashmm",
+        "text": "Now wait for Dec 8 to restest it",
+        "by": "Leyo",
+        "at": "2026-12-03T01:59:07.436Z"
       }
     ]
   }
