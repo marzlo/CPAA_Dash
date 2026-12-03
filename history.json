@@ -8927,7 +8927,7 @@
   "bugs_by_status": {
    "Blocked": {
     "done": 0,
-    "total": 51
+    "total": 52
    },
    "Done": {
     "done": 386,
@@ -8939,7 +8939,7 @@
    },
    "In Progress": {
     "done": 0,
-    "total": 16
+    "total": 15
    },
    "Monitoring": {
     "done": 2,
@@ -9023,8 +9023,8 @@
    "CP": {
     "open": 29,
     "open_by_status": {
-     "Blocked": 20,
-     "In Progress": 4,
+     "Blocked": 21,
+     "In Progress": 3,
      "Ready for integration": 4,
      "To Do": 1
     },
@@ -9034,8 +9034,8 @@
    "all": {
     "open": 43,
     "open_by_status": {
-     "Blocked": 27,
-     "In Progress": 9,
+     "Blocked": 28,
+     "In Progress": 8,
      "Ready for integration": 6,
      "To Do": 1
     },
