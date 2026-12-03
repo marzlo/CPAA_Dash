@@ -9131,6 +9131,25 @@ function traceOwnerNameOptions(owners, assignees) {
     .map(n => `<option value="${esc(n)}"></option>`).join('');
 }
 
+// The per-assignee table body. Drawn from a helper so it can be redrawn once the live
+// notes file has been read (its N/A marks change the covered counts).
+function traceAssigneeRowsHtml(assignees) {
+  return assignees.map(a => `
+            <tr class="trace-assignee-row" data-assignee="${esc(a.name)}">
+              <td>${esc(a.name)}</td>
+              <td>${a.s2}</td>
+              <td>${a.done} / ${a.s2}</td>
+              <td>${a.cov}</td>
+              <td>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <div class="trace-meter"><div style="width:${a.pct}%"></div></div>
+                  <span style="font-variant-numeric:tabular-nums;">${a.pct}%</span>
+                </div>
+              </td>
+              <td>${a.s3 ? `${a.s3done} / ${a.s3}` : '—'}</td>
+            </tr>`).join('');
+}
+
 function traceOwnerRowsHtml(owners) {
   return owners.map(o => `
     <tr class="trace-owner-row" data-owner="${esc(o.owner)}">
@@ -9178,7 +9197,7 @@ function renderTraceabilityPanel() {
   // is re-read; `slices` and `owners` below always hold the latest.
   let slices = traceSlices(rows);
   let owners = traceOwnerStats(slices);
-  const assignees = traceAssigneeStats(rows);
+  let assignees = traceAssigneeStats(rows);
   const covPct = totals.s2 ? Math.round(totals.cov / totals.s2 * 100) : 0;
   const donePct = totals.s3 ? Math.round(totals.s3done / totals.s3 * 100) : 0;
 
@@ -9200,9 +9219,9 @@ function renderTraceabilityPanel() {
       </div>
       <div class="stat-tile">
         <div class="label">${esc(t('trace_tile_covered'))}</div>
-        <div class="value">${totals.cov}</div>
-        <div class="sub">${esc(t('trace_tile_sub_cover', covPct, totals.s2 - totals.cov))}</div>
-        <div class="meter"><div style="width:${covPct}%"></div></div>
+        <div class="value" id="traceTileCov">${totals.cov}</div>
+        <div class="sub" id="traceTileCovSub">${esc(t('trace_tile_sub_cover', covPct, totals.s2 - totals.cov))}</div>
+        <div class="meter"><div id="traceTileCovMeter" style="width:${covPct}%"></div></div>
       </div>
       <div class="stat-tile">
         <div class="label">${esc(t('trace_tile_swe3'))}</div>
@@ -9241,20 +9260,7 @@ function renderTraceabilityPanel() {
             <th>${esc(t('trace_th_swe2done'))}</th><th>${esc(t('trace_th_covered'))}</th>
             <th>${esc(t('trace_th_coverage'))}</th><th>${esc(t('trace_th_swe3done'))}</th>
           </tr></thead>
-          <tbody>${assignees.map(a => `
-            <tr class="trace-assignee-row" data-assignee="${esc(a.name)}">
-              <td>${esc(a.name)}</td>
-              <td>${a.s2}</td>
-              <td>${a.done} / ${a.s2}</td>
-              <td>${a.cov}</td>
-              <td>
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <div class="trace-meter"><div style="width:${a.pct}%"></div></div>
-                  <span style="font-variant-numeric:tabular-nums;">${a.pct}%</span>
-                </div>
-              </td>
-              <td>${a.s3 ? `${a.s3done} / ${a.s3}` : '—'}</td>
-            </tr>`).join('')}</tbody>
+          <tbody id="traceAssigneeStatsBody">${traceAssigneeRowsHtml(assignees)}</tbody>
         </table>
       </div>
       </details>
@@ -9518,6 +9524,20 @@ function renderTraceabilityPanel() {
     owners = traceOwnerStats(slices);
     const body = document.getElementById('traceOwnerStatsBody');
     if (body) body.innerHTML = traceOwnerRowsHtml(owners);
+    // The assignee table and the "covered" tile count N/A marks too, so they are redrawn
+    // with the owner table — otherwise marks committed after the last deploy only show
+    // up in the owner views until the next rebuild.
+    assignees = traceAssigneeStats(rows);
+    const aBody = document.getElementById('traceAssigneeStatsBody');
+    if (aBody) aBody.innerHTML = traceAssigneeRowsHtml(assignees);
+    const tot = traceTotals(rows);
+    const pct = tot.s2 ? Math.round(tot.cov / tot.s2 * 100) : 0;
+    const covEl = document.getElementById('traceTileCov');
+    if (covEl) covEl.textContent = tot.cov;
+    const covSub = document.getElementById('traceTileCovSub');
+    if (covSub) covSub.textContent = t('trace_tile_sub_cover', pct, tot.s2 - tot.cov);
+    const covMeter = document.getElementById('traceTileCovMeter');
+    if (covMeter) covMeter.style.width = pct + '%';
     const countEl = document.getElementById('traceOwnerCount');
     if (countEl) countEl.textContent = t('trace_tile_sub_owner', owners.length);
     const names = owners.map(o => o.owner);
@@ -9708,13 +9728,15 @@ function renderTraceabilityPanel() {
     groupsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  panel.querySelectorAll('.trace-assignee-row').forEach(tr => {
-    tr.addEventListener('click', () => {
-      assigneeSel.value = tr.dataset.assignee;
-      ownerSel.value = '';
-      renderGroups();
-      groupsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+  // Delegated too: the assignee table body is redrawn when the notes file is re-read.
+  const assigneeTbody = document.getElementById('traceAssigneeStatsBody');
+  if (assigneeTbody) assigneeTbody.addEventListener('click', e => {
+    const tr = e.target.closest('.trace-assignee-row');
+    if (!tr) return;
+    assigneeSel.value = tr.dataset.assignee;
+    ownerSel.value = '';
+    renderGroups();
+    groupsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }
 
