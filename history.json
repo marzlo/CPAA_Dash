@@ -9645,7 +9645,7 @@
  },
  "2026-12-08": {
   "bugs": {
-   "done": 458,
+   "done": 459,
    "total": 566
   },
   "bugs_by_rca": {
@@ -9654,7 +9654,7 @@
     "total": 275
    },
    "filled": {
-    "done": 267,
+    "done": 268,
     "total": 291
    }
   },
@@ -9668,8 +9668,8 @@
     "total": 412
    },
    "Eng build": {
-    "done": 5,
-    "total": 5
+    "done": 6,
+    "total": 6
    },
    "In Progress": {
     "done": 0,
@@ -9697,7 +9697,7 @@
    },
    "Reopen": {
     "done": 0,
-    "total": 3
+    "total": 2
    },
    "To Do": {
     "done": 0,
@@ -9710,7 +9710,7 @@
     "total": 29
    },
    "MDT_App": {
-    "done": 12,
+    "done": 13,
     "total": 50
    },
    "MDT_PM": {
@@ -9752,25 +9752,23 @@
     "unknown": 2
    },
    "CP": {
-    "open": 34,
+    "open": 33,
     "open_by_status": {
      "Blocked": 18,
      "In Progress": 13,
      "Ready for integration": 1,
-     "Reopen": 1,
      "To Do": 1
     },
     "total": 108,
     "unknown": 2
    },
    "all": {
-    "open": 48,
+    "open": 47,
     "open_by_status": {
      "Blocked": 24,
      "In Progress": 18,
      "Need info": 2,
      "Ready for integration": 2,
-     "Reopen": 1,
      "To Do": 1
     },
     "total": 188,
