@@ -2631,6 +2631,8 @@ const STRINGS = {
   pts_title: { zh: (d, c) => `Pretest Bug Summary(${d},危險線 ${c})`, en: (d, c) => `Pretest bug summary (${d}, danger line ${c})` },
   pts_cutoff: { zh: '危險日期(晚於此日即危險)', en: 'Danger date (later = at risk)' },
   pts_copy: { zh: '📋 複製', en: '📋 Copy' },
+  pts_lang: { zh: '語言', en: 'Language' },
+  pts_lang_both: { zh: '中英對照', en: '中文 + English' },
   pts_copied: { zh: '已複製 — 到「📝 整體現狀」按 Edit 貼上即可保留格式', en: 'Copied — paste into 📝 Summary → Edit to keep the formatting' },
   pts_caption: { zh: '依目前看板的日期、Risk 標記與備註即時產生,範圍是所有未完成的 pretest bug(不受上方篩選影響)。', en: 'Built live from the board dates, risk marks and notes, over every open pretest bug (the board filters do not apply).' },
   pts_h_overall: { zh: n => `整體:未完成 ${n} 張`, en: n => `Overall: ${n} open` },
@@ -10565,6 +10567,23 @@ function ptgSummaryRender(cutoff) {
   return { html, text };
 }
 
+// The summary can be written in Chinese, English, or both (Chinese block, then English),
+// independent of the page language. LANG is switched only while the text is built.
+function ptgSummaryInLang(cutoff, lang) {
+  const keep = LANG;
+  try { LANG = lang; return ptgSummaryRender(cutoff); } finally { LANG = keep; }
+}
+function ptgSummaryFor(cutoff, mode) {
+  if (mode !== 'both') return ptgSummaryInLang(cutoff, mode === 'en' ? 'en' : 'zh');
+  const zh = ptgSummaryInLang(cutoff, 'zh'), en = ptgSummaryInLang(cutoff, 'en');
+  return { html: zh.html + '<hr>' + en.html, text: zh.text + '\n\n----------\n\n' + en.text };
+}
+function ptgSummaryLangPref() {
+  let v = null;
+  try { v = localStorage.getItem('cpaaPtSummaryLang'); } catch (e) { /* no storage */ }
+  return ['zh', 'en', 'both'].includes(v) ? v : (LANG === 'en' ? 'en' : 'zh');
+}
+
 function ptgOpenSummary(ctx) {
   document.querySelectorAll('.ptb-modal').forEach(m => m.remove());
   const modal = document.createElement('div');
@@ -10575,6 +10594,9 @@ function ptgOpenSummary(ctx) {
     <div class="ptg-controls">
       <span class="lbl">${esc(t('pts_cutoff'))}</span>
       <input type="date" data-pts-cutoff value="${esc(ptgCutoff())}">
+      <span class="lbl">${esc(t('pts_lang'))}</span>
+      <select data-pts-lang>${[['zh', '中文'], ['en', 'English'], ['both', t('pts_lang_both')]].map(([v, n]) =>
+        `<option value="${v}"${ptgSummaryLangPref() === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
       <button type="button" class="btn small primary" data-pts-copy>${esc(t('pts_copy'))}</button>
       <span class="save-state" data-pts-state></span>
     </div>
@@ -10585,13 +10607,19 @@ function ptgOpenSummary(ctx) {
   let cur = null;
   const draw = () => {
     ptgUse(ctx);
-    cur = ptgSummaryRender(modal.querySelector('[data-pts-cutoff]').value || ptgCutoff());
+    cur = ptgSummaryFor(modal.querySelector('[data-pts-cutoff]').value || ptgCutoff(),
+                        modal.querySelector('[data-pts-lang]').value);
     modal.querySelector('.pts-body').innerHTML = cur.html;
   };
   const close = () => { document.removeEventListener('keydown', onEsc); modal.remove(); };
   const onEsc = ev => { if (ev.key === 'Escape') close(); };
   document.addEventListener('keydown', onEsc);
   modal.addEventListener('change', ev => {
+    if (ev.target.matches('[data-pts-lang]')) {
+      try { localStorage.setItem('cpaaPtSummaryLang', ev.target.value); } catch (e) { /* no storage */ }
+      draw();
+      return;
+    }
     if (!ev.target.matches('[data-pts-cutoff]')) return;
     const v = ev.target.value;
     if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { try { localStorage.setItem('cpaaPtCutoff', v); } catch (e) { /* no storage */ } }
