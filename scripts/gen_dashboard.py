@@ -487,6 +487,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                     -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
   .ptb-card .note .who { color: var(--muted); font-size: 11px; }
   .ptb-card .note.empty { color: var(--muted); font-style: italic; }
+  .ptb-card .blk { font-size: 11px; color: var(--text-secondary); }
+  .ptb-group { border: 1px solid var(--border); border-radius: 8px; padding: 6px; display: flex; flex-direction: column;
+               gap: 6px; cursor: grab; background: color-mix(in srgb, var(--series-cp) 7%, transparent); }
+  .ptb-group:hover { border-color: var(--series-cp); }
+  .ptb-group.dragging { opacity: .4; }
+  .ptb-group-hd { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); display: flex;
+                  justify-content: space-between; align-items: center; gap: 6px; padding: 0 2px; overflow-wrap: anywhere; }
+  .ptb-group-hd .n { font-weight: 400; color: var(--muted); flex: none; }
+  .ptb-group .ptb-card { cursor: pointer; }
   .ptb-risk-btn.on { border-color: var(--critical); color: var(--critical); }
   .pts-dialog .pts-body { max-height: 66vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;
                           padding: 4px 14px; background: var(--page); font-size: 13px; }
@@ -2592,6 +2601,9 @@ const STRINGS = {
   ptb_add_need_date: { zh: '請先選一個日期', en: 'Pick a date first' },
   ptb_add_exists: { zh: d => `${d} 已經有了`, en: d => `${d} already exists` },
   ptb_drop_here: { zh: '拖曳卡片到這裡', en: 'Drop cards here' },
+  ptb_group_head: { zh: k => `Blocked by ${k}`, en: k => `Blocked by ${k}` },
+  ptb_group_tip: { zh: '同一張 NR1LB 票擋住的 Blocked 卡片;拖這一組會整組一起移動。要單獨移一張,點開卡片用「看板日期」改。',
+                   en: 'Blocked cards held up by the same NR1LB ticket; dragging the group moves all of them. To move one card on its own, open it and change its board date.' },
   ptb_del_lane: { zh: '刪除這個日期', en: 'Delete this date' },
   ptb_edit_lane: { zh: '修改說明', en: 'Edit label' },
   ptb_edit_prompt: { zh: d => `${d} 的說明:`, en: d => `Label for ${d}:` },
@@ -10155,11 +10167,48 @@ function ptgRiskNoteHtml(key) {
   const flat = String(c.text || '').replace(/\s+/g, ' ').trim();
   return `<div class="note">${esc(flat)} <span class="who">— ${esc(c.by || '?')} · ${esc((c.at || '').slice(5, 10).replace('-', '/'))}</span></div>`;
 }
-function ptgCardHtml(r) {
+// Blocked cards whose Jira links say "is blocked by" the same NR1LB ticket(s) are drawn as
+// one group per column, and dragging the group moves every card in it.
+function ptgBlockers(r) {
+  if (!r.known || r.done || !/blocked/i.test(r.status || '')) return [];
+  const out = new Map();
+  ((ptTicket(r.key) || {}).lk || []).forEach(l => {
+    if (l && typeof l === 'object' && /^NR1LB-\d+$/.test(l.k || '') && /blocked by/i.test(l.r || '')) out.set(l.k, l.s || '');
+  });
+  return [...out.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }))
+    .map(([k, st]) => ({ k, s: st }));
+}
+function ptgGroupKey(r) { return ptgBlockers(r).map(b => b.k).join(' + '); }
+// A column's cards in their sorted order, with each set of 2+ cards that share the same
+// blocker(s) folded into one item at the position of its first card.
+function ptgLaneItems(cards) {
+  const byKey = new Map();
+  cards.forEach(r => { const g = ptgGroupKey(r); if (g) byKey.set(g, (byKey.get(g) || []).concat([r])); });
+  const items = [], placed = new Set();
+  cards.forEach(r => {
+    const g = ptgGroupKey(r);
+    if (g && byKey.get(g).length > 1) {
+      if (placed.has(g)) return;
+      placed.add(g);
+      items.push({ group: { key: g, blockers: ptgBlockers(r), cards: byKey.get(g) } });
+    } else items.push({ card: r });
+  });
+  return items;
+}
+function ptgGroupHtml(g) {
+  const names = g.blockers.map(b => b.k + (b.s ? ` (${b.s})` : '')).join(' + ');
+  return `<div class="ptb-group" draggable="true" data-ptb-group="${esc(g.cards.map(r => r.key).join(','))}" title="${esc(t('ptb_group_tip'))}">
+    <div class="ptb-group-hd"><span>🔗 ${esc(t('ptb_group_head', names))}</span><span class="n">${g.cards.length}</span></div>
+    ${g.cards.map(r => ptgCardHtml(r, true)).join('')}
+  </div>`;
+}
+function ptgCardHtml(r, inGroup) {
   const risk = bugIsRisk(r.key);
-  return `<div class="ptb-card${r.known && r.done ? ' done' : ''}${risk ? ' risk' : ''}" draggable="true" tabindex="0" role="button"
+  const bl = inGroup ? [] : ptgBlockers(r);
+  return `<div class="ptb-card${r.known && r.done ? ' done' : ''}${risk ? ' risk' : ''}" draggable="${inGroup ? 'false' : 'true'}" tabindex="0" role="button"
       data-ptb-card="${esc(r.key)}" title="${esc(r.summary)}">
     <div class="k">${esc(r.key)}${bugFlagBadge(r.key)}</div>
+    ${bl.length ? `<div class="blk">🔗 ${esc(t('ptb_group_head', bl.map(b => b.k).join(' + ')))}</div>` : ''}
     <div class="who">👤 ${esc(ptgWho(r))}</div>
     <div class="st">${ptgStatusBadge(r)}${PTG_ACTIVE.kind === 'bug' && r.pretest ? `<span class="badge pt-chip">Pretest</span>` : ''}</div>
     ${risk ? ptgRiskNoteHtml(r.key) : ''}
@@ -10187,7 +10236,7 @@ function ptgLaneHtml(lane, cards) {
       <button type="button" class="ic" data-ptb-del-lane="${esc(date)}" title="${esc(t('ptb_del_lane'))}">✕</button>` : ''}
     </div>
     <div class="ptb-lane-body" data-ptb-drop="${esc(date)}">
-      ${cards.length ? cards.map(ptgCardHtml).join('') : `<div class="ptb-hint">${esc(t('ptb_drop_here'))}</div>`}
+      ${cards.length ? ptgLaneItems(cards).map(it => it.group ? ptgGroupHtml(it.group) : ptgCardHtml(it.card)).join('') : `<div class="ptb-hint">${esc(t('ptb_drop_here'))}</div>`}
     </div>
   </div>`;
 }
@@ -10207,7 +10256,7 @@ function ptgText(cols) {
     if (!c.cards.length) return;
     const name = c.lane ? `${c.lane.date}${c.lane.label ? ' ' + c.lane.label : ''}` : t('ptb_unplanned');
     out.push('', `■ ${name} (${c.cards.length})`);
-    c.cards.forEach(r => out.push(`  - ${bugIsRisk(r.key) ? '⚠' + (bugRiskLabel(r.key) ? '[' + bugRiskLabel(r.key) + ']' : '') + ' ' : ''}${r.key} [${r.known ? r.status : '?'}] ${r.assignee || '—'} · ${r.summary}`));
+    c.cards.forEach(r => out.push(`  - ${bugIsRisk(r.key) ? '⚠' + (bugRiskLabel(r.key) ? '[' + bugRiskLabel(r.key) + ']' : '') + ' ' : ''}${r.key} [${r.known ? r.status : '?'}]${ptgGroupKey(r) ? ' 🔗' + ptgGroupKey(r) : ''} ${r.assignee || '—'} · ${r.summary}`));
   });
   return out.join('\n');
 }
@@ -10657,22 +10706,25 @@ function ptGroupMount(box, kind) {
   PTB_REDRAW[ctx.kind] = () => { if (box.isConnected) redrawAll(); };
 
   // Moves a card on screen at once, then saves; a failed save puts it back.
-  async function moveCard(key, date) {
-    const before = ptgLaneOf(key);
-    if (before === date) return true;
-    const setLocal = d => {
+  // Several cards (a blocker group) go in one commit.
+  async function moveCards(keys, date) {
+    const todo = keys.filter(k => ptgLaneOf(k) !== date);
+    if (!todo.length) return true;
+    const before = new Map(todo.map(k => [k, ptgLaneOf(k)]));
+    const setLocal = pick => {
       PT_DL.cards = Object.assign({}, PT_DL.cards);
-      if (d) PT_DL.cards[key] = d; else delete PT_DL.cards[key];
+      todo.forEach(k => { const d = pick(k); if (d) PT_DL.cards[k] = d; else delete PT_DL.cards[k]; });
     };
-    setLocal(date);
+    setLocal(() => date);
     draw();
     setState(t('ptb_saving'));
-    const ok = await ptDlCommit(s => { if (date) s.cards[key] = date; else delete s.cards[key]; });
-    if (!ok) { setLocal(before); setState(''); } else setState(t('ptb_saved'));
+    const ok = await ptDlCommit(s => todo.forEach(k => { if (date) s.cards[k] = date; else delete s.cards[k]; }));
+    if (!ok) { setLocal(k => before.get(k)); setState(''); } else setState(t('ptb_saved'));
     draw();
     if (ok) ptbSyncOthers(ctx.kind);
     return ok;
   }
+  const moveCard = (key, date) => moveCards([key], date);
   async function laneChange(apply) {
     setState(t('ptb_saving'));
     const ok = await ptDlCommit(apply);
@@ -10755,19 +10807,21 @@ function ptGroupMount(box, kind) {
   });
 
   // Drag and drop between columns.
+  // dragKey holds the keys being dragged: one card, or every card of a blocker group.
   let dragKey = null;
   const clearOver = except => box.querySelectorAll('.ptb-lane-body.over').forEach(el => { if (el !== except) el.classList.remove('over'); });
+  const dragEl = e => e.target.closest && (e.target.closest('[data-ptb-card][draggable="true"]') || e.target.closest('[data-ptb-group]'));
   on(box, 'dragstart', e => {
-    const card = e.target.closest && e.target.closest('[data-ptb-card]');
-    if (!card) return;
-    dragKey = card.dataset.ptbCard;
+    const el = dragEl(e);
+    if (!el) return;
+    dragKey = el.dataset.ptbGroup ? el.dataset.ptbGroup.split(',') : [el.dataset.ptbCard];
     e.dataTransfer.effectAllowed = 'move';
-    try { e.dataTransfer.setData('text/plain', dragKey); } catch (err) { /* old browsers */ }
-    card.classList.add('dragging');
+    try { e.dataTransfer.setData('text/plain', dragKey.join(',')); } catch (err) { /* old browsers */ }
+    el.classList.add('dragging');
   });
   on(box, 'dragend', e => {
-    const card = e.target.closest && e.target.closest('[data-ptb-card]');
-    if (card) card.classList.remove('dragging');
+    const el = dragEl(e);
+    if (el) el.classList.remove('dragging');
     clearOver(null);
     dragKey = null;
   });
@@ -10789,9 +10843,9 @@ function ptGroupMount(box, kind) {
     if (!drop) return;
     e.preventDefault();
     clearOver(null);
-    const key = dragKey || e.dataTransfer.getData('text/plain');
+    const keys = dragKey || (e.dataTransfer.getData('text/plain') || '').split(',').filter(Boolean);
     dragKey = null;
-    if (key) moveCard(key, drop.dataset.ptbLane);
+    if (keys.length) moveCards(keys, drop.dataset.ptbLane);
   });
 
   // The detail dialog lives on <body>, so no column's scroll box can clip it.

@@ -80,7 +80,10 @@ def linked_keys(row):
         return []
     if not isinstance(parsed, list):
         return []
-    return [{"k": x["key"], "s": x.get("status") or ""} for x in parsed if isinstance(x, dict) and x.get("key")]
+    # "r" is the relation as seen from this ticket ("is blocked by", "relates to", ...);
+    # the Bug board groups Blocked cards by the NR1LB ticket they are blocked by.
+    return [{"k": x["key"], "s": x.get("status") or "", "r": x.get("rel") or ""}
+            for x in parsed if isinstance(x, dict) and x.get("key")]
 LABEL_COLS = [i for i, h in enumerate(header) if h == "Labels" or (isinstance(h, str) and h.startswith("Labels_"))]
 
 # Normalise the "Created" cell to an ISO date string regardless of source: the CSV path
