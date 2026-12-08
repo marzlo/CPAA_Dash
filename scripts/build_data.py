@@ -191,6 +191,8 @@ TEAM_MAP = {
     'Hemanth Rag S': 'MDI_System',
     # Added per user confirmation (2026-12-01).
     '陈璐瑶': 'TS_CPAA',
+    # Added per user confirmation (2026-12-09).
+    '孙久峰': 'TS_CPAA',
 }
 
 # Per-assignee team corrections made from the dashboard itself and committed back to
