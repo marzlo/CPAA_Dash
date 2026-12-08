@@ -10380,11 +10380,29 @@ function ptDlCommit(apply) {
   ptDlQueue = run.catch(() => false);
   return run;
 }
+// raw.githubusercontent sits behind a CDN that keeps handing out the pre-commit copy for
+// up to ~5 minutes, so a reload right after a drag showed the cards back where they were.
+// Anyone holding a token (i.e. anyone who can move cards) reads through the Contents API,
+// which is never cached; everyone else falls back to raw.
+async function ptDlFetchFresh() {
+  let token = null;
+  try { token = localStorage.getItem('cpaaDashboardGhToken'); } catch (e) { /* no storage */ }
+  if (token) {
+    try {
+      const resp = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_PT_DL_PATH}?ref=main&t=${Date.now()}`,
+        { headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+      if (resp.ok) {
+        const meta = await resp.json();
+        return JSON.parse(decodeURIComponent(escape(atob((meta.content || '').replace(/\n/g, '')))));
+      }
+    } catch (e) { /* fall through to the public copy */ }
+  }
+  const resp = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/${GITHUB_PT_DL_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+  return resp.ok ? resp.json() : null;
+}
 async function ptDlRefresh() {
   try {
-    const resp = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/${GITHUB_PT_DL_PATH}?t=${Date.now()}`, { cache: 'no-store' });
-    if (!resp.ok) return false;
-    const fresh = await resp.json();
+    const fresh = await ptDlFetchFresh();
     if (!fresh || typeof fresh !== 'object') return false;
     // raw.githubusercontent is CDN-cached; never step back to an older copy.
     if (PT_DL.updated_at && (!fresh.updated_at || new Date(fresh.updated_at) <= new Date(PT_DL.updated_at))) return false;
