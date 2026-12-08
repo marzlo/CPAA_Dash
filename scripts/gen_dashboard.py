@@ -496,6 +496,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                   justify-content: space-between; align-items: center; gap: 6px; padding: 0 2px; overflow-wrap: anywhere; }
   .ptb-group-hd .n { font-weight: 400; color: var(--muted); flex: none; }
   .ptb-group .ptb-card { cursor: pointer; }
+  .ptb-group-hd a.lb, .ptb-card .blk a.lb { color: var(--series-cp); text-decoration: underline; cursor: pointer; }
   .ptb-risk-btn.on { border-color: var(--critical); color: var(--critical); }
   .pts-dialog .pts-body { max-height: 66vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;
                           padding: 4px 14px; background: var(--page); font-size: 13px; }
@@ -10195,10 +10196,15 @@ function ptgLaneItems(cards) {
   });
   return items;
 }
+// NR1LB keys in a group header / card chip open the ticket in Jira (new tab).
+function ptgBlockerLinks(blockers, withStatus) {
+  return blockers.map(b => `<a class="lb" href="${esc(ticketUrl(b.k))}" target="_blank" rel="noopener" draggable="false">${esc(b.k)}</a>` +
+    (withStatus && b.s ? ` (${esc(b.s)})` : '')).join(' + ');
+}
 function ptgGroupHtml(g) {
-  const names = g.blockers.map(b => b.k + (b.s ? ` (${b.s})` : '')).join(' + ');
+  const names = ptgBlockerLinks(g.blockers, true);
   return `<div class="ptb-group" draggable="true" data-ptb-group="${esc(g.cards.map(r => r.key).join(','))}" title="${esc(t('ptb_group_tip'))}">
-    <div class="ptb-group-hd"><span>🔗 ${esc(t('ptb_group_head', names))}</span><span class="n">${g.cards.length}</span></div>
+    <div class="ptb-group-hd"><span>🔗 ${t('ptb_group_head', names)}</span><span class="n">${g.cards.length}</span></div>
     ${g.cards.map(r => ptgCardHtml(r, true)).join('')}
   </div>`;
 }
@@ -10208,7 +10214,7 @@ function ptgCardHtml(r, inGroup) {
   return `<div class="ptb-card${r.known && r.done ? ' done' : ''}${risk ? ' risk' : ''}" draggable="${inGroup ? 'false' : 'true'}" tabindex="0" role="button"
       data-ptb-card="${esc(r.key)}" title="${esc(r.summary)}">
     <div class="k">${esc(r.key)}${bugFlagBadge(r.key)}</div>
-    ${bl.length ? `<div class="blk">🔗 ${esc(t('ptb_group_head', bl.map(b => b.k).join(' + ')))}</div>` : ''}
+    ${bl.length ? `<div class="blk">🔗 ${t('ptb_group_head', ptgBlockerLinks(bl, false))}</div>` : ''}
     <div class="who">👤 ${esc(ptgWho(r))}</div>
     <div class="st">${ptgStatusBadge(r)}${PTG_ACTIVE.kind === 'bug' && r.pretest ? `<span class="badge pt-chip">Pretest</span>` : ''}</div>
     ${risk ? ptgRiskNoteHtml(r.key) : ''}
@@ -10747,6 +10753,7 @@ function ptGroupMount(box, kind) {
   });
 
   on(box, 'click', async e => {
+    if (e.target.closest('a.lb')) return;   // NR1LB link: let the browser open it, no card dialog
     if (e.target.closest('[data-ptb-token]')) { getGithubToken(true); return; }
     if (e.target.closest('[data-ptg-summary]')) { ptgOpenSummary(ctx); return; }
     const copy = e.target.closest('[data-ptg-copy]');
@@ -10802,6 +10809,7 @@ function ptGroupMount(box, kind) {
     if (card) openDetail(card.dataset.ptbCard);
   });
   on(box, 'keydown', e => {
+    if (e.target.closest && e.target.closest('a.lb')) return;
     const card = e.target.closest && e.target.closest('[data-ptb-card]');
     if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetail(card.dataset.ptbCard); }
   });
