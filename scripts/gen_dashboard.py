@@ -2603,8 +2603,8 @@ const STRINGS = {
   ptb_add_exists: { zh: d => `${d} 已經有了`, en: d => `${d} already exists` },
   ptb_drop_here: { zh: '拖曳卡片到這裡', en: 'Drop cards here' },
   ptb_group_head: { zh: k => `Blocked by ${k}`, en: k => `Blocked by ${k}` },
-  ptb_group_tip: { zh: '同一張 NR1LB 票擋住的 Blocked 卡片;拖這一組會整組一起移動。要單獨移一張,點開卡片用「看板日期」改。',
-                   en: 'Blocked cards held up by the same NR1LB ticket; dragging the group moves all of them. To move one card on its own, open it and change its board date.' },
+  ptb_group_tip: { zh: '同一張 NR1LB 票擋住的卡片;拖這一組會整組一起移動。要單獨移一張,點開卡片用「看板日期」改。',
+                   en: 'Cards held up by the same NR1LB ticket; dragging the group moves all of them. To move one card on its own, open it and change its board date.' },
   ptb_del_lane: { zh: '刪除這個日期', en: 'Delete this date' },
   ptb_edit_lane: { zh: '修改說明', en: 'Edit label' },
   ptb_edit_prompt: { zh: d => `${d} 的說明:`, en: d => `Label for ${d}:` },
@@ -10168,10 +10168,12 @@ function ptgRiskNoteHtml(key) {
   const flat = String(c.text || '').replace(/\s+/g, ' ').trim();
   return `<div class="note">${esc(flat)} <span class="who">— ${esc(c.by || '?')} · ${esc((c.at || '').slice(5, 10).replace('-', '/'))}</span></div>`;
 }
-// Blocked cards whose Jira links say "is blocked by" the same NR1LB ticket(s) are drawn as
+// Open cards whose Jira links say "is blocked by" the same NR1LB ticket(s) are drawn as
 // one group per column, and dragging the group moves every card in it.
 function ptgBlockers(r) {
-  if (!r.known || r.done || !/blocked/i.test(r.status || '')) return [];
+  // Any open card counts, whatever its own status says (e.g. In Progress while waiting on Harman):
+  // the Jira "is blocked by" link is what makes it blocked.
+  if (!r.known || r.done) return [];
   const out = new Map();
   ((ptTicket(r.key) || {}).lk || []).forEach(l => {
     if (l && typeof l === 'object' && /^NR1LB-\d+$/.test(l.k || '') && /blocked by/i.test(l.r || '')) out.set(l.k, l.s || '');
