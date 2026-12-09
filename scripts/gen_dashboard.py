@@ -2603,8 +2603,9 @@ const STRINGS = {
   ptb_add_exists: { zh: d => `${d} 已經有了`, en: d => `${d} already exists` },
   ptb_drop_here: { zh: '拖曳卡片到這裡', en: 'Drop cards here' },
   ptb_group_head: { zh: k => `Blocked by ${k}`, en: k => `Blocked by ${k}` },
-  ptb_group_tip: { zh: '同一張 NR1LB 票擋住的卡片;拖這一組會整組一起移動。要單獨移一張,點開卡片用「看板日期」改。',
-                   en: 'Cards held up by the same NR1LB ticket; dragging the group moves all of them. To move one card on its own, open it and change its board date.' },
+  ptb_group_tip: { zh: '同一張 NR1LB 票擋住、排在同一欄的卡片;拖這一組會整組一起移動,包含被上方篩選藏起來的。要單獨移一張,點開卡片用「看板日期」改。',
+                   en: 'Cards in this column held up by the same NR1LB ticket; dragging the group moves all of them, including any the filters above hide. To move one card on its own, open it and change its board date.' },
+  ptb_group_hidden: { zh: (n, tot) => `顯示 ${n} / 共 ${tot}`, en: (n, tot) => `${n} shown / ${tot} in all` },
   ptb_del_lane: { zh: '刪除這個日期', en: 'Delete this date' },
   ptb_edit_lane: { zh: '修改說明', en: 'Edit label' },
   ptb_edit_prompt: { zh: d => `${d} 的說明:`, en: d => `Label for ${d}:` },
@@ -10184,19 +10185,28 @@ function ptgBlockers(r) {
     .map(([k, st]) => ({ k, s: st }));
 }
 function ptgGroupKey(r) { return ptgBlockers(r).map(b => b.k).join(' + '); }
-// A column's cards in their sorted order, with each set of 2+ cards that share the same
-// blocker(s) folded into one item at the position of its first card.
+// Every card of this board (filters ignored) in column `lane` that shares blocker set `gkey`.
+// A group is the whole set: dragging it moves the cards the filters hide as well, so one
+// NR1LB ticket's bugs never end up split across dates by a filtered drag.
+function ptgGroupMembers(gkey, lane, rows) {
+  return (rows || ptgRows()).filter(r => ptgLaneOf(r.key) === lane && ptgGroupKey(r) === gkey);
+}
+// A column's cards in their sorted order, with each blocker set that has 2+ cards in this
+// column (counting hidden ones) folded into one item at the position of its first card.
 function ptgLaneItems(cards) {
+  const all = ptgRows();
   const byKey = new Map();
   cards.forEach(r => { const g = ptgGroupKey(r); if (g) byKey.set(g, (byKey.get(g) || []).concat([r])); });
   const items = [], placed = new Set();
   cards.forEach(r => {
     const g = ptgGroupKey(r);
-    if (g && byKey.get(g).length > 1) {
-      if (placed.has(g)) return;
-      placed.add(g);
-      items.push({ group: { key: g, blockers: ptgBlockers(r), cards: byKey.get(g) } });
-    } else items.push({ card: r });
+    if (!g) { items.push({ card: r }); return; }
+    if (placed.has(g)) return;
+    const lane = ptgLaneOf(r.key);
+    const total = ptgGroupMembers(g, lane, all).length;
+    if (total < 2) { items.push({ card: r }); return; }
+    placed.add(g);
+    items.push({ group: { key: g, lane, total, blockers: ptgBlockers(r), cards: byKey.get(g) } });
   });
   return items;
 }
@@ -10207,8 +10217,10 @@ function ptgBlockerLinks(blockers, withStatus) {
 }
 function ptgGroupHtml(g) {
   const names = ptgBlockerLinks(g.blockers, true);
-  return `<div class="ptb-group" draggable="true" data-ptb-group="${esc(g.cards.map(r => r.key).join(','))}" title="${esc(t('ptb_group_tip'))}">
-    <div class="ptb-group-hd"><span>🔗 ${t('ptb_group_head', names)}</span><span class="n">${g.cards.length}</span></div>
+  const n = g.total > g.cards.length ? t('ptb_group_hidden', g.cards.length, g.total) : String(g.cards.length);
+  return `<div class="ptb-group" draggable="true" data-ptb-group="${esc(g.cards.map(r => r.key).join(','))}"
+      data-ptb-gkey="${esc(g.key)}" data-ptb-glane="${esc(g.lane)}" title="${esc(t('ptb_group_tip'))}">
+    <div class="ptb-group-hd"><span>🔗 ${t('ptb_group_head', names)}</span><span class="n">${esc(n)}</span></div>
     ${g.cards.map(r => ptgCardHtml(r, true)).join('')}
   </div>`;
 }
@@ -10870,7 +10882,11 @@ function ptGroupMount(box, kind) {
   on(box, 'dragstart', e => {
     const el = dragEl(e);
     if (!el) return;
-    dragKey = el.dataset.ptbGroup ? el.dataset.ptbGroup.split(',') : [el.dataset.ptbCard];
+    // A group carries every member in its column, the filtered-out ones included.
+    dragKey = el.dataset.ptbGroup
+      ? ptgGroupMembers(el.dataset.ptbGkey, el.dataset.ptbGlane).map(r => r.key)
+      : [el.dataset.ptbCard];
+    if (!dragKey.length && el.dataset.ptbGroup) dragKey = el.dataset.ptbGroup.split(',');
     e.dataTransfer.effectAllowed = 'move';
     try { e.dataTransfer.setData('text/plain', dragKey.join(',')); } catch (err) { /* old browsers */ }
     el.classList.add('dragging');
