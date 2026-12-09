@@ -9791,17 +9791,17 @@
  },
  "2026-12-09": {
   "bugs": {
-   "done": 472,
-   "total": 583
+   "done": 474,
+   "total": 598
   },
   "bugs_by_rca": {
    "empty": {
-    "done": 191,
-    "total": 280
+    "done": 193,
+    "total": 293
    },
    "filled": {
     "done": 281,
-    "total": 303
+    "total": 305
    }
   },
   "bugs_by_status": {
@@ -9810,8 +9810,8 @@
     "total": 52
    },
    "Done": {
-    "done": 416,
-    "total": 416
+    "done": 424,
+    "total": 424
    },
    "Eng build": {
     "done": 7,
@@ -9819,45 +9819,45 @@
    },
    "In Progress": {
     "done": 0,
-    "total": 26
+    "total": 30
    },
    "Monitoring": {
-    "done": 2,
-    "total": 2
+    "done": 3,
+    "total": 3
    },
    "Need info": {
     "done": 0,
-    "total": 5
+    "total": 6
    },
    "Non-issue": {
-    "done": 16,
-    "total": 16
+    "done": 17,
+    "total": 17
    },
    "Ready for integration": {
     "done": 0,
-    "total": 5
+    "total": 4
    },
    "Ready for test": {
-    "done": 31,
-    "total": 31
+    "done": 23,
+    "total": 23
    },
    "Reopen": {
     "done": 0,
-    "total": 2
+    "total": 5
    },
    "To Do": {
     "done": 0,
-    "total": 21
+    "total": 27
    }
   },
   "bugs_by_team": {
    "MDI_System": {
-    "done": 4,
-    "total": 32
+    "done": 5,
+    "total": 42
    },
    "MDT_App": {
-    "done": 13,
-    "total": 47
+    "done": 12,
+    "total": 49
    },
    "MDT_PM": {
     "done": 46,
@@ -9869,14 +9869,14 @@
    },
    "MDT_System": {
     "done": 3,
-    "total": 11
+    "total": 12
    },
    "TS_CPAA": {
-    "done": 360,
-    "total": 379
+    "done": 361,
+    "total": 381
    },
    "TS_FW": {
-    "done": 38,
+    "done": 39,
     "total": 47
    },
    "Unknown": {
@@ -9887,37 +9887,40 @@
   "date": "2026-12-09",
   "pretest": {
    "AA": {
-    "open": 16,
+    "open": 18,
     "open_by_status": {
-     "Blocked": 10,
+     "Blocked": 11,
      "In Progress": 4,
-     "Need info": 1,
-     "Ready for integration": 1
+     "Ready for integration": 1,
+     "To Do": 2
     },
-    "total": 89,
+    "total": 91,
     "unknown": 2
    },
    "CP": {
-    "open": 35,
+    "open": 39,
     "open_by_status": {
-     "Blocked": 19,
+     "Blocked": 18,
      "In Progress": 10,
-     "Ready for integration": 2,
-     "To Do": 4
+     "Need info": 2,
+     "Ready for integration": 1,
+     "Reopen": 1,
+     "To Do": 7
     },
-    "total": 116,
+    "total": 121,
     "unknown": 2
    },
    "all": {
-    "open": 47,
+    "open": 53,
     "open_by_status": {
      "Blocked": 25,
      "In Progress": 14,
-     "Need info": 1,
-     "Ready for integration": 3,
-     "To Do": 4
+     "Need info": 2,
+     "Ready for integration": 2,
+     "Reopen": 1,
+     "To Do": 9
     },
-    "total": 196,
+    "total": 203,
     "unknown": 2
    }
   },
