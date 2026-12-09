@@ -9936,5 +9936,154 @@
    "done": 101,
    "total": 119
   }
+ },
+ "2026-12-10": {
+  "bugs": {
+   "done": 481,
+   "total": 599
+  },
+  "bugs_by_rca": {
+   "empty": {
+    "done": 193,
+    "total": 287
+   },
+   "filled": {
+    "done": 288,
+    "total": 312
+   }
+  },
+  "bugs_by_status": {
+   "Blocked": {
+    "done": 0,
+    "total": 43
+   },
+   "Done": {
+    "done": 424,
+    "total": 424
+   },
+   "Eng build": {
+    "done": 7,
+    "total": 7
+   },
+   "In Progress": {
+    "done": 0,
+    "total": 31
+   },
+   "Monitoring": {
+    "done": 2,
+    "total": 2
+   },
+   "Need info": {
+    "done": 0,
+    "total": 5
+   },
+   "Non-issue": {
+    "done": 17,
+    "total": 17
+   },
+   "Ready for integration": {
+    "done": 0,
+    "total": 5
+   },
+   "Ready for test": {
+    "done": 31,
+    "total": 31
+   },
+   "Reopen": {
+    "done": 0,
+    "total": 6
+   },
+   "To Do": {
+    "done": 0,
+    "total": 28
+   }
+  },
+  "bugs_by_team": {
+   "MDI_System": {
+    "done": 5,
+    "total": 33
+   },
+   "MDT_App": {
+    "done": 11,
+    "total": 49
+   },
+   "MDT_PM": {
+    "done": 46,
+    "total": 58
+   },
+   "MDT_Sys_QA": {
+    "done": 5,
+    "total": 5
+   },
+   "MDT_System": {
+    "done": 3,
+    "total": 14
+   },
+   "TS_CPAA": {
+    "done": 365,
+    "total": 387
+   },
+   "TS_FW": {
+    "done": 43,
+    "total": 49
+   },
+   "Unknown": {
+    "done": 3,
+    "total": 4
+   }
+  },
+  "date": "2026-12-10",
+  "pretest": {
+   "AA": {
+    "open": 17,
+    "open_by_status": {
+     "Blocked": 9,
+     "In Progress": 4,
+     "Ready for integration": 1,
+     "Reopen": 1,
+     "To Do": 2
+    },
+    "total": 91,
+    "unknown": 2
+   },
+   "CP": {
+    "open": 39,
+    "open_by_status": {
+     "Blocked": 17,
+     "In Progress": 11,
+     "Need info": 1,
+     "Ready for integration": 1,
+     "Reopen": 1,
+     "To Do": 8
+    },
+    "total": 122,
+    "unknown": 2
+   },
+   "all": {
+    "open": 53,
+    "open_by_status": {
+     "Blocked": 23,
+     "In Progress": 15,
+     "Need info": 1,
+     "Ready for integration": 2,
+     "Reopen": 2,
+     "To Do": 10
+    },
+    "total": 204,
+    "unknown": 2
+   }
+  },
+  "swe2": {
+   "done": 904,
+   "total": 1149
+  },
+  "swe3": {
+   "done": 272,
+   "total": 308
+  },
+  "swe5": {
+   "done": 101,
+   "total": 119
+  }
  }
 }
