@@ -10001,7 +10001,7 @@
   "bugs_by_team": {
    "MDI_System": {
     "done": 5,
-    "total": 27
+    "total": 26
    },
    "MDT_App": {
     "done": 11,
@@ -10021,7 +10021,7 @@
    },
    "TS_CPAA": {
     "done": 395,
-    "total": 419
+    "total": 420
    },
    "TS_FW": {
     "done": 43,
