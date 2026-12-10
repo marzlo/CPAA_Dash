@@ -9939,16 +9939,16 @@
  },
  "2026-12-10": {
   "bugs": {
-   "done": 491,
-   "total": 608
+   "done": 490,
+   "total": 609
   },
   "bugs_by_rca": {
    "empty": {
     "done": 194,
-    "total": 287
+    "total": 288
    },
    "filled": {
-    "done": 297,
+    "done": 296,
     "total": 321
    }
   },
@@ -9962,12 +9962,12 @@
     "total": 427
    },
    "Eng build": {
-    "done": 10,
-    "total": 10
+    "done": 9,
+    "total": 9
    },
    "In Progress": {
     "done": 0,
-    "total": 34
+    "total": 33
    },
    "Monitoring": {
     "done": 3,
@@ -9983,7 +9983,7 @@
    },
    "Ready for integration": {
     "done": 0,
-    "total": 6
+    "total": 8
    },
    "Ready for test": {
     "done": 35,
@@ -9995,21 +9995,21 @@
    },
    "To Do": {
     "done": 0,
-    "total": 28
+    "total": 29
    }
   },
   "bugs_by_team": {
    "MDI_System": {
-    "done": 6,
-    "total": 28
+    "done": 5,
+    "total": 27
    },
    "MDT_App": {
-    "done": 12,
-    "total": 50
+    "done": 11,
+    "total": 52
    },
    "MDT_PM": {
     "done": 24,
-    "total": 39
+    "total": 40
    },
    "MDT_Sys_QA": {
     "done": 5,
@@ -10017,10 +10017,10 @@
    },
    "MDT_System": {
     "done": 3,
-    "total": 14
+    "total": 13
    },
    "TS_CPAA": {
-    "done": 394,
+    "done": 395,
     "total": 419
    },
    "TS_FW": {
@@ -10035,15 +10035,15 @@
   "date": "2026-12-10",
   "pretest": {
    "AA": {
-    "open": 17,
+    "open": 19,
     "open_by_status": {
      "Blocked": 8,
      "In Progress": 4,
-     "Ready for integration": 1,
+     "Ready for integration": 2,
      "Reopen": 1,
-     "To Do": 3
+     "To Do": 4
     },
-    "total": 92,
+    "total": 93,
     "unknown": 2
    },
    "CP": {
@@ -10059,16 +10059,16 @@
     "unknown": 2
    },
    "all": {
-    "open": 53,
+    "open": 55,
     "open_by_status": {
      "Blocked": 19,
      "In Progress": 15,
      "Need info": 1,
-     "Ready for integration": 3,
+     "Ready for integration": 4,
      "Reopen": 1,
-     "To Do": 14
+     "To Do": 15
     },
-    "total": 211,
+    "total": 212,
     "unknown": 2
    }
   },
