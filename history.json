@@ -9967,7 +9967,7 @@
    },
    "In Progress": {
     "done": 0,
-    "total": 31
+    "total": 33
    },
    "Monitoring": {
     "done": 2,
@@ -9991,11 +9991,11 @@
    },
    "Reopen": {
     "done": 0,
-    "total": 6
+    "total": 5
    },
    "To Do": {
     "done": 0,
-    "total": 28
+    "total": 27
    }
   },
   "bugs_by_team": {
@@ -10050,11 +10050,10 @@
     "open": 39,
     "open_by_status": {
      "Blocked": 17,
-     "In Progress": 11,
+     "In Progress": 13,
      "Need info": 1,
      "Ready for integration": 1,
-     "Reopen": 1,
-     "To Do": 8
+     "To Do": 7
     },
     "total": 122,
     "unknown": 2
@@ -10063,11 +10062,11 @@
     "open": 53,
     "open_by_status": {
      "Blocked": 23,
-     "In Progress": 15,
+     "In Progress": 17,
      "Need info": 1,
      "Ready for integration": 2,
-     "Reopen": 2,
-     "To Do": 10
+     "Reopen": 1,
+     "To Do": 9
     },
     "total": 204,
     "unknown": 2
