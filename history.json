@@ -10088,12 +10088,12 @@
  "2026-12-11": {
   "bugs": {
    "done": 501,
-   "total": 622
+   "total": 623
   },
   "bugs_by_rca": {
    "empty": {
     "done": 196,
-    "total": 291
+    "total": 292
    },
    "filled": {
     "done": 305,
@@ -10143,7 +10143,7 @@
    },
    "To Do": {
     "done": 0,
-    "total": 29
+    "total": 30
    }
   },
   "bugs_by_team": {
@@ -10169,7 +10169,7 @@
    },
    "TS_CPAA": {
     "done": 397,
-    "total": 418
+    "total": 419
    },
    "TS_FW": {
     "done": 42,
