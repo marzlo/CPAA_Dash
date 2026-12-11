@@ -10087,35 +10087,35 @@
  },
  "2026-12-11": {
   "bugs": {
-   "done": 502,
+   "done": 503,
    "total": 623
   },
   "bugs_by_rca": {
    "empty": {
     "done": 196,
-    "total": 290
+    "total": 289
    },
    "filled": {
-    "done": 306,
-    "total": 333
+    "done": 307,
+    "total": 334
    }
   },
   "bugs_by_status": {
    "Blocked": {
     "done": 0,
-    "total": 38
+    "total": 39
    },
    "Done": {
     "done": 442,
     "total": 442
    },
    "Eng build": {
-    "done": 14,
-    "total": 14
+    "done": 15,
+    "total": 15
    },
    "In Progress": {
     "done": 0,
-    "total": 33
+    "total": 32
    },
    "Monitoring": {
     "done": 11,
@@ -10123,7 +10123,7 @@
    },
    "Need info": {
     "done": 0,
-    "total": 8
+    "total": 9
    },
    "Non-issue": {
     "done": 18,
@@ -10139,7 +10139,7 @@
    },
    "Reopen": {
     "done": 0,
-    "total": 6
+    "total": 4
    },
    "To Do": {
     "done": 0,
@@ -10148,8 +10148,8 @@
   },
   "bugs_by_team": {
    "MDI_System": {
-    "done": 4,
-    "total": 34
+    "done": 5,
+    "total": 33
    },
    "MDT_App": {
     "done": 12,
@@ -10169,7 +10169,7 @@
    },
    "TS_CPAA": {
     "done": 398,
-    "total": 417
+    "total": 418
    },
    "TS_FW": {
     "done": 42,
@@ -10185,11 +10185,11 @@
    "AA": {
     "open": 18,
     "open_by_status": {
-     "Blocked": 8,
+     "Blocked": 9,
      "In Progress": 5,
      "Need info": 1,
      "Ready for integration": 2,
-     "Reopen": 2
+     "Reopen": 1
     },
     "total": 93,
     "unknown": 2
@@ -10209,11 +10209,11 @@
    "all": {
     "open": 54,
     "open_by_status": {
-     "Blocked": 19,
+     "Blocked": 20,
      "In Progress": 16,
      "Need info": 4,
      "Ready for integration": 3,
-     "Reopen": 2,
+     "Reopen": 1,
      "To Do": 10
     },
     "total": 215,
