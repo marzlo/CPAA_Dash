@@ -10093,11 +10093,11 @@
   "bugs_by_rca": {
    "empty": {
     "done": 196,
-    "total": 291
+    "total": 290
    },
    "filled": {
     "done": 306,
-    "total": 332
+    "total": 333
    }
   },
   "bugs_by_status": {
@@ -10123,7 +10123,7 @@
    },
    "Need info": {
     "done": 0,
-    "total": 6
+    "total": 8
    },
    "Non-issue": {
     "done": 18,
@@ -10139,7 +10139,7 @@
    },
    "Reopen": {
     "done": 0,
-    "total": 8
+    "total": 6
    },
    "To Do": {
     "done": 0,
