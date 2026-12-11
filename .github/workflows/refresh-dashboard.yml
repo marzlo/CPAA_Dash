@@ -23,6 +23,8 @@ on:
       - 'traceability_source.csv'
       # Hand-picked Priority badges on the Bug tab are baked into the page at build time.
       - 'bug_flags.json'
+      # Vehicle Test tab content (zh + en) is baked into the page at build time.
+      - 'vehicle_test.json'
 
 permissions:
   contents: write

@@ -1,0 +1,642 @@
+{
+  "updated": "2026-12-11",
+  "summary": {
+    "zh": [
+      "CP Location 預計一月正式認證。慣導(Dead Reckoning)在工程上必須依賴陀螺儀 / 加速度 sensor 輸入才能運作。",
+      "已確認:Harman 的 Yaw Rate、Lateral Acceleration 訊號目前送不到上層,Harman 預計一月完成。",
+      "不確定:Harman 內部是否有直接通路讓慣導拿到這些 sensor 訊號。若沒有,慣導結果會直接受影響,CP Location 計畫可能要順延。",
+      "待辦:透過 NR1LB-315 / NR1LB-316 追問 Harman 慣導對 sensor 的依賴關係與訊號路徑,並請 Harman 評估對時程的影響。",
+      "12/09 美國實車摸底:進隧道後有明顯位置偏移(NR1LB-315),和 sensor 尚未 ready 的狀況相符。",
+      "AA 排期本身比 CP 晚;12/10 實車 Sensor Log 與 PCTS 都有未通過項(NR1LB-316),問題集中在定位速度 / 座標不更新、三軸加速度軸向、陀螺 Z。"
+    ],
+    "en": [
+      "CP Location is planned for formal certification in January. Dead reckoning, as engineered, cannot work without gyro / accelerometer sensor input.",
+      "Confirmed: Harman's Yaw Rate and Lateral Acceleration signals do not reach the upper layer yet; Harman plans to finish in January.",
+      "Unknown: whether Harman has an internal path that gives DR these sensor signals directly. If not, DR results are directly affected and the CP Location plan may have to move.",
+      "To do: use NR1LB-315 / NR1LB-316 to ask Harman how DR depends on the sensors and where it reads them, and to assess the schedule impact.",
+      "12/09 US vehicle DR check: clear position offset after entering a tunnel (NR1LB-315), consistent with the sensors not being ready.",
+      "AA is scheduled later than CP; the 12/10 drive still shows Sensor Log and PCTS failures (NR1LB-316), mainly location speed / coordinates not updating, accelerometer axes, and gyro Z."
+    ]
+  },
+  "risk": {
+    "zh": "Harman Yaw Rate / Lateral Acceleration 訊號送不到上層(預計一月完成)→ 可能擋住 CP Location 一月認證;慣導是否另有內部通路取得 sensor,待 Harman 確認",
+    "en": "Harman's Yaw Rate / Lateral Acceleration signals do not reach the upper layer (due in January) → may block the CP Location target in January; whether DR has its own internal path to the sensors is still to be confirmed by Harman"
+  },
+  "sections": [
+    {
+      "id": "aa",
+      "name": "Android Auto",
+      "tickets": [
+        {
+          "key": "NR1LB-316",
+          "title": "AA [Sensor Log Tests] Test failed for Sensor Log"
+        }
+      ],
+      "context": {
+        "zh": "2026-12-10 城市路線實車,約 117 分鐘 / 73.1 km,Fiat DT_HDCC,PCTS 6.0-prod。CarPlay log 未納入,車機加密 log 未解。",
+        "en": "2026-12-10 city-route drive, about 117 min / 73.1 km, Fiat DT_HDCC, PCTS 6.0-prod. CarPlay logs not included; head-unit logs are encrypted and not yet decoded."
+      },
+      "stats": [
+        {
+          "label": {
+            "zh": "Sensor Log 未通過",
+            "en": "Sensor Log failures"
+          },
+          "value": "7",
+          "sub": {
+            "zh": "6 項 FAIL + 1 項腳本誤印 SKIP",
+            "en": "6 FAIL + 1 the script wrongly prints as SKIP"
+          },
+          "kind": "fail"
+        },
+        {
+          "label": {
+            "zh": "PCTS S 組通過",
+            "en": "PCTS S group passed"
+          },
+          "value": "9 / 17",
+          "sub": {
+            "zh": "通過 9 · 失敗 8 · 另 5 類不適用",
+            "en": "9 pass · 8 fail · 5 categories N/A"
+          },
+          "kind": "fail"
+        },
+        {
+          "label": {
+            "zh": "AA 實車 PCTS",
+            "en": "AA vehicle PCTS"
+          },
+          "value": "~91",
+          "sub": {
+            "zh": "條測試案例;單看 S24 約佔 1%",
+            "en": "test cases; S24 alone is about 1%"
+          },
+          "kind": "info"
+        }
+      ],
+      "summary": {
+        "zh": [
+          "定位速度 / 座標不更新:GPS 速度長時間固定 140.618 m/s、車在走座標不變(06、21、S9、S10)。",
+          "三軸加速度軸向不對:停車時重力落在 X(約 9.4 m/s²)而不是 Z(11、13),Y 極值超出(12)。",
+          "陀螺 Z:左轉分組符號失敗(16),右轉幅值偏低(S21),陀螺 / RPM 回報頻率 9.9 Hz 高於 3 Hz(S27)。",
+          "其他:海拔跨度 261 m(17)、靜止時 in-use 衛星 0 顆(S7)、Driving status(S15)、日夜模式(S19)、油量 / 續航(S24)。"
+        ],
+        "en": [
+          "Location speed / coordinates not updating: GPS speed stuck at 140.618 m/s, coordinates frozen while driving (06, 21, S9, S10).",
+          "Accelerometer axes wrong: at rest gravity sits on X (~9.4 m/s²) instead of Z (11, 13); Y extremes out of range (12).",
+          "Gyro Z: left-turn sign check fails (16), right-turn magnitude too low (S21), gyro / RPM reported at 9.9 Hz instead of ~3 Hz (S27).",
+          "Others: altitude span 261 m (17), 0 satellites in use at rest (S7), driving status (S15), day / night (S19), fuel / range (S24)."
+        ]
+      },
+      "groups": [
+        {
+          "title": {
+            "zh": "Sensor Log 腳本檢查(sensor_log_check.py 0.8)",
+            "en": "Sensor Log script checks (sensor_log_check.py 0.8)"
+          },
+          "note": {
+            "zh": "6 項 FAIL;21 腳本印 SKIP,但依它自己的規則應為 FAIL。",
+            "en": "6 FAIL; 21 prints SKIP but by its own rule should be FAIL."
+          },
+          "items": [
+            {
+              "id": "06",
+              "status": "fail",
+              "title": {
+                "zh": "GPS 平均速度 vs 平均輪速",
+                "en": "Mean GPS speed vs mean wheel speed"
+              },
+              "expect": {
+                "zh": "兩者比值在 0.8–1.2",
+                "en": "Ratio within 0.8–1.2"
+              },
+              "result": {
+                "zh": "GPS 均速 312.25 km/h、輪速 36.99 km/h,比值 8.44;GPS 速度 140.618 m/s 出現 2296 次",
+                "en": "GPS mean 312.25 km/h, wheel 36.99 km/h, ratio 8.44; GPS speed 140.618 m/s appears 2296 times"
+              },
+              "cause": {
+                "zh": "查系統 Location.getSpeed() 的來源,核對上游速度原值、單位與更新",
+                "en": "Check the source of Location.getSpeed(): upstream raw value, unit and update"
+              }
+            },
+            {
+              "id": "11",
+              "status": "fail",
+              "title": {
+                "zh": "加速度 X(左門 → 右門)",
+                "en": "Acceleration X (left door → right door)"
+              },
+              "expect": {
+                "zh": "最大 0.1–4 m/s²、最小 -5–-0.1",
+                "en": "Max 0.1–4 m/s², min -5 to -0.1"
+              },
+              "result": {
+                "zh": "最大 14.829;停車時 X 約 9.36 m/s²",
+                "en": "Max 14.829; about 9.36 m/s² on X while parked"
+              },
+              "cause": {
+                "zh": "查安裝角補償後的三軸輸出、車體座標定義與標定",
+                "en": "Check 3-axis output after mounting-angle compensation, body-frame definition and calibration"
+              }
+            },
+            {
+              "id": "12",
+              "status": "fail",
+              "title": {
+                "zh": "加速度 Y(車尾 → 車頭)",
+                "en": "Acceleration Y (rear → front)"
+              },
+              "expect": {
+                "zh": "最大 0.5–4 m/s²、最小 -5–-0.5",
+                "en": "Max 0.5–4 m/s², min -5 to -0.5"
+              },
+              "result": {
+                "zh": "最大 4.934、最小 -7.138,兩端都超出",
+                "en": "Max 4.934, min -7.138, both out of range"
+              },
+              "cause": {
+                "zh": "結合當時車輛動作與波形複核",
+                "en": "Re-check against the vehicle's actual manoeuvres and the waveform"
+              }
+            },
+            {
+              "id": "13",
+              "status": "fail",
+              "title": {
+                "zh": "加速度 Z(地板 → 車頂)",
+                "en": "Acceleration Z (floor → roof)"
+              },
+              "expect": {
+                "zh": "最大 10.01–15 m/s²、最小 6–9.61;靜止時重力應在 Z",
+                "en": "Max 10.01–15 m/s², min 6–9.61; gravity should be on Z at rest"
+              },
+              "result": {
+                "zh": "樣本最大只有 7.804;停車時 Z 約 3.02,重力落在 X",
+                "en": "Samples peak at 7.804; about 3.02 on Z while parked, gravity on X"
+              },
+              "cause": {
+                "zh": "與 11 一起核對補償後三軸是否符合協議車體座標",
+                "en": "Check with 11 whether compensated axes match the protocol body frame"
+              }
+            },
+            {
+              "id": "16",
+              "status": "fail",
+              "title": {
+                "zh": "轉彎時陀螺 Z 正負",
+                "en": "Gyro Z sign during turns"
+              },
+              "expect": {
+                "zh": "左轉正樣本 > 負樣本 3 倍,右轉反之",
+                "en": "Left turns: positive > 3× negative samples; right turns the reverse"
+              },
+              "result": {
+                "zh": "左轉 159 / 277 失敗,右轉 17 / 524 通過;手機航向篩的 58 個轉彎有 56 個吻合",
+                "en": "Left 159 / 277 fails, right 17 / 524 passes; 56 of 58 turns picked by phone heading agree"
+              },
+              "cause": {
+                "zh": "核對車端航向更新、轉向分組與陀螺樣本的時間對齊",
+                "en": "Check vehicle heading updates, turn grouping and time alignment with gyro samples"
+              }
+            },
+            {
+              "id": "17",
+              "status": "fail",
+              "title": {
+                "zh": "GPS 海拔",
+                "en": "GPS altitude"
+              },
+              "expect": {
+                "zh": "最高 − 最低 在 0–200 m",
+                "en": "Max − min within 0–200 m"
+              },
+              "result": {
+                "zh": "-7.94 m 到 253.11 m,跨度 261.05 m",
+                "en": "-7.94 m to 253.11 m, span 261.05 m"
+              },
+              "cause": {
+                "zh": "核對系統定位源的高度與有效狀態",
+                "en": "Check altitude and validity from the system location source"
+              }
+            },
+            {
+              "id": "21",
+              "status": "fail",
+              "badge": {
+                "zh": "應為 FAIL",
+                "en": "Should FAIL"
+              },
+              "title": {
+                "zh": "GPS 速度 vs 經緯度位移(腳本印 SKIP)",
+                "en": "GPS speed vs position change (script prints SKIP)"
+              },
+              "expect": {
+                "zh": "反算速度與回報速度差 < 2 m/s;錯誤數超過正確數 20% 即 FAIL",
+                "en": "Derived vs reported speed within 2 m/s; FAIL if errors exceed 20% of correct"
+              },
+              "result": {
+                "zh": "4807 個點全部不一致(例:1.03 秒移動 0.76 m,回報 140.618 m/s)",
+                "en": "All 4807 points disagree (e.g. 0.76 m in 1.03 s, reported 140.618 m/s)"
+              },
+              "cause": {
+                "zh": "與 06 指向同一個定位欄位;SKIP 是腳本判斷式的 bug",
+                "en": "Same location field as 06; the SKIP is a bug in the script's condition"
+              }
+            }
+          ]
+        },
+        {
+          "title": {
+            "zh": "PCTS S 組(執行 17 項:通過 9、失敗 8)",
+            "en": "PCTS S group (17 run: 9 pass, 8 fail)"
+          },
+          "note": {
+            "zh": "通過:S1、S5、S6、S8、S11、S12、S13、S22、S23。不適用:檔位、手煞車、大燈、能量模型、拖車。",
+            "en": "Pass: S1, S5, S6, S8, S11, S12, S13, S22, S23. N/A: gear, handbrake, headlights, energy model, trailer."
+          },
+          "items": [
+            {
+              "id": "S7",
+              "status": "fail",
+              "title": {
+                "zh": "靜止時參與定位的衛星數",
+                "en": "Satellites in use while parked"
+              },
+              "expect": {
+                "zh": "30 秒內平均 in-use ≥ 5 顆",
+                "en": "Average ≥ 5 in use over 30 s"
+              },
+              "result": {
+                "zh": "可見平均 29 顆,in-use 每次都是 0(路線後半段 in-use 中位數 21)",
+                "en": "29 visible on average, 0 in use every time (median 21 later in the route)"
+              },
+              "cause": {
+                "zh": "核對當時 GNSS 定位狀態與每顆衛星的 usedInFix() 標記",
+                "en": "Check GNSS fix state and each satellite's usedInFix() flag at that time"
+              }
+            },
+            {
+              "id": "S9",
+              "status": "fail",
+              "title": {
+                "zh": "約 10 km/h 前進再倒車",
+                "en": "~10 km/h forward, then reverse"
+              },
+              "expect": {
+                "zh": "定位逐點移動、GPS 速度約 10 km/h、航向去南回北",
+                "en": "Position moves point by point, GPS ~10 km/h, heading south then north"
+              },
+              "result": {
+                "zh": "輪速大致正常;前進 15/15、倒車 14/14 座標無位移,GPS 速度固定 140.618 m/s,航向不對",
+                "en": "Wheel speed mostly fine; 15/15 forward and 14/14 reverse with no position change, GPS speed fixed at 140.618 m/s, heading wrong"
+              },
+              "cause": {
+                "zh": "GPS 定位、速度、航向沒跟著車走",
+                "en": "GPS position, speed and heading do not follow the vehicle"
+              }
+            },
+            {
+              "id": "S10",
+              "status": "fail",
+              "title": {
+                "zh": "約 40 km/h 維持 45 秒",
+                "en": "~40 km/h for 45 s"
+              },
+              "expect": {
+                "zh": "定位連續移動,速度 / 航向與行駛相符",
+                "en": "Position moves continuously, speed / heading match driving"
+              },
+              "result": {
+                "zh": "輪速正常;45/45 座標重複,速度 43 次不在範圍,航向 45 次不在範圍",
+                "en": "Wheel speed fine; 45/45 coordinates repeated, speed out of range 43 times, heading 45 times"
+              },
+              "cause": {
+                "zh": "核對系統定位刷新,以及 SPA 讀取、上報的時間",
+                "en": "Check system location refresh and SPA read / report timing"
+              }
+            },
+            {
+              "id": "S15",
+              "status": "fail",
+              "title": {
+                "zh": "Driving status 與限制組合",
+                "en": "Driving status vs restrictions"
+              },
+              "expect": {
+                "zh": "禁文字 = 2、禁設定 = 8、限制訊息長度 = 16",
+                "en": "No text = 2, no setup = 8, limit message length = 16"
+              },
+              "result": {
+                "zh": "三種情況都不符;行駛 60 秒內狀態變了多次",
+                "en": "None match; state changed several times within 60 s of driving"
+              },
+              "cause": {
+                "zh": "需求待定",
+                "en": "Requirement to be decided"
+              }
+            },
+            {
+              "id": "S19",
+              "status": "fail",
+              "title": {
+                "zh": "日間 / 夜間模式",
+                "en": "Day / night mode"
+              },
+              "expect": {
+                "zh": "切到夜間後 night = true",
+                "en": "night = true after switching to night"
+              },
+              "result": {
+                "zh": "切到夜間後 5 秒內 night 不是 true",
+                "en": "night not true within 5 s of switching"
+              },
+              "cause": {
+                "zh": "需車機 log 或台架複現後再分析",
+                "en": "Needs head-unit logs or a bench reproduction"
+              }
+            },
+            {
+              "id": "S21",
+              "status": "fail",
+              "title": {
+                "zh": "約 25 km/h 右轉 90° 以上的陀螺",
+                "en": "Gyro during a >90° right turn at ~25 km/h"
+              },
+              "expect": {
+                "zh": "陀螺 Z 平均在 -0.5 ~ -0.1 rad/s",
+                "en": "Mean gyro Z between -0.5 and -0.1 rad/s"
+              },
+              "result": {
+                "zh": "8.9 秒內平均 -0.066 rad/s,方向對但幅值偏低",
+                "en": "Mean -0.066 rad/s over 8.9 s: right sign, too small"
+              },
+              "cause": {
+                "zh": "核對實際轉彎角度、車速與取樣窗口",
+                "en": "Check actual turn angle, speed and sampling window"
+              }
+            },
+            {
+              "id": "S24",
+              "status": "fail",
+              "title": {
+                "zh": "油量 %、續航、低油量警告",
+                "en": "Fuel %, range, low-fuel warning"
+              },
+              "expect": {
+                "zh": "續航有值並隨油量更新;低油量燈亮時警告 = true;AA 持有主螢幕時不跳原生通知",
+                "en": "Range present and updated with fuel; warning true when the lamp is on; no native popup while AA holds the main screen"
+              },
+              "result": {
+                "zh": "初始續航 0、油量下降未更新、燈亮但警告 false、車機跳出原生低油量通知。(AA 實車 PCTS 約 91 條,本項約佔 1%)",
+                "en": "Initial range 0, no update as fuel drops, lamp on but warning false, native low-fuel popup shown. (About 1% of ~91 AA vehicle PCTS cases)"
+              },
+              "cause": {
+                "zh": "需對應時段車機 log,核對油量 / 續航 / 低油量屬性輸入與 HMI 彈窗條件",
+                "en": "Needs head-unit logs for that window: fuel / range / low-fuel property inputs and the HMI popup condition"
+              }
+            },
+            {
+              "id": "S27",
+              "status": "fail",
+              "title": {
+                "zh": "感測器回報頻率限流",
+                "en": "Sensor rate limiting"
+              },
+              "expect": {
+                "zh": "陀螺與轉速約 3 Hz",
+                "en": "Gyro and RPM at ~3 Hz"
+              },
+              "result": {
+                "zh": "陀螺與 RPM 實測 9.9 Hz",
+                "en": "Gyro and RPM measured at 9.9 Hz"
+              },
+              "cause": {
+                "zh": "查 SPA Receiver 限流(emplace 可能保留舊週期)",
+                "en": "Check SPA Receiver throttling (emplace may keep the old period)"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cp",
+      "name": "CarPlay",
+      "tickets": [
+        {
+          "key": "NR1LB-315",
+          "title": "CP [Vehicle road test] Tunnel position freezes and jumps, city-route"
+        }
+      ],
+      "risk": {
+        "zh": "Yaw Rate / Lateral Acceleration 訊號送不到上層,Harman 預計一月完成;慣導是否有內部直接通路未知 → 可能擋住 CP Location 一月認證",
+        "en": "Yaw Rate / Lateral Acceleration signals do not reach the upper layer, due from Harman in January; unknown whether DR has a direct internal path → may block the CP Location target in January"
+      },
+      "context": {
+        "zh": "CP Location 階段測試總結 V3(2026-12-10):Traverse / City Route / Dead Reckoning / Cycle,12/09 美國實車。",
+        "en": "CP Location stage summary V3 (2026-12-10): Traverse / City Route / Dead Reckoning / Cycle, 12/09 US vehicle drive."
+      },
+      "stats": [
+        {
+          "label": {
+            "zh": "已確認",
+            "en": "Confirmed OK"
+          },
+          "value": "3",
+          "sub": {
+            "zh": "前進 / 後退航向、檔位、航向趨勢",
+            "en": "Fwd / rev heading, gear, heading trend"
+          },
+          "kind": "pass"
+        },
+        {
+          "label": {
+            "zh": "待調查 / 核實",
+            "en": "Under investigation"
+          },
+          "value": "3",
+          "sub": {
+            "zh": "GPRMC 車速、隧道定位、停車航向",
+            "en": "GPRMC speed, tunnel position, parked heading"
+          },
+          "kind": "fail"
+        },
+        {
+          "label": {
+            "zh": "待複測",
+            "en": "Retest"
+          },
+          "value": "1",
+          "sub": {
+            "zh": "Cycle 真實冷 / 熱啟動",
+            "en": "Cycle: real cold / warm boot"
+          },
+          "kind": "pending"
+        }
+      ],
+      "summary": {
+        "zh": [
+          "待追問 Harman(NR1LB-315 / NR1LB-316):慣導依賴哪些 sensor 訊號、從哪條路徑讀取、Harman 內部是否有不經上層的直接通路、sensor 一月完成前後對慣導結果與 CP Location 時程的影響。",
+          "隧道定位:進隧道前連續 5 秒、隧道中連續 6 秒座標完全不變,之後跳變 / 漂移,原始 NMEA 已核實(NR1LB-315,Harman)。",
+          "City Route 車速:20:24:07 UTC 起 GPRMC 地速只剩 11 個固定值,642 筆中 545 筆 > 180 km/h(Harman 定位)。前 84% 正常。",
+          "Traverse 前進 / 後退航向、檔位,City Route 航向趨勢都正常;停車階段疑似航向跳變待核實。",
+          "Cycle Test 需補做真實冷、熱啟動。"
+        ],
+        "en": [
+          "To ask Harman (NR1LB-315 / NR1LB-316): which sensor signals DR depends on, which path it reads them from, whether Harman has a direct internal path that bypasses the upper layer, and the impact on DR results and the CP Location schedule before and after the sensors land in January.",
+          "Tunnel: coordinates frozen for 5 s before the tunnel and 6 s inside it, then jumps / drift; confirmed in raw NMEA (NR1LB-315, Harman).",
+          "City-route speed: from 20:24:07 UTC GPRMC ground speed takes only 11 fixed values; 545 of 642 samples > 180 km/h (Harman location). The first 84% are fine.",
+          "Traverse forward / reverse heading, gear and city-route heading trend are fine; a possible heading jump while parked needs checking.",
+          "Cycle test needs a real cold / warm boot retest."
+        ]
+      },
+      "groups": [
+        {
+          "title": {
+            "zh": "Location 檢查 7 項",
+            "en": "Location checks (7)"
+          },
+          "note": {
+            "zh": "「滿足 / 正常」只指列出的檢查項,不代表所有測試都通過。",
+            "en": "\"OK\" covers only the listed check, not every test."
+          },
+          "items": [
+            {
+              "id": "01",
+              "status": "pass",
+              "title": {
+                "zh": "Traverse:前進 / 後退航向",
+                "en": "Traverse: forward / reverse heading"
+              },
+              "result": {
+                "zh": "前進與後退行駛時航向相差 180°",
+                "en": "Heading differs by 180° between forward and reverse"
+              }
+            },
+            {
+              "id": "02",
+              "status": "pass",
+              "title": {
+                "zh": "Traverse:檔位",
+                "en": "Traverse: gear"
+              },
+              "result": {
+                "zh": "P → D → R → P 切換正常",
+                "en": "P → D → R → P sequence normal"
+              }
+            },
+            {
+              "id": "03",
+              "status": "pass",
+              "title": {
+                "zh": "City Route:航向變化趨勢",
+                "en": "City route: heading trend"
+              },
+              "result": {
+                "zh": "航向趨勢整體正常",
+                "en": "Heading trend normal overall"
+              }
+            },
+            {
+              "id": "04",
+              "status": "fail",
+              "badge": {
+                "zh": "待調查",
+                "en": "Investigating"
+              },
+              "owner": {
+                "zh": "Harman 定位",
+                "en": "Harman location"
+              },
+              "title": {
+                "zh": "City Route:GPRMC 車速",
+                "en": "City route: GPRMC speed"
+              },
+              "result": {
+                "zh": "共 4,067 筆;前 3,425 筆(84%)正常。20:24:07 UTC 起只剩 11 個地速值,642 筆中 545 筆 > 180 km/h,峰值 506 km/h",
+                "en": "4,067 samples; first 3,425 (84%) fine. From 20:24:07 UTC only 11 speed values; 545 of 642 > 180 km/h, peak 506 km/h"
+              },
+              "cause": {
+                "zh": "從 20:24:06–20:24:10 UTC 起查,對齊切換前後的原生 Location 速度、有效旗標與採樣時間",
+                "en": "Start at 20:24:06–20:24:10 UTC: align native Location speed, validity flag and sample time around the switch"
+              }
+            },
+            {
+              "id": "05",
+              "status": "fail",
+              "badge": {
+                "zh": "待調查",
+                "en": "Investigating"
+              },
+              "owner": {
+                "zh": "Harman",
+                "en": "Harman"
+              },
+              "ticket": "NR1LB-315",
+              "title": {
+                "zh": "隧道 / Dead Reckoning:位置連續性",
+                "en": "Tunnel / dead reckoning: position continuity"
+              },
+              "result": {
+                "zh": "進隧道前連續 5 秒、隧道中連續 6 秒座標完全不變,實車觀察到停滯、跳變與漂移;重複值存在於原始 NMEA",
+                "en": "Coordinates identical for 5 s before and 6 s inside the tunnel; freezes, jumps and drift seen on the road; the repeats are in the raw NMEA"
+              },
+              "cause": {
+                "zh": "查原生定位、慣導與 GPS_PROVIDER 更新鏈路;互聯提供介面與 NMEA 證據配合",
+                "en": "Check native location, DR and the GPS_PROVIDER update path; we supply interface and NMEA evidence"
+              }
+            },
+            {
+              "id": "06",
+              "status": "pending",
+              "badge": {
+                "zh": "待複測",
+                "en": "Retest"
+              },
+              "owner": {
+                "zh": "測試",
+                "en": "Test team"
+              },
+              "title": {
+                "zh": "Cycle:靜止時航向一致性",
+                "en": "Cycle: heading consistency at rest"
+              },
+              "result": {
+                "zh": "短間隔重連前後航向相同,但未證明經歷真實下電",
+                "en": "Heading unchanged across quick reconnects, but no proof of a real power-off"
+              },
+              "cause": {
+                "zh": "依專案電源定義補做冷、熱啟動,保留上下電證據與逐輪航向",
+                "en": "Redo real cold / warm boots per the project power definition, keep power-cycle evidence and per-cycle heading"
+              }
+            },
+            {
+              "id": "07",
+              "status": "pending",
+              "badge": {
+                "zh": "待核實",
+                "en": "To verify"
+              },
+              "owner": {
+                "zh": "待分派",
+                "en": "Unassigned"
+              },
+              "title": {
+                "zh": "Traverse:停車階段航向穩定性",
+                "en": "Traverse: heading while parked"
+              },
+              "result": {
+                "zh": "截圖中同一位置附近箭頭方向不一致,疑似停車時航向跳變",
+                "en": "Arrows near the same spot point different ways; possible heading jump while parked"
+              },
+              "cause": {
+                "zh": "補齊對應時刻的 ATS / NMEA、車速、檔位與影片,先確認是否為靜止階段",
+                "en": "Collect ATS / NMEA, speed, gear and video for that moment; first confirm the car was stationary"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -110,6 +110,15 @@ except FileNotFoundError:
 
 DATA["qna_notes"] = QNA_NOTES
 
+# Vehicle Test tab: hand-written status of the AA / CP vehicle tests (summary, ticket
+# links, check results), one file with zh + en text. Edit the JSON, push, and the
+# rebuild picks it up.
+try:
+    with open("vehicle_test.json", encoding="utf-8") as f:
+        DATA["vehicle_test"] = json.load(f)
+except FileNotFoundError:
+    DATA["vehicle_test"] = None
+
 # The Facets / PCTS test-case results, built from the two round workbooks by
 # build_pretest.py. Optional: without it the Pretest tab shows only the Jira bug list,
 # which is what it showed before this file existed.
@@ -1053,6 +1062,42 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                  vertical-align: -1px; box-shadow: inset 0 0 0 1px var(--pri-ring); }
   .ac-hint { color: var(--muted); }
   .panel-lead { margin: 0 0 16px; }
+  .vt-lead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .vt-risk { border-left: 4px solid var(--critical); background: color-mix(in srgb, var(--critical) 8%, transparent);
+             padding: 8px 12px; border-radius: 6px; margin: 4px 0 12px; font-size: 13.5px; }
+  .vt-risk b { color: var(--critical); }
+  .vt-sum { margin: 4px 0 0; padding-left: 1.2em; font-size: 13.5px; line-height: 1.6; }
+  .vt-sum li { margin: 3px 0; }
+  .vt-sec-hd { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .vt-sec-hd h2 { margin: 0; }
+  .vt-tickets { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; font-size: 13px; }
+  .vt-tickets .tk { border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; background: var(--page); }
+  .vt-tickets a, .vt-sum a, .vt-item a, .vt-risk a { color: var(--series-cp); }
+  .vt-ctx { color: var(--text-secondary); font-size: 12px; margin: 0 0 12px; }
+  .vt-sec .stat-row { margin-bottom: 12px; }
+  .vt-sec .stat-tile { padding: 10px 14px; min-width: 160px; }
+  .vt-sec .stat-tile .value { font-size: 24px; }
+  .vt-sec .stat-tile.fail .value { color: var(--critical); }
+  .vt-sec .stat-tile.pass .value { color: var(--good); }
+  .vt-sec .stat-tile.pending .value { color: #8a6200; }
+  details.vt-group > summary, details.vt-item > summary { list-style: none; }
+  details.vt-group > summary::-webkit-details-marker, details.vt-item > summary::-webkit-details-marker { display: none; }
+  details.vt-group > summary::before, details.vt-item > summary::before { content: '▸'; color: var(--muted); display: inline-block;
+                                                                         transition: transform .15s; }
+  details.vt-group[open] > summary::before, details.vt-item[open] > summary::before { transform: rotate(90deg); }
+  details.vt-group { border: 1px solid var(--border); border-radius: 8px; margin: 10px 0; background: var(--page); }
+  details.vt-group > summary { cursor: pointer; padding: 9px 12px; font-weight: 600; font-size: 14px; display: flex;
+                                gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  details.vt-group > summary .cnt { font-weight: 400; font-size: 12px; color: var(--text-secondary); }
+  .vt-group-body { padding: 0 12px 10px; }
+  .vt-group-body .note { font-size: 12px; color: var(--text-secondary); margin: 0 0 8px; }
+  details.vt-item { border-top: 1px dashed var(--grid); }
+  details.vt-item > summary { cursor: pointer; padding: 6px 2px; font-size: 13px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  details.vt-item > summary .id { font-weight: 700; min-width: 2.2em; font-variant-numeric: tabular-nums; }
+  details.vt-item > summary .own { color: var(--text-secondary); font-size: 12px; }
+  .vt-item dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 2px 0 10px 2.2em; font-size: 13px; }
+  .vt-item dt { color: var(--muted); }
+  .vt-item dd { margin: 0; }
   .panel-lead h2 { margin: 0 0 4px; font-size: 16px; }
   .panel-lead p { margin: 0; color: var(--text-secondary); font-size: 12px; max-width: 76ch; }
   .qna-group { margin-bottom: 18px; }
@@ -1709,6 +1754,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <button data-tab="Bug" data-i18n-tab="bug">Bug</button>
   <button data-tab="Audio" data-i18n-tab="audio">Audio</button>
   <button data-tab="Pretest" data-i18n-tab="pretest">Pretest</button>
+  <button data-tab="VehicleTest" data-i18n-tab="vehicle">Vehicle Test</button>
   <button data-tab="Traceability" data-i18n-tab="traceability">Traceability</button>
   <button data-tab="Schedule" data-i18n-tab="schedule">Schedule</button>
   <button data-tab="QnA" data-i18n-tab="qna">Q&amp;A</button>
@@ -1800,6 +1846,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="panel" id="panel-Bug"></div>
   <div class="panel" id="panel-Audio"></div>
   <div class="panel" id="panel-Pretest"></div>
+  <div class="panel" id="panel-VehicleTest"></div>
   <div class="panel" id="panel-Traceability"></div>
   <div class="panel" id="panel-Schedule"></div>
   <div class="panel" id="panel-QnA"></div>
@@ -2144,6 +2191,23 @@ const STRINGS = {
   headerUpdatedAt: { zh: d => `最後更新日期:${d}`, en: d => `Last updated: ${d}` },
   tab_overview: { zh: '總覽', en: 'Overview' },
   tab_knowledge: { zh: '知識庫', en: 'Knowledge' },
+  tab_vehicle: { zh: '實車測試', en: 'Vehicle Test' },
+  vt_heading: { zh: '實車測試現況', en: 'Vehicle test status' },
+  vt_caption: { zh: d => `更新:${d} · 點各分項展開細節`, en: d => `Updated ${d} · open each group for details` },
+  vt_summary: { zh: '整體狀況', en: 'Overall' },
+  vt_risk: { zh: '主要風險', en: 'Key risk' },
+  vt_tickets: { zh: '相關票', en: 'Tickets' },
+  vt_expect: { zh: '要求', en: 'Expected' },
+  vt_result: { zh: '結果', en: 'Result' },
+  vt_cause: { zh: '原因 / 下一步', en: 'Cause / next step' },
+  vt_owner: { zh: '主責', en: 'Owner' },
+  vt_expand: { zh: '全部展開', en: 'Expand all' },
+  vt_collapse: { zh: '全部收合', en: 'Collapse all' },
+  vt_pass: { zh: '正常', en: 'OK' },
+  vt_pending: { zh: '待確認', en: 'Pending' },
+  vt_count: { zh: (f, p, w) => [f && `未通過 ${f}`, p && `正常 ${p}`, w && `待確認 ${w}`].filter(Boolean).join(' · '),
+              en: (f, p, w) => [f && `${f} not passed`, p && `${p} OK`, w && `${w} pending`].filter(Boolean).join(' · ') },
+  vt_empty: { zh: '尚未建立 vehicle_test.json', en: 'vehicle_test.json has not been created yet' },
   tab_compare: { zh: '對照', en: 'Compare' },
   tab_qna: { zh: 'Q&A 釐清', en: 'Q&A' },
   tab_schedule: { zh: '認證時程', en: 'Schedule' },
@@ -12470,6 +12534,79 @@ function qnaRowHtml(r) {
   </div>`;
 }
 
+// --- Vehicle Test tab ---------------------------------------------------------------
+// Content comes from vehicle_test.json (every text as {zh, en}); groups and items are
+// <details> so the page opens on the summary and each check expands on demand.
+function vtx(o) { return o == null ? '' : (typeof o === 'string' ? o : (o[LANG] ?? o.zh ?? '')); }
+function vtList(o) { const v = o == null ? [] : (Array.isArray(o) ? o : (o[LANG] ?? o.zh ?? [])); return Array.isArray(v) ? v : [v]; }
+function vtTicket(k) { return `<a href="${esc(ticketUrl(k))}" target="_blank" rel="noopener">${esc(k)}</a>`; }
+function vtText(s) { return esc(s).replace(/\bNR1L[BTD]?-\d+\b/g, k => vtTicket(k)); }
+function vtBadge(it) {
+  const cls = { fail: 'todo', pass: 'done', pending: 'progress' }[it.status] || 'unknown';
+  const label = it.badge ? vtx(it.badge) : ({ fail: 'FAIL', pass: t('vt_pass'), pending: t('vt_pending') }[it.status] || it.status || '');
+  return `<span class="badge ${cls}">${esc(label)}</span>`;
+}
+function vtItemHtml(it) {
+  const rows = [['vt_expect', it.expect], ['vt_result', it.result], ['vt_cause', it.cause]]
+    .filter(([, v]) => vtx(v)).map(([k, v]) => `<dt>${esc(t(k))}</dt><dd>${vtText(vtx(v))}</dd>`).join('');
+  return `<details class="vt-item"><summary><span class="id">${esc(it.id || '')}</span>${vtBadge(it)}
+      <span>${vtText(vtx(it.title))}</span>${it.ticket ? `<span>${vtTicket(it.ticket)}</span>` : ''}
+      ${it.owner ? `<span class="own">· ${esc(t('vt_owner'))}:${esc(vtx(it.owner))}</span>` : ''}</summary>
+    ${rows ? `<dl>${rows}</dl>` : ''}</details>`;
+}
+function vtGroupHtml(g) {
+  const n = s => (g.items || []).filter(it => it.status === s).length;
+  return `<details class="vt-group"><summary><span>${esc(vtx(g.title))}</span>
+      <span class="cnt">${esc(t('vt_count', n('fail'), n('pass'), n('pending')))}</span></summary>
+    <div class="vt-group-body">${vtx(g.note) ? `<p class="note">${vtText(vtx(g.note))}</p>` : ''}
+      ${(g.items || []).map(vtItemHtml).join('')}</div></details>`;
+}
+function vtSectionHtml(sec) {
+  return `<section class="card vt-sec" data-vt-sec="${esc(sec.id || '')}">
+    <div class="vt-sec-hd"><h2>${esc(sec.name || '')}</h2></div>
+    ${(sec.tickets || []).length ? `<div class="vt-tickets"><span class="caption" style="margin:0">${esc(t('vt_tickets'))}:</span>${
+      sec.tickets.map(k => `<span class="tk">🐞 ${vtTicket(k.key)}${k.title ? ' · ' + esc(vtx(k.title)) : ''}</span>`).join('')}</div>` : ''}
+    ${vtx(sec.risk) ? `<div class="vt-risk"><b>⚠ ${esc(t('vt_risk'))}:</b> ${vtText(vtx(sec.risk))}</div>` : ''}
+    ${vtx(sec.context) ? `<p class="vt-ctx">${vtText(vtx(sec.context))}</p>` : ''}
+    ${(sec.stats || []).length ? `<div class="stat-row">${sec.stats.map(st => `<div class="stat-tile ${esc(st.kind || '')}">
+        <div class="label">${esc(vtx(st.label))}</div><div class="value">${esc(String(st.value ?? ''))}</div>
+        <div class="sub">${esc(vtx(st.sub))}</div></div>`).join('')}</div>` : ''}
+    ${vtList(sec.summary).length ? `<ul class="vt-sum">${vtList(sec.summary).map(x => `<li>${vtText(x)}</li>`).join('')}</ul>` : ''}
+    ${(sec.groups || []).map(vtGroupHtml).join('')}
+  </section>`;
+}
+function renderVehicleTestPanel() {
+  const panel = document.getElementById('panel-VehicleTest');
+  if (!panel) return;
+  const vt = RAW.vehicle_test;
+  if (!vt) { panel.innerHTML = `<section class="card"><p class="caption">${esc(t('vt_empty'))}</p></section>`; return; }
+  const open = new Set([...panel.querySelectorAll('details[open]')].map(d => d.dataset.vtKey));
+  panel.innerHTML = `
+    <div class="panel-lead vt-lead">
+      <div><h2>${esc(t('vt_heading'))}</h2><p class="caption" style="margin:0">${esc(t('vt_caption', vt.updated || '—'))}</p></div>
+      <div style="display:flex; gap:6px">
+        <button type="button" class="btn small" data-vt-all="1">${esc(t('vt_expand'))}</button>
+        <button type="button" class="btn small" data-vt-all="0">${esc(t('vt_collapse'))}</button>
+      </div>
+    </div>
+    <section class="card">
+      <h2>${esc(t('vt_summary'))}</h2>
+      ${vtx(vt.risk) ? `<div class="vt-risk"><b>⚠ ${esc(t('vt_risk'))}:</b> ${vtText(vtx(vt.risk))}</div>` : ''}
+      <ul class="vt-sum">${vtList(vt.summary).map(x => `<li>${vtText(x)}</li>`).join('')}</ul>
+    </section>
+    ${(vt.sections || []).map(vtSectionHtml).join('')}`;
+  // Keep what was open across a language switch.
+  panel.querySelectorAll('details').forEach((d, i) => { d.dataset.vtKey = String(i); if (open.has(String(i))) d.open = true; });
+  if (!panel.dataset.vtBound) {
+    panel.dataset.vtBound = '1';
+    panel.addEventListener('click', e => {
+      const b = e.target.closest('[data-vt-all]');
+      if (!b) return;
+      panel.querySelectorAll('details').forEach(d => { d.open = b.dataset.vtAll === '1'; });
+    });
+  }
+}
+
 function renderQnaPanel() {
   const panel = document.getElementById('panel-QnA');
   if (!panel) return;
@@ -13785,6 +13922,7 @@ document.getElementById('langToggle').addEventListener('click', () => {
   renderQnaPanel();
   renderSchedulePanel();
   renderKnowledgePanel();
+  renderVehicleTestPanel();
   renderPretestPanel();
   renderTraceabilityPanel();
 });
@@ -13820,6 +13958,7 @@ refreshAudioCats().then(changed => { if (changed) { renderAudioPanel(); renderSt
 // built, so pull qna_notes.json straight from the repo and redraw if it moved.
 refreshQnaNotes().then(changed => { if (changed) renderQnaPanel(); });
 renderKnowledgePanel();
+renderVehicleTestPanel();
 renderPretestPanel();
 renderTraceabilityPanel();
 initTabs();
