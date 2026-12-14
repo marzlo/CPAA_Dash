@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-08T06:21:39.577Z",
-  "updated_by": "NR1LB-288",
+  "updated_at": "2026-12-14T17:27:18.670Z",
+  "updated_by": "Leyo",
   "comments": {
     "NR1LT-5647": [
       {
@@ -734,6 +734,14 @@
         "text": "Now wait for Dec 8 to restest it",
         "by": "Leyo",
         "at": "2026-12-03T01:59:07.436Z"
+      }
+    ],
+    "NR1LT-7749": [
+      {
+        "id": "mxnjp7ozakh29",
+        "text": "需要百全錄視頻",
+        "by": "Leyo",
+        "at": "2026-12-14T17:27:18.324Z"
       }
     ]
   }
