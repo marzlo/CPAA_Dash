@@ -10669,7 +10669,7 @@
  },
  "2026-12-15": {
   "bugs": {
-   "done": 514,
+   "done": 513,
    "total": 639
   },
   "bugs_by_rca": {
@@ -10678,14 +10678,14 @@
     "total": 295
    },
    "filled": {
-    "done": 310,
+    "done": 309,
     "total": 344
    }
   },
   "bugs_by_status": {
    "Blocked": {
     "done": 0,
-    "total": 50
+    "total": 51
    },
    "Done": {
     "done": 454,
@@ -10697,7 +10697,7 @@
    },
    "In Progress": {
     "done": 0,
-    "total": 36
+    "total": 35
    },
    "Monitoring": {
     "done": 12,
@@ -10705,7 +10705,7 @@
    },
    "Need info": {
     "done": 0,
-    "total": 9
+    "total": 10
    },
    "Non-issue": {
     "done": 22,
@@ -10716,8 +10716,8 @@
     "total": 2
    },
    "Ready for test": {
-    "done": 22,
-    "total": 22
+    "done": 21,
+    "total": 21
    },
    "Reopen": {
     "done": 0,
@@ -10731,7 +10731,7 @@
   "bugs_by_team": {
    "MDI_System": {
     "done": 4,
-    "total": 33
+    "total": 32
    },
    "MDT_App": {
     "done": 13,
@@ -10754,8 +10754,8 @@
     "total": 419
    },
    "TS_FW": {
-    "done": 43,
-    "total": 48
+    "done": 42,
+    "total": 49
    },
    "Unknown": {
     "done": 4,
