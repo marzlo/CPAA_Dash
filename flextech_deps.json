@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T19:07:50.282Z",
+  "updated_at": "2026-12-15T19:09:25.809Z",
   "updated_by": "Leyo",
   "keys": [
     "NR1LT-7722",
@@ -10,11 +10,12 @@
     "NR1LT-4182",
     "NR1LT-7138",
     "NR1LT-7565",
-    "NR1LT-6821",
     "NR1LT-7574",
     "NR1LT-6992"
   ],
-  "removed": [],
+  "removed": [
+    "NR1LT-6821"
+  ],
   "items": {
     "NR1LT-7722": {
       "desc": "Risk 標記 Flextech_reverse gear;倒車影像閃爍,請 Andrea 看軟體面解法;連到 STLA NR1L-18523(切倒車沒有 RVC 畫面)",
@@ -42,15 +43,15 @@
     },
     "NR1LT-7138": {
       "desc": "台架 DT_R1LO_CP_REF_001 開機時一直自動撥 B-CALL",
-      "note": ""
+      "note": "RE: NR1LT-7138 and  NR1LT-4182 : Need solution for the test bench for SOS and ASSIST button events "
     },
     "NR1LT-7565": {
       "desc": "台架 DT_R1LO_CP_REF_001 更新後,IGN OFF 關不了 HU(和 NR1LT-7899 有連結)",
-      "note": ""
+      "note": "RE: Re:Re:Re:Re:Re: [R1L-R][DT/HDCC][Cert. Bench]Support needed: CAN bus sleep on certification bench (NR1LT-6874)"
     },
     "NR1LT-6821": {
       "desc": "台架 002 接外部功放沒聲音;已照 Flextech 建議調整配置字;另被 NR1LD-1409 CR 擋住",
-      "note": ""
+      "note": "Related to"
     },
     "NR1LT-7574": {
       "desc": "台架 007 左門沒關,影響 warm boot;問 Flextech 為什麼其他台架不會",
