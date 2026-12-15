@@ -136,6 +136,73 @@ def pick_workbook(patterns):
     return best, (round_of(best) if round_of(best) >= 0 else None)
 
 
+def pick_previous(patterns, cur_round):
+    """The newest workbook of an earlier round than cur_round (None if there is none),
+    so the tab can say what changed since the last round without anyone asking."""
+    if cur_round is None:
+        return None, None
+    best = None
+    for pat in patterns:
+        for h in glob.glob(pat):
+            if os.path.basename(h).startswith("~$"):
+                continue
+            m = re.search(r"round\s*[-_ ]?(\d+)", os.path.basename(h), re.I)
+            r = int(m.group(1)) if m else -1
+            if 0 <= r < cur_round and (best is None or (r, os.path.getmtime(h)) > best[:2]):
+                best = (r, os.path.getmtime(h), h)
+    return (best[2], best[0]) if best else (None, None)
+
+
+def compare_rounds(prev_cases, cases):
+    """Case-by-case change between two rounds, matched on the case ID.
+    regress = Pass before, Fail / Block now; improve = Fail / Block before, Pass now;
+    changed = any other change of result (e.g. Pass -> N/A, Not executed -> Fail)."""
+    # AA lists most cases twice (wired / wireless rows share an ID), so the key is the
+    # ID plus the Connection column.
+    ck = lambda c: (c["id"], c.get("conn", ""))
+    before = {ck(c): c for c in prev_cases}
+    now = {ck(c): c for c in cases}
+    common = [k for k in now if k in before]
+    bad = ("Fail", "Block")
+
+    def brief(c, prev=None):
+        rec = {"id": c["id"], "sec": c.get("sec", ""), "title": (c.get("title") or "")[:160], "res": c["res"]}
+        if c.get("conn"):
+            rec["conn"] = c["conn"]
+        if prev is not None:
+            rec["prev"] = prev["res"]
+        if c.get("remark"):
+            rec["remark"] = c["remark"][:300]
+        if c.get("bugs"):
+            rec["bugs"] = c["bugs"]
+        return rec
+
+    regress, improve, changed = [], [], []
+    for k in common:
+        a, b = before[k], now[k]
+        if a["res"] == b["res"]:
+            continue
+        if a["res"] == "Pass" and b["res"] in bad:
+            regress.append(brief(b, a))
+        elif a["res"] in bad and b["res"] == "Pass":
+            improve.append(brief(b, a))
+        else:
+            changed.append(brief(b, a))
+    key = lambda r: (r["sec"], r["id"])
+    return {
+        "common": len(common),
+        "common_pass_prev": sum(1 for k in common if before[k]["res"] == "Pass"),
+        "common_pass_cur": sum(1 for k in common if now[k]["res"] == "Pass"),
+        "common_exec_prev": sum(1 for k in common if before[k]["res"] in EXECUTED),
+        "common_exec_cur": sum(1 for k in common if now[k]["res"] in EXECUTED),
+        "regress": sorted(regress, key=key),
+        "improve": sorted(improve, key=key),
+        "changed": sorted(changed, key=key),
+        "removed": sorted((brief(c) for k, c in before.items() if k not in now), key=key),
+        "added": sorted((brief(c) for k, c in now.items() if k not in before), key=key),
+    }
+
+
 def find_header(ws, wanted, limit=12):
     """Row index and column map for the first row carrying the wanted labels."""
     wanted_low = [w.lower() for w in wanted]
@@ -302,6 +369,26 @@ def main():
             "suite": parsed["suite"],
             "cases": cases, **stats,
         }
+        # What changed since the previous round's workbook, if one is on disk.
+        ppath, prnd = pick_previous(spec["globs"], rnd)
+        if ppath:
+            try:
+                pwb = openpyxl.load_workbook(ppath, data_only=True)
+                psheet = next((x for x in spec["sheets"] if x in pwb.sheetnames), None)
+                pparsed, perr = read_cases(pwb[psheet], spec) if psheet else (None, "no result sheet")
+            except Exception as e:   # a broken old workbook must not stop the build
+                pparsed, perr = None, str(e)
+            if perr:
+                print(f"Pretest {spec['id']}: previous round {os.path.basename(ppath)} not compared ({perr})")
+            else:
+                cmp = compare_rounds(pparsed["cases"], cases)
+                pstats = summarise(pparsed["cases"])
+                cmp.update({"round": prnd, "source": os.path.basename(ppath), "suite": pparsed["suite"],
+                            "counts": pstats["counts"], "executed": pstats["executed"], "total": pstats["total"]})
+                platforms[spec["id"]]["compare"] = cmp
+                print(f"Pretest {spec['id']}: vs Round {prnd} — {len(cmp['regress'])} Pass→Fail/Block, "
+                      f"{len(cmp['improve'])} Fail/Block→Pass, {len(cmp['changed'])} other changes, "
+                      f"{len(cmp['removed'])} removed, {len(cmp['added'])} added")
         c = stats["counts"]
         rate = (c["Pass"] / stats["executed"] * 100) if stats["executed"] else 0
         print(f"Pretest {spec['id']}: {stats['total']} cases from {os.path.basename(path)} — "

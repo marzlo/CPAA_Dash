@@ -398,6 +398,18 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .pt-up-actions { display: flex; gap: 8px; margin-top: 10px; }
   .pt-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; flex-wrap: wrap; }
   .pt-head h3 { font-size: 15px; margin: 0; }
+  .ptc-plat { margin: 12px 0 18px; }
+  .ptc-plat h3 { margin: 0 0 8px; font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ptc-plat .stat-row { margin-bottom: 10px; }
+  .ptc-plat .stat-tile { padding: 10px 14px; min-width: 150px; }
+  .ptc-plat .stat-tile .value { font-size: 22px; }
+  details.ptc-list { border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; background: var(--page); }
+  details.ptc-list > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; font-size: 13.5px; }
+  details.ptc-list > summary .n { font-weight: 400; color: var(--text-secondary); margin-left: 6px; }
+  details.ptc-list .table-wrap { padding: 0 8px 8px; max-height: 460px; overflow: auto; }
+  details.ptc-list table { font-size: 12.5px; }
+  details.ptc-list td.rm { color: var(--text-secondary); max-width: 420px; }
+  details.ptc-list a { color: var(--series-cp); }
   .pt-tag { font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 2px 9px;
             border-radius: 4px; color: #fff; }
   .pt-cov { font-size: 12px; color: var(--text-secondary); margin-left: auto; }
@@ -2935,6 +2947,27 @@ const STRINGS = {
   pt_cov_full: { zh: n => `全部 ${n} 題都執行了,沒有 N/A 或未執行`, en: n => `All ${n} cases executed — no N/A, none skipped` },
   pt_cov_part: { zh: (ex, tot, na, ne) => `已執行 ${ex} / ${tot} 題 —— N/A ${na}、未執行 ${ne},這些不列入上面的分母`,
                  en: (ex, tot, na, ne) => `${ex} of ${tot} executed — N/A ${na}, not executed ${ne}; neither is in the rates above` },
+  ptc_heading: { zh: '與上一輪比較', en: 'Compared with the previous round' },
+  ptc_caption: { zh: '用 Case ID 對齊上一輪和這一輪的測試結果,只看兩輪都有的 case;換新一輪 Excel 後會自動更新。', en: 'Matches each case ID between the previous and the current round, over cases present in both; updates by itself when a new round is uploaded.' },
+  ptc_title: { zh: (a, b) => `Round ${a} → Round ${b}`, en: (a, b) => `Round ${a} → Round ${b}` },
+  ptc_regress: { zh: '降級(Pass → Fail / Block)', en: 'Regressions (Pass → Fail / Block)' },
+  ptc_improve: { zh: '改善(Fail / Block → Pass)', en: 'Fixed (Fail / Block → Pass)' },
+  ptc_changed: { zh: '其他結果變化', en: 'Other result changes' },
+  ptc_removed: { zh: '這一輪移除的 case', en: 'Cases dropped this round' },
+  ptc_added: { zh: '這一輪新增的 case', en: 'Cases new this round' },
+  ptc_tile_regress: { zh: '降級', en: 'Regressions' },
+  ptc_tile_improve: { zh: '改善', en: 'Fixed' },
+  ptc_tile_rate: { zh: '共同 case Pass 率', en: 'Pass rate, common cases' },
+  ptc_tile_rate_sub: { zh: n => `兩輪都有的 ${n} 條`, en: n => `${n} cases in both rounds` },
+  ptc_tile_scope: { zh: '範圍變化', en: 'Scope change' },
+  ptc_tile_scope_sub: { zh: (r, a) => `移除 ${r} · 新增 ${a}`, en: (r, a) => `${r} dropped · ${a} added` },
+  ptc_th_case: { zh: 'Case', en: 'Case' },
+  ptc_th_sec: { zh: '分類', en: 'Section' },
+  ptc_th_title: { zh: '測試項目', en: 'Test' },
+  ptc_th_res: { zh: '結果', en: 'Result' },
+  ptc_th_remark: { zh: '備註', en: 'Remark' },
+  ptc_th_bug: { zh: 'Bug', en: 'Bug' },
+  ptc_none: { zh: '無', en: 'None' },
   pt_denominator: {
     zh: '比率的分母是「已執行」= Pass + Fail + Block。沒跑到的題目不列入分母,否則一個還沒測的段落看起來會像測壞了;覆蓋率分開在每組右上角講。',
     en: 'The rates are over executed cases = Pass + Fail + Block. Cases that were never run stay out of the denominator — otherwise a section nobody has tested yet reads like one that failed. Coverage is stated separately per platform.',
@@ -11678,6 +11711,58 @@ async function ptUpCommit(pid, file, round, btn, retried) {
   }
 }
 
+// "與上一輪比較": build_pretest.py puts platforms[X].compare (previous round's workbook vs
+// the current one, matched on case ID); this draws it as tiles plus collapsible lists.
+function ptcResBadge(res) {
+  const cls = res === 'Pass' ? 'done' : (res === 'Fail' ? 'todo' : (res === 'Block' ? 'progress' : 'unknown'));
+  return `<span class="badge ${cls}">${esc(res || '—')}</span>`;
+}
+function ptcListHtml(key, rows, open, withPrev) {
+  const head = `<tr><th>${esc(t('ptc_th_case'))}</th><th>${esc(t('ptc_th_sec'))}</th><th>${esc(t('ptc_th_title'))}</th>
+    <th>${esc(t('ptc_th_res'))}</th>${withPrev ? `<th>${esc(t('ptc_th_remark'))}</th><th>${esc(t('ptc_th_bug'))}</th>` : ''}</tr>`;
+  const body = rows.map(r => `<tr><td style="white-space:nowrap"><b>${esc(r.id)}</b>${r.conn ? `<div class="caption" style="margin:0">${esc(r.conn)}</div>` : ''}</td><td>${esc(r.sec || '')}</td><td>${esc(r.title || '')}</td>
+    <td style="white-space:nowrap">${r.prev ? ptcResBadge(r.prev) + ' → ' : ''}${ptcResBadge(r.res)}</td>
+    ${withPrev ? `<td class="rm">${esc(r.remark || '')}</td>
+    <td style="white-space:nowrap">${(r.bugs || []).filter(k => /^[A-Z][A-Z0-9]+-\d+$/.test(k)).map(k => `<a href="${esc(ticketUrl(k))}" target="_blank" rel="noopener">${esc(k)}</a>`).join('<br>')}</td>` : ''}</tr>`).join('');
+  return `<details class="ptc-list"${open ? ' open' : ''}><summary>${esc(t(key))}<span class="n">${rows.length}</span></summary>
+    ${rows.length ? `<div class="table-wrap"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>`
+                  : `<p class="caption" style="margin:0 12px 10px">${esc(t('ptc_none'))}</p>`}</details>`;
+}
+function ptcPlatformHtml(p, tagColor) {
+  const c = p.compare;
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  const suite = c.suite && p.suite && c.suite !== p.suite ? ` · ${esc(c.suite)} → ${esc(p.suite)}` : '';
+  return `<div class="ptc-plat">
+    <h3><span class="pt-tag" style="background:${tagColor}">${esc(p.id)}</span>${esc(p.name)} · ${esc(t('ptc_title', c.round, p.round))}${suite}</h3>
+    <div class="stat-row">
+      <div class="stat-tile"><div class="label">${esc(t('ptc_tile_regress'))}</div><div class="value" style="color:var(--critical)">${c.regress.length}</div>
+        <div class="sub">Pass → Fail / Block</div></div>
+      <div class="stat-tile"><div class="label">${esc(t('ptc_tile_improve'))}</div><div class="value" style="color:var(--good)">${c.improve.length}</div>
+        <div class="sub">Fail / Block → Pass</div></div>
+      <div class="stat-tile"><div class="label">${esc(t('ptc_tile_rate'))}</div>
+        <div class="value">${pct(c.common_pass_prev, c.common_exec_prev)} → ${pct(c.common_pass_cur, c.common_exec_cur)}</div>
+        <div class="sub">${esc(t('ptc_tile_rate_sub', c.common))}</div></div>
+      <div class="stat-tile"><div class="label">${esc(t('ptc_tile_scope'))}</div><div class="value">${c.total} → ${p.total}</div>
+        <div class="sub">${esc(t('ptc_tile_scope_sub', c.removed.length, c.added.length))}</div></div>
+    </div>
+    ${ptcListHtml('ptc_regress', c.regress, true, true)}
+    ${ptcListHtml('ptc_improve', c.improve, false, true)}
+    ${c.changed.length ? ptcListHtml('ptc_changed', c.changed, false, true) : ''}
+    ${c.removed.length ? ptcListHtml('ptc_removed', c.removed, false, false) : ''}
+    ${c.added.length ? ptcListHtml('ptc_added', c.added, false, false) : ''}
+  </div>`;
+}
+function ptcCardHtml(plats, order) {
+  const have = order.filter(k => plats[k] && plats[k].compare);
+  if (!have.length) return '';
+  const colors = { CP: 'var(--series-cp)', AA: 'var(--series-aa, #e8710a)' };
+  return `<section class="card ptc-card">
+    <h2>${esc(t('ptc_heading'))}</h2>
+    <p class="caption">${esc(t('ptc_caption'))}</p>
+    ${have.map(k => ptcPlatformHtml(plats[k], colors[k] || 'var(--muted)')).join('')}
+  </section>`;
+}
+
 function renderPretestPanel() {
   const panel = document.getElementById('panel-Pretest');
   const plats = (PRETEST_CASES && PRETEST_CASES.platforms) || {};
@@ -11748,6 +11833,7 @@ function renderPretestPanel() {
     <div class="pt-up-box" id="ptUpBox" hidden></div>
     ${order.length ? order.map(k => platformBlock(plats[k])).join('') : ''}
     ${order.length ? `<p class="caption" style="margin:-6px 0 20px">${esc(t('pt_denominator'))}</p>` : ''}
+    ${ptcCardHtml(plats, order)}
     <section class="card pt-trend">
       <h2>${esc(t('pt_trend_heading'))}</h2>
       <div id="ptTrend"></div>
