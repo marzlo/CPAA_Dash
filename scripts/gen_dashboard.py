@@ -59,6 +59,30 @@ except FileNotFoundError:
 
 DATA["pretest_notes"] = PRETEST_NOTES
 
+# Harman dependency tab: hand-edited fields (category, item, priority, target, impact) per
+# NR1LB ticket, plus extra rows. The blocked-case counts are worked out on the page.
+try:
+    with open("harman_deps.json", encoding="utf-8") as f:
+        DATA["harman_deps"] = json.load(f)
+except FileNotFoundError:
+    DATA["harman_deps"] = {"updated_at": None, "updated_by": None, "items": {}, "extra": []}
+
+# The MD slide template (master + "Content Page" layout + one title-only slide), shipped
+# inside the page so the browser can build a .pptx in the company format with no library.
+import base64 as _b64, zipfile as _zf
+try:
+    _tpl = {}
+    with _zf.ZipFile("templates/md_slide_template.pptx") as _z:
+        for _n in _z.namelist():
+            _d = _z.read(_n)
+            if _n.endswith((".xml", ".rels")):
+                _tpl[_n] = {"t": _d.decode("utf-8")}
+            else:
+                _tpl[_n] = {"b": _b64.b64encode(_d).decode("ascii")}
+    DATA["md_pptx"] = _tpl
+except FileNotFoundError:
+    DATA["md_pptx"] = None
+
 # Hand-written recovery plan per platform, shown on the Pretest tab's CP / AA analysis views.
 for _pid in ("cp", "aa"):
     try:
@@ -1431,6 +1455,25 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .chip.active { background: var(--series-cp); border-color: var(--series-cp); color: #fff; }
   .pta-tabs { margin: 0 0 14px; }
+  .hd-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
+  .hd-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .hd-table th { background: #0d2a6b; color: #fff; text-align: left; padding: 7px 8px; font-weight: 700; }
+  .hd-table td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: middle; }
+  .hd-table td.cat { background: color-mix(in srgb, var(--series-cp) 10%, var(--surface-1)); color: #0d2a6b; font-weight: 700; }
+  .hd-table td.item { font-weight: 600; }
+  .hd-table td.pr-Highest, .hd-table td.tg-red { color: var(--critical); font-weight: 700; }
+  .hd-table td.cases { text-align: center; white-space: nowrap; }
+  .hd-table td.cases span[data-hd-go] { color: var(--critical); font-weight: 700; cursor: pointer; }
+  .hd-table td.cases span[data-hd-go]:hover { text-decoration: underline; }
+  .hd-table .imp div { margin: 1px 0; }
+  .hd-table .imp .st { color: var(--text-secondary); }
+  .hd-table .imp .em { color: var(--critical); font-weight: 700; }
+  .hd-table a { color: var(--series-cp); white-space: nowrap; }
+  .hd-table input[data-hd-k=item] { min-width: 230px; }
+  .hd-table textarea[data-hd-k=impact] { min-width: 300px; }
+  .hd-table tr.hidden-row td { opacity: .45; }
+  .hd-table input[type=text], .hd-table textarea, .hd-table select { width: 100%; box-sizing: border-box; font: inherit; font-size: 12.5px; }
+  .hd-table textarea { min-height: 60px; resize: vertical; }
   .pta-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; font-weight: 700; flex-wrap: wrap; }
   .pta .stat-row { margin-bottom: 14px; }
   .pta .stat-tile { padding: 12px 16px; min-width: 200px; cursor: pointer; }
@@ -2692,6 +2735,33 @@ const STRINGS = {
   pt_view_notes: { zh: '📝 整體現狀', en: '📝 Summary' },
   pt_view_group: { zh: '🗂 Bug 看板', en: '🗂 Bug board' },
   pta_tab_overview: { zh: '總覽', en: 'Overview' },
+  hd_tab: { zh: 'Harman dependency', en: 'Harman dependency' },
+  hd_heading: { zh: 'Harman Dependency', en: 'Harman Dependency' },
+  hd_caption: { zh: (cp, aa) => `自動列出卡住 Pretest Fail case 的 Harman 票(${cp}${aa ? '、' + aa : ''});Category、Item、Priority、Target、Impact 可編輯,存檔後所有人都看得到。`,
+                en: (cp, aa) => `Lists the Harman tickets holding up failing Pretest cases (${cp}${aa ? ', ' + aa : ''}). Category, item, priority, target and impact are editable and shared once saved.` },
+  hd_th_cat: { zh: 'Category', en: 'Category' },
+  hd_th_item: { zh: 'Dependency item', en: 'Dependency item' },
+  hd_th_jira: { zh: 'Jira', en: 'Jira' },
+  hd_th_prio: { zh: 'Priority', en: 'Priority' },
+  hd_th_target: { zh: 'Target', en: 'Target' },
+  hd_th_cases: { zh: 'Blocked cases', en: 'Blocked cases' },
+  hd_th_impact: { zh: 'Impact / Status', en: 'Impact / Status' },
+  hd_th_hide: { zh: '隱藏', en: 'Hide' },
+  hd_edit: { zh: '✎ 編輯', en: '✎ Edit' },
+  hd_cancel: { zh: '取消', en: 'Cancel' },
+  hd_save: { zh: '儲存', en: 'Save' },
+  hd_saving: { zh: '儲存中…', en: 'Saving…' },
+  hd_saved: { zh: '已儲存', en: 'Saved' },
+  hd_add: { zh: '+ 新增項目', en: '+ Add item' },
+  hd_del: { zh: '刪除', en: 'Delete' },
+  hd_dl: { zh: '⬇ 下載 MD 簡報', en: '⬇ Download MD slides' },
+  hd_status: { zh: s2 => `Harman: ${s2}`, en: s2 => `Harman: ${s2}` },
+  hd_impact_hint: { zh: '一行一點;開頭打 ! 的那行在簡報裡會變紅色粗體', en: 'One point per line; a line starting with ! turns red and bold in the slides' },
+  hd_none: { zh: '目前沒有 Pretest Fail case 在等 Harman 票。', en: 'No failing Pretest case is waiting on a Harman ticket.' },
+  hd_tag_item: { zh: k => `Harman 標記(未連 NR1LB):${k}`, en: k => `Tagged Harman, no NR1LB link: ${k}` },
+  hd_meta: { zh: (d, w) => `最後編輯:${d} by ${w}`, en: (d, w) => `Last edited ${d} by ${w}` },
+  hd_slide_sub: { zh: (d, src) => `更新 ${d} · Blocked cases 來自 ${src}`, en: (d, src) => `As of ${d} · blocked cases from ${src}` },
+  hd_save_error: { zh: m => `儲存失敗:${m}`, en: m => `Could not save: ${m}` },
   pta_tab: { zh: p => `${p} 分析`, en: p => `${p} analysis` },
   pta_title: { zh: (n, s, r) => `${n} — ${s}${r ? ' · Round ' + r : ''}`, en: (n, s, r) => `${n} — ${s}${r ? ' · Round ' + r : ''}` },
   pta_c_rate: { zh: 'Pass 率', en: 'Pass rate' },
@@ -9986,7 +10056,7 @@ function crc32(bytes) {
   return (c ^ -1) >>> 0;
 }
 
-function zipStore(files) {
+function zipStore(files, mime) {
   const enc = new TextEncoder();
   const parts = [], central = [];
   let offset = 0;
@@ -9994,7 +10064,7 @@ function zipStore(files) {
   const u32 = n => [n & 0xFF, (n >> 8) & 0xFF, (n >> 16) & 0xFF, (n >>> 24) & 0xFF];
   files.forEach(f => {
     const nameB = enc.encode(f.name);
-    const data = enc.encode(f.data);
+    const data = f.data instanceof Uint8Array ? f.data : enc.encode(f.data);
     const crc = crc32(data);
     const local = [...u32(0x04034b50), ...u16(20), ...u16(0), ...u16(0), ...u16(0), ...u16(0),
                    ...u32(crc), ...u32(data.length), ...u32(data.length),
@@ -10010,7 +10080,7 @@ function zipStore(files) {
   const end = [...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length),
                ...u32(dir.length), ...u32(offset), ...u16(0)];
   return new Blob([...parts, new Uint8Array(dir), new Uint8Array(end)],
-                  { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                  { type: mime || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 
 function xlEsc(v) {
@@ -12041,13 +12111,281 @@ function ptaViewHtml(p) {
     ${PT_PLAN_NOTES[pid] ? PT_PLAN_NOTES[pid].cardHtml() : ''}
   </div>`;
 }
+// --- Harman dependency (4th view of the Pretest results) -----------------------------
+// Rows = every NR1LB ticket that blocks a failing Pretest case on either platform (plus
+// bugs tagged Harman with no NR1LB link), with the CP / AA case counts worked out live;
+// the hand-written fields live in harman_deps.json. "Download MD slides" builds a .pptx
+// from the MD template embedded in the page (templates/md_slide_template.pptx).
+const GITHUB_HD_PATH = 'harman_deps.json';
+const HD = Object.assign({ updated_at: null, updated_by: null, items: {}, extra: [] }, RAW.harman_deps || {});
+let HD_EDIT = false;
+const HD_PRIOS = ['Highest', 'High', 'Medium', 'Low'];
+function hdRows(plats) {
+  const rows = new Map();
+  ['CP', 'AA'].forEach(pid => {
+    if (!plats[pid]) return;
+    const A = ptaAnalyze(plats[pid]);
+    A.rows.forEach(r => r.bugs.forEach(b => {
+      if (b.cls !== 'H') return;
+      const links = b.lbs.length ? b.lbs : [{ k: b.k, s: b.known ? b.tk.status : '', t: b.known ? b.tk.summary : '', tag: true }];
+      links.forEach(l => {
+        if (!rows.has(l.k)) rows.set(l.k, { key: l.k, jira: l.k, tag: !!l.tag, status: l.s || '', title: l.t || '', CP: new Set(), AA: new Set(), md: new Set(), prio: '' });
+        const e = rows.get(l.k);
+        e[pid].add(r.key); e.md.add(b.k);
+        if (l.s) e.status = l.s; if (l.t) e.title = l.t;
+        const bp = b.known ? b.tk.priority : '';
+        if (bp && (HD_PRIOS.indexOf(bp) >= 0) && (!e.prio || HD_PRIOS.indexOf(bp) < HD_PRIOS.indexOf(e.prio))) e.prio = bp;
+      });
+    }));
+  });
+  const out = [...rows.values()].map(e => {
+    const m = HD.items[e.key] || {};
+    const clean = String(e.title || '').replace(/^(\[[^\]]*\]\s*)+/, '') || String(e.title || '');
+    return Object.assign(e, { auto: true, cat: m.cat || 'CPAA Pretest', item: m.item || (e.tag ? t('hd_tag_item', clean || e.key) : clean),
+      priority: m.priority || e.prio, target: m.target || '', impact: m.impact || '', hide: !!m.hide });
+  });
+  (HD.extra || []).forEach((x, i) => {
+    const hit = rows.get(x.jira);
+    out.push({ key: 'x:' + (x.id || i), id: x.id || String(i), auto: false, jira: x.jira || '', status: hit ? hit.status : '', title: '',
+      CP: hit ? hit.CP : new Set(), AA: hit ? hit.AA : new Set(), md: new Set(), cat: x.cat || 'CPAA Pretest', item: x.item || '',
+      priority: x.priority || '', target: x.target || '', impact: x.impact || '', hide: !!x.hide });
+  });
+  const catOrder = [];
+  out.forEach(r => { if (!catOrder.includes(r.cat)) catOrder.push(r.cat); });
+  if (catOrder.includes('CPAA Pretest')) { catOrder.splice(catOrder.indexOf('CPAA Pretest'), 1); catOrder.unshift('CPAA Pretest'); }
+  return out.sort((a, b) => catOrder.indexOf(a.cat) - catOrder.indexOf(b.cat) || (b.CP.size + b.AA.size) - (a.CP.size + a.AA.size)
+                         || HD_PRIOS.indexOf(a.priority) - HD_PRIOS.indexOf(b.priority) || a.key.localeCompare(b.key));
+}
+function hdJiraHtml(r) {
+  if (!r.jira) return 'NA';
+  const a = `<a href="${esc(ticketUrl(r.jira))}" target="_blank" rel="noopener">${esc(r.jira)}</a>`;
+  return r.tag ? `NA<br><small>(${a})</small>` : a;
+}
+function hdImpactLines(r) {
+  const lines = [];
+  if (r.status) lines.push({ t: t('hd_status', r.status), cls: 'st' });
+  String(r.impact || '').split('\n').map(x => x.trim()).filter(Boolean).forEach(x =>
+    lines.push(x.startsWith('!') ? { t: x.slice(1).trim(), cls: 'em' } : { t: x, cls: '' }));
+  return lines;
+}
+function hdTableHtml(plats) {
+  const rows = hdRows(plats).filter(r => HD_EDIT || !r.hide);
+  if (!rows.length && !HD_EDIT) return `<p class="caption">${esc(t('hd_none'))}</p>`;
+  const head = `<tr><th>${esc(t('hd_th_cat'))}</th><th>${esc(t('hd_th_item'))}</th><th>${esc(t('hd_th_jira'))}</th><th>${esc(t('hd_th_prio'))}</th>
+    <th>${esc(t('hd_th_target'))}</th><th>${esc(t('hd_th_cases'))}</th><th>${esc(t('hd_th_impact'))}</th>${HD_EDIT ? `<th>${esc(t('hd_th_hide'))}</th>` : ''}</tr>`;
+  const cases = r => ['CP', 'AA'].filter(p => plats[p]).map(p => r[p].size
+      ? `<span data-hd-go="${p}" data-hd-lb="${esc(r.tag ? '*tag*' : r.jira)}">${p} ${r[p].size}</span>` : `${p} 0`).join(' / ');
+  let body = '';
+  if (HD_EDIT) {
+    const cats = [...new Set(hdRows(plats).map(r => r.cat).concat(['CPAA Pretest', 'ITU-T']))];
+    body = rows.map(r => `<tr data-hd-row="${esc(r.key)}"${r.hide ? ' class="hidden-row"' : ''}>
+      <td><input type="text" data-hd-k="cat" value="${esc(r.cat)}" list="hdCats"></td>
+      <td><input type="text" data-hd-k="item" value="${esc(r.item)}"></td>
+      <td>${r.auto ? hdJiraHtml(r) : `<input type="text" data-hd-k="jira" value="${esc(r.jira)}" placeholder="NR1LB-xxx">`}</td>
+      <td><select data-hd-k="priority"><option value=""></option>${HD_PRIOS.map(x => `<option${x === r.priority ? ' selected' : ''}>${x}</option>`).join('')}</select></td>
+      <td><input type="text" data-hd-k="target" value="${esc(r.target)}" placeholder="R7B / Dec 28 / TBD"></td>
+      <td class="cases">${cases(r)}</td>
+      <td>${r.status ? `<div class="caption" style="margin:0 0 3px">${esc(t('hd_status', r.status))}</div>` : ''}<textarea data-hd-k="impact" placeholder="${esc(t('hd_impact_hint'))}">${esc(r.impact)}</textarea></td>
+      <td style="text-align:center"><input type="checkbox" data-hd-k="hide"${r.hide ? ' checked' : ''}>${r.auto ? '' : `<br><button type="button" class="btn small" data-hd-del="${esc(r.id)}">${esc(t('hd_del'))}</button>`}</td>
+    </tr>`).join('') + `<datalist id="hdCats">${cats.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
+  } else {
+    body = rows.map((r, i) => {
+      const span = (i === 0 || rows[i - 1].cat !== r.cat) ? rows.slice(i).findIndex(x => x.cat !== r.cat) : 0;
+      const n = span < 0 ? rows.length - i : span;
+      return `<tr>${n ? `<td class="cat" rowspan="${n}">${esc(r.cat)}</td>` : ''}
+        <td class="item">${esc(r.item)}</td><td>${hdJiraHtml(r)}</td><td class="pr-${esc(r.priority || '')}">${esc(r.priority || '')}</td>
+        <td class="${/tbd/i.test(r.target) ? 'tg-red' : ''}">${esc(r.target || '')}</td><td class="cases">${cases(r)}</td>
+        <td class="imp">${hdImpactLines(r).map(l => `<div class="${l.cls}">${esc(l.t)}</div>`).join('')}</td></tr>`;
+    }).join('');
+  }
+  return `<div class="table-wrap"><table class="hd-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+}
+function hdViewHtml(plats) {
+  const src = ['CP', 'AA'].filter(p => plats[p]).map(p => `${p} Round ${plats[p].round || '?'}`);
+  return `<div class="hd" data-hd>
+    <div class="pta-head" style="justify-content:space-between">
+      <span>${esc(t('hd_heading'))}</span>
+      <span class="hd-bar">
+        ${HD_EDIT ? `<button type="button" class="btn small" data-hd-act="add">${esc(t('hd_add'))}</button>
+          <button type="button" class="btn small" data-hd-act="cancel">${esc(t('hd_cancel'))}</button>
+          <button type="button" class="btn small primary" data-hd-act="save">${esc(t('hd_save'))}</button>`
+        : `<button type="button" class="btn small" data-hd-act="edit">${esc(t('hd_edit'))}</button>
+          <button type="button" class="btn small primary" data-hd-act="dl">${esc(t('hd_dl'))}</button>`}
+        <span class="save-state" data-hd-state></span>
+      </span>
+    </div>
+    <p class="caption" style="margin:0 0 4px">${esc(t('hd_caption', src[0] || '', src[1] || ''))}</p>
+    ${HD.updated_at ? `<p class="caption" style="margin:0 0 10px">${esc(t('hd_meta', HD.updated_at.slice(0, 10), HD.updated_by || '?'))}</p>` : ''}
+    <div data-hd-body>${hdTableHtml(plats)}</div>
+  </div>`;
+}
+// Reads the edit-mode inputs back into HD (items for auto rows, extra for added rows).
+function hdCollect(root) {
+  const items = Object.assign({}, HD.items), extra = [];
+  root.querySelectorAll('[data-hd-row]').forEach(tr => {
+    const key = tr.dataset.hdRow;
+    const v = k => { const el = tr.querySelector(`[data-hd-k="${k}"]`); return !el ? undefined : el.type === 'checkbox' ? el.checked : el.value.trim(); };
+    const rec = { cat: v('cat'), item: v('item'), priority: v('priority'), target: v('target'), impact: (tr.querySelector('[data-hd-k="impact"]') || {}).value || '', hide: v('hide') };
+    if (key.startsWith('x:')) extra.push(Object.assign({ id: key.slice(2), jira: v('jira') }, rec));
+    else items[key] = rec;
+  });
+  return { items, extra };
+}
+async function hdFetchFresh() {
+  let token = null;
+  try { token = localStorage.getItem('cpaaDashboardGhToken'); } catch (e) { /* no storage */ }
+  try {
+    if (token) {
+      const resp = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_HD_PATH}?ref=main&t=${Date.now()}`,
+        { headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+      if (resp.ok) { const meta = await resp.json(); return JSON.parse(decodeURIComponent(escape(atob((meta.content || '').replace(/\n/g, ''))))); }
+    }
+    const resp = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/${GITHUB_HD_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+    return resp.ok ? resp.json() : null;
+  } catch (e) { return null; }
+}
+async function hdCommit(next) {
+  const token = getGithubToken(false);
+  if (!token) return false;
+  const apiBase = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_HD_PATH}`;
+  const hdr = { Authorization: `token ${token}`, Accept: 'application/vnd.github+json' };
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const g = await fetch(apiBase + '?ref=main&t=' + Date.now(), { headers: hdr, cache: 'no-store' });
+      let sha, remote = {};
+      if (g.ok) { const meta = await g.json(); sha = meta.sha; try { remote = JSON.parse(decodeURIComponent(escape(atob((meta.content || '').replace(/\n/g, ''))))); } catch (e) { remote = {}; } }
+      else if (g.status !== 404) throw new Error(ghErr('GET', g.status));
+      const payload = { updated_at: new Date().toISOString(), updated_by: traceUserName(false) || t('notes_meta_unknown'),
+                        items: Object.assign({}, remote.items || {}, next.items), extra: next.extra };
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+      const put = await fetch(apiBase, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, hdr),
+        body: JSON.stringify({ message: 'Update Harman dependency list via dashboard', content: b64, sha, branch: 'main' }) });
+      if (put.status === 409 && attempt === 0) continue;
+      if (!put.ok) throw new Error(ghErr('PUT', put.status, (await put.text()).slice(0, 200)));
+      Object.assign(HD, payload);
+      return true;
+    }
+    return false;
+  } catch (err) { alert(t('hd_save_error', String((err && err.message) || err))); return false; }
+}
+// --- .pptx in the MD format ---
+const PX = n => Math.round(n * 914400);   // inches -> EMU
+function pxEsc(v) { return xlEsc(v == null ? '' : v); }
+function pxRun(text, o) {
+  o = o || {};
+  const fill = `<a:solidFill><a:srgbClr val="${o.color || '1F2937'}"/></a:solidFill>`;
+  return `<a:r><a:rPr lang="en-US" altLang="zh-TW" sz="${Math.round((o.size || 11) * 100)}"${o.bold ? ' b="1"' : ''} dirty="0">${fill}<a:latin typeface="Arial"/><a:ea typeface="Microsoft JhengHei"/>${o.link ? `<a:hlinkClick r:id="${o.link}"/>` : ''}</a:rPr><a:t>${pxEsc(text)}</a:t></a:r>`;
+}
+function pxCell(paras, o) {
+  o = o || {};
+  const ln = s2 => `<a:${s2} w="6350"><a:solidFill><a:srgbClr val="BFBFBF"/></a:solidFill></a:${s2}>`;
+  const ps = (paras.length ? paras : [['']]).map(runs => `<a:p><a:pPr algn="${o.align || 'l'}"/>${runs.map(x => typeof x === 'string' ? pxRun(x, o.run) : pxRun(x.t, Object.assign({}, o.run, x))).join('')}<a:endParaRPr lang="en-US" sz="${Math.round(((o.run && o.run.size) || 11) * 100)}" dirty="0"/></a:p>`).join('');
+  const attrs = (o.rowSpan ? ` rowSpan="${o.rowSpan}"` : '') + (o.vMerge ? ' vMerge="1"' : '');
+  return `<a:tc${attrs}><a:txBody><a:bodyPr/><a:lstStyle/>${ps}</a:txBody><a:tcPr marL="68580" marR="68580" marT="34290" marB="34290" anchor="${o.anchor || 'ctr'}">${ln('lnL')}${ln('lnR')}${ln('lnT')}${ln('lnB')}<a:solidFill><a:srgbClr val="${o.fill || 'FFFFFF'}"/></a:solidFill></a:tcPr></a:tc>`;
+}
+function hdSlideXml(tpl, title, sub, rows, plats, links) {
+  const widths = [1.25, 2.45, 1.25, 0.85, 1.05, 1.15, 4.4];
+  const heads = [t('hd_th_cat'), t('hd_th_item'), t('hd_th_jira'), t('hd_th_prio'), t('hd_th_target'), t('hd_th_cases'), t('hd_th_impact')];
+  const plat = ['CP', 'AA'].filter(p => plats[p]);
+  let trs = `<a:tr h="${PX(0.36)}">${heads.map(h => pxCell([[h]], { fill: '0D2A6B', run: { color: 'FFFFFF', bold: true, size: 12 } })).join('')}</a:tr>`;
+  rows.forEach((r, i) => {
+    const first = i === 0 || rows[i - 1].cat !== r.cat;
+    const nxt = rows.slice(i).findIndex(x => x.cat !== r.cat);
+    const span = first ? (nxt < 0 ? rows.length - i : nxt) : 0;
+    const cat = first ? pxCell([[{ t: r.cat, bold: true, color: '0D2A6B' }]], { fill: 'E4ECF7', rowSpan: span > 1 ? span : 0, anchor: 't' })
+                      : pxCell([['']], { fill: 'E4ECF7', vMerge: true });
+    let jira;
+    if (!r.jira) jira = [['NA']];
+    else {
+      const id = 'rIdH' + (links.length + 1); links.push({ id, url: ticketUrl(r.jira) });
+      jira = r.tag ? [[{ t: 'NA', color: '1F2937' }], [{ t: r.jira, color: '0563C1', link: id, size: 9.5 }]] : [[{ t: r.jira, color: '0563C1', link: id }]];
+    }
+    const imp = hdImpactLines(r).map(l => [{ t: l.t, color: l.cls === 'em' ? 'E00000' : l.cls === 'st' ? '595959' : '1F2937', bold: l.cls === 'em', size: 10.5 }]);
+    const casesP = [plat.map(p => ({ t: `${p} ${r[p].size}`, color: r[p].size ? 'C00000' : '595959', bold: !!r[p].size })).reduce((acc, x, k) => acc.concat(k ? [{ t: ' / ', color: '595959' }, x] : [x]), [])];
+    trs += `<a:tr h="${PX(0.5)}">${cat}${pxCell([[{ t: r.item, bold: true }]])}${pxCell(jira)}${pxCell([[{ t: r.priority || '', bold: true, color: r.priority === 'Highest' ? 'E00000' : '1F2937' }]])}${pxCell([[{ t: r.target || '', bold: true, color: /tbd/i.test(r.target) ? 'E00000' : '0D2A6B' }]])}${pxCell(casesP, { align: 'ctr' })}${pxCell(imp, { anchor: 't' })}</a:tr>`;
+  });
+  const tbl = `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="3" name="Harman dependency table"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${PX(0.45)}" y="${PX(1.35)}"/><a:ext cx="${PX(widths.reduce((a, b) => a + b, 0))}" cy="${PX(0.36 + 0.5 * rows.length)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${widths.map(w => `<a:gridCol w="${PX(w)}"/>`).join('')}</a:tblGrid>${trs}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+  const subBox = `<p:sp><p:nvSpPr><p:cNvPr id="4" name="Subtitle"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${PX(0.6)}" y="${PX(0.98)}"/><a:ext cx="${PX(11.5)}" cy="${PX(0.3)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0"/><a:lstStyle/><a:p>${pxRun(sub, { size: 11, color: 'D9E2F3' })}</a:p></p:txBody></p:sp>`;
+  return tpl.replace('<a:t>__TITLE__</a:t>', `<a:t>${pxEsc(title)}</a:t>`).replace('</p:spTree>', subBox + tbl + '</p:spTree>');
+}
+function hdPptx(plats) {
+  const T = RAW.md_pptx;
+  if (!T) { alert('templates/md_slide_template.pptx missing'); return; }
+  const rows = hdRows(plats).filter(r => !r.hide);
+  // Fill each slide by estimated row height (~5.2" between the title and the footer band).
+  const lines = (txt, perLine) => String(txt || '').split('\n').reduce((n, x) => n + Math.max(1, Math.ceil(x.length / perLine)), 0);
+  const rowH = r => 0.18 + 0.135 * Math.max(2, lines(r.item, 28), hdImpactLines(r).reduce((n, l) => n + lines(l.t, 72), 0));
+  const pages = [];
+  let cur = [], h = 0.36;
+  rows.forEach(r => {
+    const rh = rowH(r);
+    if (cur.length && h + rh > 5.2) { pages.push(cur); cur = []; h = 0.36; }
+    cur.push(r); h += rh;
+  });
+  if (cur.length || !pages.length) pages.push(cur);
+  const files = {};
+  Object.entries(T).forEach(([n, v]) => { files[n] = v.t !== undefined ? v.t : Uint8Array.from(atob(v.b), ch => ch.charCodeAt(0)); });
+  const slideName = Object.keys(files).find(n => /^ppt\/slides\/slide\d+\.xml$/.test(n));
+  const tplSlide = files[slideName], tplRels = files[slideName.replace('slides/', 'slides/_rels/') + '.rels'];
+  delete files[slideName]; delete files[slideName.replace('slides/', 'slides/_rels/') + '.rels'];
+  const date = ptgToday();
+  const src = ['CP', 'AA'].filter(p => plats[p]).map(p => `Pretest ${p} Round ${plats[p].round || '?'}`).join(', ');
+  let ct = files['[Content_Types].xml'].replace(/<Override PartName="\/ppt\/slides\/slide\d+\.xml"[^>]*\/>/g, '');
+  let prels = files['ppt/_rels/presentation.xml.rels'].replace(/<Relationship [^>]*\/relationships\/slide"[^>]*\/>/g, '');
+  let ids = '';
+  pages.forEach((pg, i) => {
+    const links = [];
+    const title = pages.length > 1 ? `${t('hd_heading')} (${i + 1}/${pages.length})` : t('hd_heading');
+    files[`ppt/slides/slide${i + 1}.xml`] = hdSlideXml(tplSlide, title, t('hd_slide_sub', date, src), pg, plats, links);
+    files[`ppt/slides/_rels/slide${i + 1}.xml.rels`] = tplRels.replace('</Relationships>',
+      links.map(l => `<Relationship Id="${l.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${pxEsc(l.url)}" TargetMode="External"/>`).join('') + '</Relationships>');
+    ct = ct.replace('</Types>', `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>`);
+    prels = prels.replace('</Relationships>', `<Relationship Id="rIdS${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${i + 1}.xml"/></Relationships>`);
+    ids += `<p:sldId id="${256 + i}" r:id="rIdS${i + 1}"/>`;
+  });
+  files['[Content_Types].xml'] = ct;
+  files['ppt/_rels/presentation.xml.rels'] = prels;
+  files['ppt/presentation.xml'] = files['ppt/presentation.xml'].replace(/<p:sldIdLst>[\s\S]*?<\/p:sldIdLst>/, `<p:sldIdLst>${ids}</p:sldIdLst>`);
+  const order = ['[Content_Types].xml'].concat(Object.keys(files).filter(n => n !== '[Content_Types].xml'));
+  const blob = zipStore(order.map(n => ({ name: n, data: files[n] })), 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+  dlBlob(blob, `Harman_Dependency_${date.replace(/-/g, '')}.pptx`);
+}
+function hdWire(panel, plats, gotoAnalysis) {
+  const root = panel.querySelector('[data-hd]');
+  if (!root) return;
+  const redraw = () => { const host = root.parentElement; host.innerHTML = hdViewHtml(plats); hdWire(panel, plats, gotoAnalysis); };
+  root.addEventListener('click', async e => {
+    if (e.target.closest('a')) return;
+    const go = e.target.closest('[data-hd-go]');
+    if (go) { gotoAnalysis(go.dataset.hdGo, ptaF({ lb: go.dataset.hdLb })); return; }
+    const del = e.target.closest('[data-hd-del]');
+    if (del) {
+      const cur = hdCollect(root); HD.items = cur.items; HD.extra = cur.extra.filter(x => x.id !== del.dataset.hdDel); redraw(); return;
+    }
+    const b = e.target.closest('[data-hd-act]');
+    if (!b) return;
+    const act = b.dataset.hdAct;
+    if (act === 'edit') { HD_EDIT = true; redraw(); }
+    else if (act === 'cancel') { HD_EDIT = false; const fresh = await hdFetchFresh(); if (fresh) Object.assign(HD, fresh); redraw(); }
+    else if (act === 'add') { const cur = hdCollect(root); HD.items = cur.items; HD.extra = cur.extra.concat([{ id: 'n' + Date.now().toString(36), cat: 'CPAA Pretest', jira: '', item: '' }]); redraw(); }
+    else if (act === 'save') {
+      const st = root.querySelector('[data-hd-state]'); st.textContent = t('hd_saving'); b.disabled = true;
+      const ok = await hdCommit(hdCollect(root));
+      b.disabled = false;
+      if (ok) { HD_EDIT = false; redraw(); const st2 = panel.querySelector('[data-hd-state]'); if (st2) st2.textContent = t('hd_saved'); }
+      else st.textContent = '';
+    } else if (act === 'dl') hdPptx(plats);
+  });
+}
+
 function ptaTabsHtml(order) {
   let v = 'overview';
   try { v = localStorage.getItem('cpaaPtView') || 'overview'; } catch (e) { /* no storage */ }
-  if (v !== 'overview' && !order.includes(v)) v = 'overview';
+  if (v !== 'overview' && v !== 'HD' && !order.includes(v)) v = 'overview';
   return { v, html: `<div class="chips pta-tabs" data-pta-tabs>
     <button type="button" class="chip${v === 'overview' ? ' active' : ''}" data-pta-view="overview">${esc(t('pta_tab_overview'))}</button>
     ${order.map(k => `<button type="button" class="chip${v === k ? ' active' : ''}" data-pta-view="${k}">${esc(t('pta_tab', k))}</button>`).join('')}
+    <button type="button" class="chip${v === 'HD' ? ' active' : ''}" data-pta-view="HD">${esc(t('hd_tab'))}</button>
   </div>` };
 }
 function ptaWire(panel, plats, order) {
@@ -12059,6 +12397,23 @@ function ptaWire(panel, plats, order) {
     try { localStorage.setItem('cpaaPtView', v); } catch (e) { /* no storage */ }
   };
   tabs.addEventListener('click', e => { const b = e.target.closest('[data-pta-view]'); if (b) show(b.dataset.ptaView); });
+  const gotoAnalysis = (pid, filter) => {
+    const root = panel.querySelector(`[data-pta="${pid}"]`);
+    if (!root) return;
+    show(pid);
+    PTA_FILTER[pid] = filter || '';
+    root.querySelector('[data-pta-list-body]').innerHTML = ptaListHtml(ptaAnalyze(plats[pid]), pid);
+    root.querySelector('[data-pta-list]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  hdWire(panel, plats, gotoAnalysis);
+  // Pick up edits saved by someone else since this page was built.
+  hdFetchFresh().then(fresh => {
+    if (!fresh || HD_EDIT) return;
+    if (HD.updated_at && fresh.updated_at && new Date(fresh.updated_at) <= new Date(HD.updated_at)) return;
+    Object.assign(HD, fresh);
+    const host = panel.querySelector('[data-pta-pane="HD"]');
+    if (host) { host.innerHTML = hdViewHtml(plats); hdWire(panel, plats, gotoAnalysis); }
+  });
   order.forEach(pid => {
     const root = panel.querySelector(`[data-pta="${pid}"]`);
     if (!root) return;
@@ -12150,6 +12505,7 @@ function renderPretestPanel() {
     ${ptcCardHtml(plats, order)}
     </div>
     ${order.map(k => `<div data-pta-pane="${k}"${ptaTabs.v !== k ? ' hidden' : ''}>${ptaViewHtml(plats[k])}</div>`).join('')}
+    ${order.length ? `<div data-pta-pane="HD"${ptaTabs.v !== 'HD' ? ' hidden' : ''}>${hdViewHtml(plats)}</div>` : ''}
     <section class="card pt-trend">
       <h2>${esc(t('pt_trend_heading'))}</h2>
       <div id="ptTrend"></div>

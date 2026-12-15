@@ -1,0 +1,62 @@
+{
+  "updated_at": "2026-12-15T18:30:00.000Z",
+  "updated_by": "Leyo",
+  "items": {
+    "NR1LB-220": {
+      "cat": "CPAA Pretest",
+      "item": "Audio performance improvement",
+      "priority": "High",
+      "target": "R7",
+      "impact": "MD in progress\nMDT/Harman will validate the latest changes",
+      "hide": false
+    },
+    "NR1LT-7747": {
+      "cat": "CPAA Pretest",
+      "item": "ICS power down implementation",
+      "priority": "Highest",
+      "target": "TBD",
+      "impact": "AA pretest ST0 needs 100 times cold boot script automatic test; it's time consuming and risky to do the manual test.\n!MD evaluating test via CAN command as alternative solution",
+      "hide": false
+    },
+    "NR1LB-284": {
+      "cat": "CPAA Pretest",
+      "item": "CAN bus sleep failure after IGN OFF (IOC CAN TX scheduler does not stop)",
+      "priority": "Highest",
+      "target": "TBD",
+      "impact": "There was no log size issue for the ticket and Harman feedback could only in R7B.\n![Harman] Current behavior is working as per REQs [MD] No direct req in LTM",
+      "hide": false
+    }
+  },
+  "extra": [
+    {
+      "id": "lb255",
+      "jira": "NR1LB-255",
+      "cat": "CPAA Pretest",
+      "item": "The duration from releasing the CP icon to CP screen display exceeds 500ms",
+      "priority": "High",
+      "target": "R7B Jan.15",
+      "impact": "!MD will provide the analysis of the log, target on Dec 9",
+      "hide": false
+    },
+    {
+      "id": "lb238",
+      "jira": "NR1LB-238",
+      "cat": "ITU-T",
+      "item": "Internal amp vehicle: no sound",
+      "priority": "Highest",
+      "target": "Dec 28",
+      "impact": "!We need hot fix in early December\n!Harman feedback as Dec 28",
+      "hide": false
+    },
+    {
+      "id": "ld1409",
+      "jira": "NR1LD-1409",
+      "cat": "ITU-T",
+      "item": "External amp vehicle and bench: no sound (CR004)",
+      "priority": "High",
+      "target": "R7B Jan.15 (TBD)",
+      "impact": "!Need to follow the CR process, will feedback for the quotation by Dec 4\n!Implementation target R7B\n!Would it be possible to have pre-release also on Dec 28?",
+      "hide": false
+    }
+  ]
+}
