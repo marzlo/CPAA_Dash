@@ -82,7 +82,8 @@ def linked_keys(row):
         return []
     # "r" is the relation as seen from this ticket ("is blocked by", "relates to", ...);
     # the Bug board groups Blocked cards by the NR1LB ticket they are blocked by.
-    return [{"k": x["key"], "s": x.get("status") or "", "r": x.get("rel") or ""}
+    return [{"k": x["key"], "s": x.get("status") or "", "r": x.get("rel") or "",
+             "t": (x.get("summary") or "")[:90]}
             for x in parsed if isinstance(x, dict) and x.get("key")]
 LABEL_COLS = [i for i, h in enumerate(header) if h == "Labels" or (isinstance(h, str) and h.startswith("Labels_"))]
 

@@ -59,6 +59,14 @@ except FileNotFoundError:
 
 DATA["pretest_notes"] = PRETEST_NOTES
 
+# Hand-written recovery plan per platform, shown on the Pretest tab's CP / AA analysis views.
+for _pid in ("cp", "aa"):
+    try:
+        with open(f"pretest_plan_{_pid}.json", encoding="utf-8") as f:
+            DATA[f"pretest_plan_{_pid}"] = json.load(f)
+    except FileNotFoundError:
+        DATA[f"pretest_plan_{_pid}"] = {"updated_at": None, "updated_by": None, "body": ""}
+
 # Per-ticket comment threads for the Bug list, keyed by Jira key. Kept in their own
 # file so the nightly rebuild can replace dashboard_data.json without touching
 # anything a human wrote. Saved from the browser via the GitHub Contents API.
@@ -1422,6 +1430,42 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     padding: 5px 12px; font-size: 12px; color: var(--text-secondary); cursor: pointer;
   }
   .chip.active { background: var(--series-cp); border-color: var(--series-cp); color: #fff; }
+  .pta-tabs { margin: 0 0 14px; }
+  .pta-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; font-weight: 700; flex-wrap: wrap; }
+  .pta .stat-row { margin-bottom: 14px; }
+  .pta .stat-tile { padding: 12px 16px; min-width: 200px; cursor: pointer; }
+  .pta .stat-tile:hover { border-color: var(--series-cp); }
+  .pta .stat-tile .value { font-size: 26px; }
+  .pta .stat-tile .value small { font-size: 15px; color: var(--text-secondary); font-weight: 500; }
+  .pta [data-pta-f] { cursor: pointer; }
+  .pta .sub [data-pta-f]:hover, .pta .value [data-pta-f]:hover { text-decoration: underline; }
+  .pta-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.15fr) minmax(0, .9fr); gap: 16px; margin-bottom: 14px; }
+  @media (max-width: 1150px) { .pta-grid { grid-template-columns: 1fr; } }
+  .pta-grid > section.card { margin: 0; }
+  .pta-sec { margin: 0 0 10px; }
+  .pta-sec .lab { font-size: 13px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+  .pta-sec .lab b { font-weight: 600; }
+  .pta-sec .lab .muted { color: var(--text-secondary); font-size: 12px; }
+  .pta-bar { display: flex; height: 16px; border-radius: 3px; overflow: hidden; margin-top: 3px; background: var(--grid); }
+  .pta-bar > span { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 10.5px; font-weight: 700; min-width: 0; }
+  .pta-bar > span:hover { filter: brightness(1.1); }
+  .pta-leg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+  .pta-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .pta-lb table { font-size: 12.5px; }
+  .pta-lb td { overflow-wrap: anywhere; }
+  .pta-lb td.n { text-align: center; font-weight: 700; color: var(--critical); }
+  .pta-lb a, .pta-list a { color: var(--series-cp); }
+  .pta-act { margin: 0; padding-left: 1.2em; font-size: 13px; line-height: 1.55; }
+  .pta-act li { margin: 0 0 6px; }
+  .pta-concl { background: color-mix(in srgb, var(--series-cp) 12%, var(--surface-1)); border: 1px solid var(--border); border-radius: 8px;
+               padding: 10px 14px; font-size: 13.5px; margin: 0 0 14px; }
+  .pta-list .table-wrap { max-height: 560px; overflow: auto; }
+  .pta-list table { font-size: 12.5px; }
+  .pta-list td.rm { color: var(--text-secondary); max-width: 360px; }
+  .pta-list .bugk { white-space: nowrap; display: block; }
+  .pta-list .bugk small { color: var(--text-secondary); }
+  .pta-own { display: inline-block; padding: 1px 7px; border-radius: 9px; font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .pta-fbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 8px; font-size: 13px; }
   .group-header {
     padding: 8px 10px; font-size: 12px; font-weight: 700; color: var(--text-secondary);
     background: var(--page); border-bottom: 1px solid var(--grid);
@@ -2647,6 +2691,59 @@ const STRINGS = {
   pt_notes_heading: { zh: 'Bug 整體現狀(可編輯)', en: 'Overall bug status (editable)' },
   pt_view_notes: { zh: '📝 整體現狀', en: '📝 Summary' },
   pt_view_group: { zh: '🗂 Bug 看板', en: '🗂 Bug board' },
+  pta_tab_overview: { zh: '總覽', en: 'Overview' },
+  pta_tab: { zh: p => `${p} 分析`, en: p => `${p} analysis` },
+  pta_title: { zh: (n, s, r) => `${n} — ${s}${r ? ' · Round ' + r : ''}`, en: (n, s, r) => `${n} — ${s}${r ? ' · Round ' + r : ''}` },
+  pta_c_rate: { zh: 'Pass 率', en: 'Pass rate' },
+  pta_c_rate_sub: { zh: (n, a, b) => `兩輪都有的 ${n} 條:${a} → ${b}`, en: (n, a, b) => `${n} cases in both rounds: ${a} → ${b}` },
+  pta_c_rate_first: { zh: (p, e) => `Pass ${p} / 已執行 ${e}`, en: (p, e) => `${p} pass of ${e} executed` },
+  pta_c_kind: { zh: 'Fail:降級 / 延續', en: 'Fails: regressed / carried over' },
+  pta_c_kind_sub: { zh: (r, c) => `Pass→Fail ${r} · 上一輪就 Fail ${c}`, en: (r, c) => `${r} Pass→Fail · ${c} failing since last round` },
+  pta_c_kind_new: { zh: n => ` · 新 case 或原本未測 ${n}`, en: n => ` · ${n} new or not run before` },
+  pta_c_kind_none: { zh: n => `共 ${n} 條 Fail / Block(沒有上一輪可比較)`, en: n => `${n} Fail / Block (no previous round)` },
+  pta_c_owner: { zh: n => `${n} 條 Fail 歸屬`, en: n => `Who owns the ${n} fails` },
+  pta_c_proj: { zh: '可轉 Pass 預估', en: 'Projected pass' },
+  pta_c_proj_sub: { zh: (n, r) => `已修與判定全數通過:再 +${n} 條(≈${r})`, en: (n, r) => `if fixed + judgement cases pass: +${n} (≈${r})` },
+  pta_cls_H: { zh: 'Harman', en: 'Harman' },
+  pta_cls_M: { zh: 'MD 未修', en: 'MD open' },
+  pta_cls_F: { zh: '已修待重測', en: 'Fixed, retest' },
+  pta_cls_J: { zh: '判定(無 Bug)', en: 'Judgement (no bug)' },
+  pta_h_sec: { zh: n => `${n} 條 Fail 依 Section`, en: n => `${n} fails by section` },
+  pta_reg_n: { zh: n => `其中降級 ${n}`, en: n => `${n} regressed` },
+  pta_h_lb: { zh: (h, n) => `Harman 相依(${n} 條中佔 ${h} 條)`, en: (h, n) => `Harman dependencies (${h} of ${n} fails)` },
+  pta_th_lb: { zh: 'NR1LB', en: 'NR1LB' },
+  pta_th_issue: { zh: '問題', en: 'Issue' },
+  pta_th_cases: { zh: 'Case', en: 'Cases' },
+  pta_th_status: { zh: '狀態', en: 'Status' },
+  pta_lb_tag: { zh: 'Harman 標記(未連 NR1LB)', en: 'Tagged Harman (no NR1LB link)' },
+  pta_lb_none: { zh: '沒有 Fail 等 Harman', en: 'No fail waits on Harman' },
+  pta_lb_note: { zh: '一條 case 可能同時等多張 NR1LB;依 Jira 的 is blocked by 連結與 Harman Risk 標記。', en: 'One case can wait on several NR1LB tickets; from Jira "is blocked by" links and Harman risk tags.' },
+  pta_h_act: { zh: '行動建議(自動)', en: 'Suggested actions (auto)' },
+  pta_a_retest: { zh: n => `下一版 build 重測 ${n} 條:相關 Bug 已修 / Ready for test`, en: n => `Retest ${n} cases on the next build: their bugs are fixed / ready for test` },
+  pta_a_judge: { zh: n => `${n} 條沒有開 Bug:確認判定標準或走 waiver`, en: n => `${n} cases have no bug: confirm the verdict or file a waiver` },
+  pta_a_lb: { zh: (k, s, n) => `追 Harman ${k}${s ? `(${s})` : ''}:卡住 ${n} 條`, en: (k, s, n) => `Chase Harman ${k}${s ? ` (${s})` : ''}: holds up ${n} cases` },
+  pta_a_lbdone: { zh: (k, n) => `${k} 已完成,確認 ${n} 條是否可解除 Block`, en: (k, n) => `${k} is done: check whether ${n} cases can be unblocked` },
+  pta_a_who: { zh: (w, t2, n) => `${w} 手上 ${t2} 張未修票(影響 ${n} 條)`, en: (w, t2, n) => `${w} holds ${t2} open tickets (${n} cases)` },
+  pta_a_reg: { zh: (s2, n) => `降級集中在 ${s2}(${n} 條)`, en: (s2, n) => `Regressions cluster in ${s2} (${n})` },
+  pta_concl: { zh: (n, h, m, f, j, pr) => `${n} 條 Fail:Harman ${h}、MD 未修 ${m}、已修待重測 ${f}、判定 ${j}。已修與判定全數通過時,Pass 率可到 ≈${pr}。`,
+               en: (n, h, m, f, j, pr) => `${n} fails: Harman ${h}, MD open ${m}, fixed awaiting retest ${f}, judgement ${j}. If the fixed and judgement cases pass, the pass rate reaches ≈${pr}.` },
+  pta_list_h: { zh: 'Fail case 清單', en: 'Failing cases' },
+  pta_list_all: { zh: n => `全部 ${n} 條`, en: n => `All ${n}` },
+  pta_list_clear: { zh: '顯示全部', en: 'Show all' },
+  pta_list_shown: { zh: (f, n) => `篩選:${f}(${n} 條)`, en: (f, n) => `Filter: ${f} (${n})` },
+  pta_f_kind_reg: { zh: '降級', en: 'Regressed' },
+  pta_f_kind_carried: { zh: '延續', en: 'Carried over' },
+  pta_f_kind_new: { zh: '新 case / 原本未測', en: 'New / not run before' },
+  pta_th_case: { zh: 'Case', en: 'Case' },
+  pta_th_sec: { zh: 'Section', en: 'Section' },
+  pta_th_test: { zh: '測試項目', en: 'Test' },
+  pta_th_res: { zh: '結果', en: 'Result' },
+  pta_th_owner: { zh: '歸屬', en: 'Owner' },
+  pta_th_bug: { zh: 'Bug', en: 'Bug' },
+  pta_th_remark: { zh: '備註', en: 'Remark' },
+  pta_plan_heading_CP: { zh: 'CP 補救計畫(可編輯)', en: 'CP recovery plan (editable)' },
+  pta_plan_heading_AA: { zh: 'AA 補救計畫(可編輯)', en: 'AA recovery plan (editable)' },
+  pta_plan_caption: { zh: '自動建議之外,這裡寫判斷性的計畫與結論;按 Edit 編輯,存檔會 commit 到 repo。', en: 'Write the judgement calls here, beyond the auto suggestions; Edit, then save commits to the repo.' },
   ptg_team_all: { zh: '全部 Team', en: 'All teams' },
   ptg_plat_all: { zh: 'CP + AA', en: 'CP + AA' },
   ptg_who_all: { zh: '全部處理人', en: 'All assignees' },
@@ -11763,6 +11860,220 @@ function ptcCardHtml(plats, order) {
   </section>`;
 }
 
+// --- Pretest analysis views ("CP 分析" / "AA 分析") ----------------------------------
+// Everything is worked out from the current round's workbook, its compare block and the
+// Jira data on the page, so it follows every refresh. Owner of a failing case:
+//   H = one of its bugs is "is blocked by" an NR1LB ticket, or carries a Harman risk tag
+//   M = otherwise one of its bugs is still open on our side
+//   F = it has bugs and all of them are fixed / ready for test / closed
+//   J = no bug at all (verdict, waiver, "same as FCA" …)
+const PT_PLAN_NOTES = {
+  CP: makeTabNotes({ id: 'ptPlanCP', path: 'pretest_plan_cp.json', initial: RAW.pretest_plan_cp,
+    headingKey: 'pta_plan_heading_CP', captionKey: 'pta_plan_caption', commitMessage: 'Update CP pretest plan via dashboard' }),
+  AA: makeTabNotes({ id: 'ptPlanAA', path: 'pretest_plan_aa.json', initial: RAW.pretest_plan_aa,
+    headingKey: 'pta_plan_heading_AA', captionKey: 'pta_plan_caption', commitMessage: 'Update AA pretest plan via dashboard' }),
+};
+const PTA_COLOR = { H: 'var(--critical)', M: 'var(--series-cp)', F: 'var(--good)', J: '#98a2b3' };
+const PTA_FIXED_RE = /^(done|closed|resolved|fixed|released|verified|ready for test|ready for integration|eng build|non-issue|waiver)$/i;
+const PTA_FILTER = { CP: '', AA: '' };
+function ptaBug(k) {
+  const tk = ptTicket(k);
+  if (!tk) return { k, known: false, cls: 'M', lbs: [], tag: false };
+  const lbs = (tk.lk || []).filter(l => l && typeof l === 'object' && /^NR1LB-\d+$/.test(l.k || '') && /blocked by/i.test(l.r || ''));
+  const tag = /harman/i.test(bugRiskLabel(k) || '');
+  const fixed = !!tk.done || PTA_FIXED_RE.test(String(tk.status || '').trim());
+  return { k, known: true, tk, lbs, tag, cls: fixed ? 'F' : (lbs.length || tag ? 'H' : 'M') };
+}
+function ptaAnalyze(p) {
+  const ck = c => c.id + '|' + (c.conn || '');
+  const cmp = p.compare || null;
+  const reg = new Map(((cmp && cmp.regress) || []).map(r => [ck(r), r]));
+  const added = new Set(((cmp && cmp.added) || []).map(ck));
+  const changed = new Map(((cmp && cmp.changed) || []).map(r => [ck(r), r]));
+  const bad = r => r === 'Fail' || r === 'Block';
+  const rows = p.cases.filter(c => bad(c.res)).map(c => {
+    const key = ck(c);
+    const bugs = (c.bugs || []).filter(k => /^NR1L[A-Z]*-\d+$/.test(k) || ptTicket(k)).map(ptaBug);
+    const cls = bugs.some(b => b.cls === 'H') ? 'H' : bugs.some(b => b.cls === 'M') ? 'M' : bugs.length ? 'F' : 'J';
+    let kind = 'carried', prev = null;
+    if (!cmp) kind = '';
+    else if (reg.has(key)) { kind = 'reg'; prev = 'Pass'; }
+    else if (added.has(key)) kind = 'new';
+    else if (changed.has(key)) { prev = changed.get(key).prev; kind = bad(prev) ? 'carried' : 'new'; }
+    else prev = c.res;
+    return { c, key, bugs, cls, kind, prev };
+  });
+  const secs = new Map();
+  rows.forEach(r => {
+    const name = r.c.sec || '—';
+    if (!secs.has(name)) secs.set(name, { name, n: 0, reg: 0, H: 0, M: 0, F: 0, J: 0 });
+    const x = secs.get(name); x.n++; x[r.cls]++; if (r.kind === 'reg') x.reg++;
+  });
+  const lbs = new Map();
+  rows.forEach(r => r.bugs.forEach(b => {
+    if (b.cls !== 'H') return;
+    const list = b.lbs.length ? b.lbs : [{ k: '*tag*', s: '', t: '' }];
+    list.forEach(l => {
+      if (!lbs.has(l.k)) lbs.set(l.k, { k: l.k, s: l.s || '', t: l.t || '', cases: new Set(), bugs: new Set() });
+      const e = lbs.get(l.k); e.cases.add(r.key); e.bugs.add(b.k); if (l.s) e.s = l.s; if (l.t) e.t = l.t;
+    });
+  }));
+  const who = new Map();
+  rows.forEach(r => r.bugs.forEach(b => {
+    if (b.cls !== 'M' || !b.known) return;
+    const a = b.tk.assignee || 'Unassigned';
+    if (!who.has(a)) who.set(a, { a, bugs: new Set(), cases: new Set() });
+    who.get(a).bugs.add(b.k); who.get(a).cases.add(r.key);
+  }));
+  const n = cls => rows.filter(r => r.cls === cls).length;
+  return { p, cmp, rows, secs: [...secs.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)),
+           lbs: [...lbs.values()].sort((a, b) => (a.k === '*tag*') - (b.k === '*tag*') || b.cases.size - a.cases.size || a.k.localeCompare(b.k)),
+           who: [...who.values()].sort((a, b) => b.bugs.size - a.bugs.size || b.cases.size - a.cases.size),
+           cnt: { H: n('H'), M: n('M'), F: n('F'), J: n('J') },
+           kinds: { reg: rows.filter(r => r.kind === 'reg').length, carried: rows.filter(r => r.kind === 'carried').length, new: rows.filter(r => r.kind === 'new').length } };
+}
+// A filter is "k=v;k=v" (cls, kind, sec, lb, who); '' shows every failing case.
+function ptaParse(f) { const o = {}; (f || '').split(';').filter(Boolean).forEach(x => { const i = x.indexOf('='); o[x.slice(0, i)] = x.slice(i + 1); }); return o; }
+function ptaF(o) { return Object.entries(o).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `${k}=${v}`).join(';'); }
+function ptaMatch(r, o) {
+  if (o.cls && r.cls !== o.cls) return false;
+  if (o.kind && r.kind !== o.kind) return false;
+  if (o.sec && (r.c.sec || '—') !== o.sec) return false;
+  if (o.lb) {
+    if (o.lb === '*tag*') { if (!r.bugs.some(b => b.cls === 'H' && !b.lbs.length)) return false; }
+    else if (!r.bugs.some(b => b.cls === 'H' && b.lbs.some(l => l.k === o.lb))) return false;
+  }
+  if (o.who && !r.bugs.some(b => b.cls === 'M' && b.known && (b.tk.assignee || 'Unassigned') === o.who)) return false;
+  return true;
+}
+function ptaFilterLabel(o) {
+  const parts = [];
+  if (o.kind) parts.push(t('pta_f_kind_' + o.kind));
+  if (o.cls) parts.push(t('pta_cls_' + o.cls));
+  if (o.sec) parts.push(o.sec);
+  if (o.lb) parts.push(o.lb === '*tag*' ? t('pta_lb_tag') : o.lb);
+  if (o.who) parts.push(o.who);
+  return parts.join(' · ');
+}
+const ptaPct = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '—';
+function ptaListHtml(A, pid) {
+  const o = ptaParse(PTA_FILTER[pid]);
+  const order = { H: 0, M: 1, F: 2, J: 3 };
+  const rows = A.rows.filter(r => ptaMatch(r, o)).sort((a, b) => order[a.cls] - order[b.cls] || (a.c.sec || '').localeCompare(b.c.sec || '') || a.c.id.localeCompare(b.c.id));
+  const badge = res => `<span class="badge ${res === 'Pass' ? 'done' : res === 'Fail' ? 'todo' : res === 'Block' ? 'progress' : 'unknown'}">${esc(res || '—')}</span>`;
+  const bugHtml = b => `<span class="bugk"><a href="${esc(ticketUrl(b.k))}" target="_blank" rel="noopener">${esc(b.k)}</a>
+      <small>${esc(b.known ? b.tk.status : t('pt_bug_unknown'))}${b.known && b.tk.assignee ? ' · ' + esc(b.tk.assignee) : ''}</small>
+      ${b.lbs.map(l => ` → <a href="${esc(ticketUrl(l.k))}" target="_blank" rel="noopener">${esc(l.k)}</a>`).join('')}</span>`;
+  return `<div class="pta-fbar">${PTA_FILTER[pid]
+      ? `<b>${esc(t('pta_list_shown', ptaFilterLabel(o), rows.length))}</b><button type="button" class="btn small" data-pta-f="">${esc(t('pta_list_clear'))}</button>`
+      : `<b>${esc(t('pta_list_all', rows.length))}</b>`}</div>
+    <div class="table-wrap"><table><thead><tr><th>${esc(t('pta_th_case'))}</th><th>${esc(t('pta_th_sec'))}</th><th>${esc(t('pta_th_test'))}</th>
+      <th>${esc(t('pta_th_res'))}</th><th>${esc(t('pta_th_owner'))}</th><th>${esc(t('pta_th_bug'))}</th><th>${esc(t('pta_th_remark'))}</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td style="white-space:nowrap"><b>${esc(r.c.id)}</b>${r.c.conn ? `<div class="caption" style="margin:0">${esc(r.c.conn)}</div>` : ''}</td>
+      <td>${esc(r.c.sec || '')}</td><td>${esc(r.c.title || '')}</td>
+      <td style="white-space:nowrap">${r.prev && r.prev !== r.c.res ? badge(r.prev) + ' → ' : ''}${badge(r.c.res)}</td>
+      <td><span class="pta-own" style="background:${PTA_COLOR[r.cls]}">${esc(t('pta_cls_' + r.cls))}</span></td>
+      <td>${r.bugs.map(bugHtml).join('')}</td><td class="rm">${esc(r.c.remark || '')}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function ptaViewHtml(p) {
+  const A = ptaAnalyze(p), pid = p.id, c = p.counts, ex = p.executed, nF = A.rows.length, cmp = A.cmp;
+  const f = o => esc(ptaF(o));
+  const proj = A.cnt.F + A.cnt.J;
+  // 1. tiles
+  const rateSub = cmp ? t('pta_c_rate_sub', cmp.common, ptaPct(cmp.common_pass_prev, cmp.common_exec_prev), ptaPct(cmp.common_pass_cur, cmp.common_exec_cur))
+                      : t('pta_c_rate_first', c.Pass, ex);
+  const prevRate = cmp && cmp.counts ? ptaPct(cmp.counts.Pass, cmp.executed) : '';
+  const tiles = `<div class="stat-row">
+    <div class="stat-tile" data-pta-f=""><div class="label">${esc(t('pta_c_rate'))}</div>
+      <div class="value">${prevRate ? `<small>${prevRate} → </small>` : ''}<span style="color:var(--critical)">${ptaPct(c.Pass, ex)}</span></div>
+      <div class="sub">${esc(rateSub)}</div></div>
+    <div class="stat-tile" data-pta-f="${f({ kind: cmp ? 'reg' : '' })}"><div class="label">${esc(t('pta_c_kind'))}</div>
+      ${cmp ? `<div class="value"><span data-pta-f="kind=reg" style="color:var(--critical)">${A.kinds.reg}</span><small> / </small><span data-pta-f="kind=carried">${A.kinds.carried}</span></div>
+      <div class="sub">${esc(t('pta_c_kind_sub', A.kinds.reg, A.kinds.carried))}${A.kinds.new ? `<span data-pta-f="kind=new">${esc(t('pta_c_kind_new', A.kinds.new))}</span>` : ''}</div>`
+           : `<div class="value">${nF}</div><div class="sub">${esc(t('pta_c_kind_none', nF))}</div>`}</div>
+    <div class="stat-tile" data-pta-f="cls=H"><div class="label">${esc(t('pta_c_owner', nF))}</div>
+      <div class="value"><small>Harman </small><span style="color:var(--critical)">${A.cnt.H}</span><small> / ${nF}</small></div>
+      <div class="sub">${['M', 'F', 'J'].map(k => `<span data-pta-f="cls=${k}">${esc(t('pta_cls_' + k))} ${A.cnt[k]}</span>`).join(' · ')}</div></div>
+    <div class="stat-tile" data-pta-f="${f({ cls: '' })}"><div class="label">${esc(t('pta_c_proj'))}</div>
+      <div class="value"><span style="color:var(--series-cp)">${c.Pass + proj}</span><small> / ${ex}</small></div>
+      <div class="sub"><span data-pta-f="cls=F">${esc(t('pta_c_proj_sub', proj, ptaPct(c.Pass + proj, ex)))}</span></div></div>
+  </div>`;
+  // 2. sections
+  const max = Math.max(1, ...A.secs.map(x => x.n));
+  const secHtml = A.secs.map(x => `<div class="pta-sec">
+      <div class="lab"><b data-pta-f="${f({ sec: x.name })}">${esc(x.name)}</b><b>${x.n}</b>${x.reg ? `<span class="muted" data-pta-f="${f({ sec: x.name, kind: 'reg' })}">· ${esc(t('pta_reg_n', x.reg))}</span>` : ''}</div>
+      <div class="pta-bar" style="width:${Math.max(4, x.n / max * 100)}%">${['H', 'M', 'F', 'J'].filter(k => x[k]).map(k =>
+        `<span style="flex:${x[k]};background:${PTA_COLOR[k]}" title="${esc(t('pta_cls_' + k))} ${x[k]}" data-pta-f="${f({ sec: x.name, cls: k })}">${x[k]}</span>`).join('')}</div>
+    </div>`).join('');
+  const legend = `<div class="pta-leg">${['H', 'M', 'F', 'J'].map(k => `<span data-pta-f="cls=${k}"><i style="background:${PTA_COLOR[k]}"></i>${esc(t('pta_cls_' + k))}</span>`).join('')}</div>`;
+  // 3. Harman table
+  const short = (x, n) => { x = String(x || '').replace(/^(\[[^\]]*\]\s*)+/, ''); return x.length > n ? x.slice(0, n - 1) + '…' : x; };
+  const lbShown = A.lbs.filter(e => e.k !== '*tag*').slice(0, 7).concat(A.lbs.filter(e => e.k === '*tag*'));
+  const lbRows = lbShown.map(e => `<tr>
+      <td>${e.k === '*tag*' ? esc(t('pta_lb_tag')) : `<a href="${esc(ticketUrl(e.k))}" target="_blank" rel="noopener">${esc(e.k)}</a>`}</td>
+      <td title="${esc(e.t || '')}">${esc(e.k === '*tag*' ? [...e.bugs].join(', ') : short(e.t, 46))}</td>
+      <td class="n" data-pta-f="${f({ lb: e.k })}">${e.cases.size}</td><td>${esc(e.s || '')}</td></tr>`).join('');
+  const lbHtml = A.lbs.length ? `<div class="table-wrap"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:27%"><col style="width:43%"><col style="width:11%"><col style="width:19%"></colgroup><thead><tr><th>${esc(t('pta_th_lb'))}</th><th>${esc(t('pta_th_issue'))}</th>
+      <th>${esc(t('pta_th_cases'))}</th><th>${esc(t('pta_th_status'))}</th></tr></thead><tbody>${lbRows}</tbody></table></div>
+      <p class="caption" style="margin:6px 0 0">${esc(t('pta_lb_note'))}</p>`
+    : `<p class="caption">${esc(t('pta_lb_none'))}</p>`;
+  // 4. suggested actions
+  const lbDone = st => /^(done|closed|resolved|fixed|released)$/i.test(st || '');
+  const acts = [];
+  if (A.cnt.F) acts.push([`cls=F`, t('pta_a_retest', A.cnt.F)]);
+  if (A.cnt.J) acts.push([`cls=J`, t('pta_a_judge', A.cnt.J)]);
+  A.lbs.filter(e => e.k !== '*tag*' && lbDone(e.s)).forEach(e => acts.push([ptaF({ lb: e.k }), t('pta_a_lbdone', e.k, e.cases.size)]));
+  A.lbs.filter(e => e.k !== '*tag*' && !lbDone(e.s)).slice(0, 3).forEach(e => acts.push([ptaF({ lb: e.k }), t('pta_a_lb', e.k, e.s, e.cases.size)]));
+  A.who.slice(0, 2).forEach(w => acts.push([ptaF({ who: w.a }), t('pta_a_who', w.a, w.bugs.size, w.cases.size)]));
+  const regTop = A.secs.filter(x => x.reg).sort((a, b) => b.reg - a.reg)[0];
+  if (regTop) acts.push([ptaF({ sec: regTop.name, kind: 'reg' }), t('pta_a_reg', regTop.name, regTop.reg)]);
+  const actHtml = `<ol class="pta-act">${acts.map(([fl, txt]) => `<li data-pta-f="${esc(fl)}">${esc(txt)}</li>`).join('')}</ol>`;
+  return `<div class="pta" data-pta="${pid}">
+    <div class="pta-head"><span class="pt-tag" style="background:${pid === 'CP' ? 'var(--series-cp)' : 'var(--series-aa)'}">${esc(pid)}</span>${esc(t('pta_title', p.name, p.suite || '', p.round))}</div>
+    ${tiles}
+    <div class="pta-grid">
+      <section class="card"><h2>${esc(t('pta_h_sec', nF))}</h2>${secHtml}${legend}</section>
+      <section class="card pta-lb"><h2>${esc(t('pta_h_lb', A.cnt.H, nF))}</h2>${lbHtml}</section>
+      <section class="card"><h2>${esc(t('pta_h_act'))}</h2>${actHtml}</section>
+    </div>
+    <div class="pta-concl">${esc(t('pta_concl', nF, A.cnt.H, A.cnt.M, A.cnt.F, A.cnt.J, ptaPct(c.Pass + proj, ex)))}</div>
+    <section class="card pta-list" data-pta-list="${pid}"><h2>${esc(t('pta_list_h'))}</h2><div data-pta-list-body>${ptaListHtml(A, pid)}</div></section>
+    ${PT_PLAN_NOTES[pid] ? PT_PLAN_NOTES[pid].cardHtml() : ''}
+  </div>`;
+}
+function ptaTabsHtml(order) {
+  let v = 'overview';
+  try { v = localStorage.getItem('cpaaPtView') || 'overview'; } catch (e) { /* no storage */ }
+  if (v !== 'overview' && !order.includes(v)) v = 'overview';
+  return { v, html: `<div class="chips pta-tabs" data-pta-tabs>
+    <button type="button" class="chip${v === 'overview' ? ' active' : ''}" data-pta-view="overview">${esc(t('pta_tab_overview'))}</button>
+    ${order.map(k => `<button type="button" class="chip${v === k ? ' active' : ''}" data-pta-view="${k}">${esc(t('pta_tab', k))}</button>`).join('')}
+  </div>` };
+}
+function ptaWire(panel, plats, order) {
+  const tabs = panel.querySelector('[data-pta-tabs]');
+  if (!tabs) return;
+  const show = v => {
+    panel.querySelectorAll('[data-pta-pane]').forEach(el => { el.hidden = el.dataset.ptaPane !== v; });
+    tabs.querySelectorAll('[data-pta-view]').forEach(b => b.classList.toggle('active', b.dataset.ptaView === v));
+    try { localStorage.setItem('cpaaPtView', v); } catch (e) { /* no storage */ }
+  };
+  tabs.addEventListener('click', e => { const b = e.target.closest('[data-pta-view]'); if (b) show(b.dataset.ptaView); });
+  order.forEach(pid => {
+    const root = panel.querySelector(`[data-pta="${pid}"]`);
+    if (!root) return;
+    root.addEventListener('click', e => {
+      if (e.target.closest('a')) return;
+      const el = e.target.closest('[data-pta-f]');
+      if (!el || !root.contains(el)) return;
+      PTA_FILTER[pid] = el.dataset.ptaF || '';
+      root.querySelector('[data-pta-list-body]').innerHTML = ptaListHtml(ptaAnalyze(plats[pid]), pid);
+      if (!el.closest('[data-pta-list]')) root.querySelector('[data-pta-list]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    if (PT_PLAN_NOTES[pid]) PT_PLAN_NOTES[pid].mount();
+  });
+}
+
 function renderPretestPanel() {
   const panel = document.getElementById('panel-Pretest');
   const plats = (PRETEST_CASES && PRETEST_CASES.platforms) || {};
@@ -11773,6 +12084,7 @@ function renderPretestPanel() {
     if (kind) misAll.push(Object.assign({}, c, { plat: k, kind }));
   }));
   const tagColor = { CP: 'var(--series-cp)', AA: 'var(--series-aa)' };
+  const ptaTabs = ptaTabsHtml(order);
 
   const platformBlock = p => {
     const c = p.counts, ex = p.executed;
@@ -11831,9 +12143,13 @@ function renderPretestPanel() {
       <input type="file" id="ptUpFile" accept=".xlsx" hidden>
     </div>
     <div class="pt-up-box" id="ptUpBox" hidden></div>
+    ${order.length ? ptaTabs.html : ''}
+    <div data-pta-pane="overview"${ptaTabs.v !== 'overview' ? ' hidden' : ''}>
     ${order.length ? order.map(k => platformBlock(plats[k])).join('') : ''}
     ${order.length ? `<p class="caption" style="margin:-6px 0 20px">${esc(t('pt_denominator'))}</p>` : ''}
     ${ptcCardHtml(plats, order)}
+    </div>
+    ${order.map(k => `<div data-pta-pane="${k}"${ptaTabs.v !== k ? ' hidden' : ''}>${ptaViewHtml(plats[k])}</div>`).join('')}
     <section class="card pt-trend">
       <h2>${esc(t('pt_trend_heading'))}</h2>
       <div id="ptTrend"></div>
@@ -11883,6 +12199,7 @@ function renderPretestPanel() {
 
   renderPtTrend();
   ptUploadWire();
+  ptaWire(panel, plats, order);
 
   // ---- section table ----
   if (order.length) {
