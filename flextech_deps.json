@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T19:04:41.891Z",
+  "updated_at": "2026-12-15T19:05:05.167Z",
   "updated_by": "Leyo",
   "keys": [
     "NR1LT-7722",
@@ -26,7 +26,7 @@
     },
     "NR1LT-7899": {
       "desc": "Flextech 確認認證台架沒有 TBM 模組,綠 / 白線接的是 SGW 模組;主要阻擋是 Harman NR1LB-284(CAN 不睡)",
-      "note": ""
+      "note": "RE: Re:Re:Re:Re:Re: [R1L-R][DT/HDCC][Cert. Bench]Support needed: CAN bus sleep on certification bench (NR1LT-6874)"
     },
     "NR1LT-8204": {
       "desc": "判定 Non-issue:小台架沒開 Security Gateway;待確認 Flextech 認證台架有沒有開 SGW、相關 case 是否在小台架測",
