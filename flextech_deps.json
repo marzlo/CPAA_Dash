@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T19:05:05.167Z",
+  "updated_at": "2026-12-15T19:07:50.282Z",
   "updated_by": "Leyo",
   "keys": [
     "NR1LT-7722",
@@ -22,7 +22,7 @@
     },
     "NR1LT-7754": {
       "desc": "Risk 標記 Flextech_reverse gear;被 NR1LT-7722 擋住",
-      "note": ""
+      "note": "RE: [CPAA Certification Bench] FDCAN8 0x5AA frame content mixed up with other frames, causing RVC flicker ? request for fix"
     },
     "NR1LT-7899": {
       "desc": "Flextech 確認認證台架沒有 TBM 模組,綠 / 白線接的是 SGW 模組;主要阻擋是 Harman NR1LB-284(CAN 不睡)",
@@ -38,7 +38,7 @@
     },
     "NR1LT-4182": {
       "desc": "琦哥追問 Flextech:更新後仍會打 b-call,要什麼 log 才能分析",
-      "note": ""
+      "note": "RE: NR1LT-7138 and  NR1LT-4182 : Need solution for the test bench for SOS and ASSIST button events "
     },
     "NR1LT-7138": {
       "desc": "台架 DT_R1LO_CP_REF_001 開機時一直自動撥 B-CALL",
