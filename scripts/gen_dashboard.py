@@ -67,6 +67,22 @@ try:
 except FileNotFoundError:
     DATA["harman_deps"] = {"updated_at": None, "updated_by": None, "items": {}, "extra": []}
 
+# The NR1LB tickets our bugs link to (scripts/fetch_nr1lb.py): status, title and Team.
+# Team "PM team" means MD owns the next step on that Harman ticket.
+try:
+    with open("nr1lb.json", encoding="utf-8") as f:
+        DATA["nr1lb"] = json.load(f)
+except FileNotFoundError:
+    DATA["nr1lb"] = {}
+
+# Flextech dependency tab: which tickets count as Flextech-related (besides bugs whose risk
+# tag mentions Flextech), a short description and a free-text note per ticket.
+try:
+    with open("flextech_deps.json", encoding="utf-8") as f:
+        DATA["flextech_deps"] = json.load(f)
+except FileNotFoundError:
+    DATA["flextech_deps"] = {"updated_at": None, "updated_by": None, "keys": [], "removed": [], "items": {}}
+
 # The MD slide template (master + "Content Page" layout + one title-only slide), shipped
 # inside the page so the browser can build a .pptx in the company format with no library.
 import base64 as _b64, zipfile as _zf
@@ -1455,6 +1471,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   }
   .chip.active { background: var(--series-cp); border-color: var(--series-cp); color: #fff; }
   .pta-tabs { margin: 0 0 14px; }
+  .fx-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .fx-table th { background: #0d2a6b; color: #fff; text-align: left; padding: 7px 8px; font-weight: 700; }
+  .fx-table td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+  .fx-table a { color: var(--series-cp); white-space: nowrap; }
+  .fx-table td.cases span[data-fx-go] { color: var(--critical); font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .fx-table td.cases span[data-fx-go]:hover { text-decoration: underline; }
+  .fx-table textarea { width: 100%; min-width: 220px; min-height: 52px; box-sizing: border-box; font: inherit; font-size: 12.5px; resize: vertical; }
+  .fx-table textarea.dirty { border-color: var(--warning); background: color-mix(in srgb, var(--warning) 8%, transparent); }
+  .fx-table .tag { font-size: 11px; color: var(--text-secondary); }
   .hd-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 10px; }
   .hd-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .hd-table th { background: #0d2a6b; color: #fff; text-align: left; padding: 7px 8px; font-weight: 700; }
@@ -1472,6 +1497,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .hd-table input[data-hd-k=item] { min-width: 230px; }
   .hd-table textarea[data-hd-k=impact] { min-width: 300px; }
   .hd-table tr.hidden-row td { opacity: .45; }
+  .hd-grp { margin: 14px 0 6px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .hd-own { display: inline-block; padding: 1px 8px; border-radius: 9px; font-size: 11.5px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .hd-own.H { background: var(--critical); }
+  .hd-own.M { background: var(--series-cp); }
+  .hd-table .team { font-size: 11px; color: var(--text-secondary); }
   .hd-table input[type=text], .hd-table textarea, .hd-table select { width: 100%; box-sizing: border-box; font: inherit; font-size: 12.5px; }
   .hd-table textarea { min-height: 60px; resize: vertical; }
   .pta-head { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; font-weight: 700; flex-wrap: wrap; }
@@ -2736,9 +2766,30 @@ const STRINGS = {
   pt_view_group: { zh: '🗂 Bug 看板', en: '🗂 Bug board' },
   pta_tab_overview: { zh: '總覽', en: 'Overview' },
   hd_tab: { zh: 'Harman dependency', en: 'Harman dependency' },
+  fx_tab: { zh: 'Flextech dependency', en: 'Flextech dependency' },
+  fx_heading: { zh: 'Flextech Dependency', en: 'Flextech Dependency' },
+  fx_caption: { zh: '還沒完成、和 Flextech 台架相關的票:Risk 標記含 Flextech 的會自動列入,其他的可以用下方「新增」加進來。Jira 狀態變成完成後會自動消失。', en: 'Open tickets tied to the Flextech benches: bugs whose risk tag mentions Flextech are listed automatically, others can be added below. A ticket drops off once Jira marks it done.' },
+  fx_th_key: { zh: 'Bug', en: 'Bug' },
+  fx_th_sum: { zh: '問題', en: 'Issue' },
+  fx_th_status: { zh: '狀態', en: 'Status' },
+  fx_th_who: { zh: '負責人', en: 'Assignee' },
+  fx_th_cases: { zh: '卡住的 Pretest case', en: 'Pretest cases held up' },
+  fx_th_desc: { zh: '和 Flextech 的關係', en: 'Flextech link' },
+  fx_th_note: { zh: '備註', en: 'Notes' },
+  fx_note_ph: { zh: '輸入備註…', en: 'Add a note…' },
+  fx_save: { zh: '儲存', en: 'Save' },
+  fx_unsaved: { zh: n => `${n} 筆未儲存`, en: n => `${n} unsaved` },
+  fx_add_ph: { zh: 'NR1LT-xxxx', en: 'NR1LT-xxxx' },
+  fx_add: { zh: '+ 新增', en: '+ Add' },
+  fx_remove: { zh: '移除', en: 'Remove' },
+  fx_by_tag: { zh: 'Risk 標記', en: 'risk tag' },
+  fx_unknown: { zh: '不在 Jira 匯出範圍', en: 'not in the Jira export' },
+  fx_none: { zh: '目前沒有未完成的 Flextech 相關票。', en: 'No open Flextech-related ticket.' },
+  fx_done_hidden: { zh: n => `另有 ${n} 張已完成,不列出`, en: n => `${n} more are done and not listed` },
+  fx_meta: { zh: (d, w) => `最後儲存:${d} by ${w}`, en: (d, w) => `Last saved ${d} by ${w}` },
   hd_heading: { zh: 'Harman Dependency', en: 'Harman Dependency' },
-  hd_caption: { zh: (cp, aa) => `自動列出卡住 Pretest Fail case 的 Harman 票(${cp}${aa ? '、' + aa : ''});Category、Item、Priority、Target、Impact 可編輯,存檔後所有人都看得到。`,
-                en: (cp, aa) => `Lists the Harman tickets holding up failing Pretest cases (${cp}${aa ? ', ' + aa : ''}). Category, item, priority, target and impact are editable and shared once saved.` },
+  hd_caption: { zh: (cp, aa) => `自動列出卡住 Pretest Fail case 的 Harman 票(${cp}${aa ? '、' + aa : ''})。NR1LB 票的 Team 寫 PM team 代表 MD 要處理,其他算 Harman;可在編輯裡手動改。Category、Item、Priority、Target、Impact 可編輯,存檔後所有人都看得到。`,
+                en: (cp, aa) => `Lists the Harman tickets holding up failing Pretest cases (${cp}${aa ? ', ' + aa : ''}). An NR1LB ticket whose Team is "PM team" is MD's to act on; anything else is Harman's (override under Edit). Category, item, priority, target and impact are editable and shared once saved.` },
   hd_th_cat: { zh: 'Category', en: 'Category' },
   hd_th_item: { zh: 'Dependency item', en: 'Dependency item' },
   hd_th_jira: { zh: 'Jira', en: 'Jira' },
@@ -2747,6 +2798,16 @@ const STRINGS = {
   hd_th_cases: { zh: 'Blocked cases', en: 'Blocked cases' },
   hd_th_impact: { zh: 'Impact / Status', en: 'Impact / Status' },
   hd_th_hide: { zh: '隱藏', en: 'Hide' },
+  hd_th_owner: { zh: '處理方', en: 'Action owner' },
+  hd_own_H: { zh: 'Harman', en: 'Harman' },
+  hd_own_M: { zh: 'MD', en: 'MD' },
+  hd_own_auto: { zh: s2 => `自動(${s2})`, en: s2 => `Auto (${s2})` },
+  hd_grp_H: { zh: n => `Harman 要處理(${n})`, en: n => `Harman to act (${n})` },
+  hd_grp_M: { zh: n => `MD 要處理(${n})`, en: n => `MD to act (${n})` },
+  hd_slide_H: { zh: 'Harman 要處理的 Dependency', en: 'Harman Dependency: Harman to act' },
+  hd_slide_M: { zh: 'MD 要處理的 Dependency', en: 'Harman Dependency: MD to act' },
+  hd_slide_pm: { zh: 'NR1LB 票 Team = PM team', en: 'NR1LB Team = PM team' },
+  hd_team: { zh: tm => `Team: ${tm}`, en: tm => `Team: ${tm}` },
   hd_edit: { zh: '✎ 編輯', en: '✎ Edit' },
   hd_cancel: { zh: '取消', en: 'Cancel' },
   hd_save: { zh: '儲存', en: 'Save' },
@@ -2929,6 +2990,10 @@ const STRINGS = {
   ptb_risk_no_note: { zh: '(還沒有 Dashboard 備註)', en: '(no dashboard note yet)' },
   ptg_risk_only: { zh: '只看 Risk', en: 'Risks only' },
   ptg_risk_any: { zh: 'Risk:不篩選', en: 'Risk: any' },
+  ptg_blk_any: { zh: 'Blocked:不篩選', en: 'Blocked: any' },
+  ptg_blk_nostat: { zh: '排除 Blocked 狀態', en: 'Hide status Blocked' },
+  ptg_blk_nolink: { zh: '排除所有被擋的(含 blocked by NR1LB)', en: 'Hide all blocked (incl. blocked by NR1LB)' },
+  ptg_blk_only: { zh: '只看被擋的', en: 'Blocked only' },
   ptb_risk_label_ph: { zh: 'Risk 標籤(例如 Harman 依賴、影響認證)', en: 'Risk tag (e.g. Harman dependency)' },
   ptb_risk_label_save: { zh: '儲存標籤', en: 'Save tag' },
   ptg_risk_n: { zh: n => `⚠ Risk ${n}`, en: n => `⚠ ${n} risks` },
@@ -10304,11 +10369,12 @@ const PT_DL = Object.assign({ updated_at: null, updated_by: null, lanes: [], car
 // drawn or handled right now; every entry point (draw, event handler, dialog) switches
 // them first with ptgUse(ctx), so the helpers below can stay context-free.
 function ptgLoadPrefs(storeKey) {
-  const st = { team: '', plat: '', who: '', scope: 'open', q: '', risk: '' };   // risk: '' any, '*' all risks, else a tag
+  const st = { team: '', plat: '', who: '', scope: 'open', q: '', risk: '', blk: '' };   // risk: '' any, '*' all risks, else a tag
   try {
     const saved = JSON.parse(localStorage.getItem(storeKey) || '{}');
     ['team', 'plat', 'who'].forEach(k => { if (typeof saved[k] === 'string') st[k] = saved[k]; });
     if (['open', 'all'].includes(saved.scope)) st.scope = saved.scope;
+    if (['nostat', 'nolink', 'only'].includes(saved.blk)) st.blk = saved.blk;
     st.risk = saved.risk === true ? '*' : (typeof saved.risk === 'string' ? saved.risk : '');
   } catch (e) { /* no storage */ }
   return st;
@@ -10328,7 +10394,7 @@ function ptbSyncOthers(kind) {
   ptgUse(keep);
 }
 function ptgSavePrefs() {
-  try { localStorage.setItem(PTG_ACTIVE.prefsKey, JSON.stringify({ team: PTG.team, plat: PTG.plat, who: PTG.who, scope: PTG.scope, risk: PTG.risk })); }
+  try { localStorage.setItem(PTG_ACTIVE.prefsKey, JSON.stringify({ team: PTG.team, plat: PTG.plat, who: PTG.who, scope: PTG.scope, risk: PTG.risk, blk: PTG.blk })); }
   catch (e) { /* no storage */ }
 }
 
@@ -10406,6 +10472,15 @@ function ptgFiltered() {
   if (PTG.who) rows = rows.filter(r => r.assignee === PTG.who);
   if (PTG.risk === '*') rows = rows.filter(r => bugIsRisk(r.key));
   else if (PTG.risk) rows = rows.filter(r => bugRiskLabel(r.key) === PTG.risk);
+  // Blocked filter: "status" = Jira status says Blocked; "blocked" also counts an open card
+  // that Jira links as "is blocked by" an NR1LB ticket, whatever its own status.
+  if (PTG.blk) {
+    const stat = r => /\bblocked\b/i.test(r.status || '');
+    const any = r => stat(r) || ptgBlockers(r).length > 0;
+    if (PTG.blk === 'nostat') rows = rows.filter(r => !stat(r));
+    else if (PTG.blk === 'nolink') rows = rows.filter(r => !any(r));
+    else if (PTG.blk === 'only') rows = rows.filter(any);
+  }
   if (q) rows = rows.filter(r => {
     const j = ptgJira(r.key);
     return r.key.toLowerCase().includes(q) || (r.summary || '').toLowerCase().includes(q) ||
@@ -10964,6 +11039,10 @@ function ptGroupMount(box, kind) {
         <option value="all"${PTG.scope === 'all' ? ' selected' : ''}>${esc(t('ptg_scope_all'))}</option>
       </select>
       <select data-ptg-risk></select>
+      <select data-ptg-blk>
+        ${[['', 'ptg_blk_any'], ['nostat', 'ptg_blk_nostat'], ['nolink', 'ptg_blk_nolink'], ['only', 'ptg_blk_only']]
+          .map(([v, k]) => `<option value="${v}"${(PTG.blk || '') === v ? ' selected' : ''}>${esc(t(k))}</option>`).join('')}
+      </select>
       <input type="text" class="grow" data-ptg-q placeholder="${esc(t('ptg_search'))}" value="${esc(PTG.q)}">
       <button type="button" class="btn small" data-ptg-copy>${esc(t('ptg_copy'))}</button>
       <button type="button" class="btn small primary" data-ptg-summary>${esc(t('ptg_summary_btn'))}</button>
@@ -11015,7 +11094,7 @@ function ptGroupMount(box, kind) {
     const today = ptgToday();
     const ts = rows.filter(r => r.isTs).length;
     const late = rows.filter(r => r.known && !r.done && ptgLaneOf(r.key) && ptgLaneOf(r.key) < today).length;
-    const unknown = PTG.scope === 'open' && !PTG.team && !PTG.who && !PTG.risk
+    const unknown = PTG.scope === 'open' && !PTG.team && !PTG.who && !PTG.risk && !PTG.blk
       ? ptAllBugs().filter(b => !b.known && PTG.plat !== '__hi' && (!PTG.plat || PTG.plat === '__pt' || b.src.includes(PTG.plat))).length : 0;
     $('.ptg-summary').innerHTML = [
       `<span>${t('ptg_total', rows.length)}</span>`,
@@ -11071,6 +11150,7 @@ function ptGroupMount(box, kind) {
     else if (el.matches('[data-ptg-plat]')) { PTG.plat = el.value; ptgSavePrefs(); redrawAll(); }
     else if (el.matches('[data-ptg-scope]')) { PTG.scope = el.value; ptgSavePrefs(); redrawAll(); }
     else if (el.matches('[data-ptg-risk]')) { PTG.risk = el.value; ptgSavePrefs(); draw(); }
+    else if (el.matches('[data-ptg-blk]')) { PTG.blk = el.value; ptgSavePrefs(); draw(); }
   });
   on(box, 'input', e => {
     if (e.target.matches('[data-ptg-q]')) { PTG.q = e.target.value; draw(); }
@@ -12014,6 +12094,7 @@ function ptaMatch(r, o) {
     else if (!r.bugs.some(b => b.cls === 'H' && b.lbs.some(l => l.k === o.lb))) return false;
   }
   if (o.who && !r.bugs.some(b => b.cls === 'M' && b.known && (b.tk.assignee || 'Unassigned') === o.who)) return false;
+  if (o.bug && !r.bugs.some(b => b.k === o.bug)) return false;
   return true;
 }
 function ptaFilterLabel(o) {
@@ -12023,6 +12104,7 @@ function ptaFilterLabel(o) {
   if (o.sec) parts.push(o.sec);
   if (o.lb) parts.push(o.lb === '*tag*' ? t('pta_lb_tag') : o.lb);
   if (o.who) parts.push(o.who);
+  if (o.bug) parts.push(o.bug);
   return parts.join(' · ');
 }
 const ptaPct = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '—';
@@ -12138,22 +12220,34 @@ function hdRows(plats) {
       });
     }));
   });
+  const NB = RAW.nr1lb || {};
+  const ownerOf = (key, m) => {
+    if (m.owner === 'H' || m.owner === 'M') return { owner: m.owner, ownerAuto: false };
+    const team = (NB[key] || {}).team || '';
+    return { owner: /pm team/i.test(team) ? 'M' : 'H', ownerAuto: true };
+  };
   const out = [...rows.values()].map(e => {
     const m = HD.items[e.key] || {};
+    const nb = NB[e.key];
+    if (nb) { if (nb.s) e.status = nb.s; if (nb.t) e.title = nb.t; e.team = nb.team || ''; }
+    Object.assign(e, ownerOf(e.key, m), { ownerSet: m.owner || '' });
     const clean = String(e.title || '').replace(/^(\[[^\]]*\]\s*)+/, '') || String(e.title || '');
     return Object.assign(e, { auto: true, cat: m.cat || 'CPAA Pretest', item: m.item || (e.tag ? t('hd_tag_item', clean || e.key) : clean),
       priority: m.priority || e.prio, target: m.target || '', impact: m.impact || '', hide: !!m.hide });
   });
   (HD.extra || []).forEach((x, i) => {
     const hit = rows.get(x.jira);
-    out.push({ key: 'x:' + (x.id || i), id: x.id || String(i), auto: false, jira: x.jira || '', status: hit ? hit.status : '', title: '',
+    const nb = NB[x.jira] || {};
+    const own = ownerOf(x.jira, x);
+    out.push({ key: 'x:' + (x.id || i), id: x.id || String(i), auto: false, jira: x.jira || '', status: nb.s || (hit ? hit.status : ''), title: '',
+      team: nb.team || '', owner: own.owner, ownerAuto: own.ownerAuto, ownerSet: x.owner || '',
       CP: hit ? hit.CP : new Set(), AA: hit ? hit.AA : new Set(), md: new Set(), cat: x.cat || 'CPAA Pretest', item: x.item || '',
       priority: x.priority || '', target: x.target || '', impact: x.impact || '', hide: !!x.hide });
   });
   const catOrder = [];
   out.forEach(r => { if (!catOrder.includes(r.cat)) catOrder.push(r.cat); });
   if (catOrder.includes('CPAA Pretest')) { catOrder.splice(catOrder.indexOf('CPAA Pretest'), 1); catOrder.unshift('CPAA Pretest'); }
-  return out.sort((a, b) => catOrder.indexOf(a.cat) - catOrder.indexOf(b.cat) || (b.CP.size + b.AA.size) - (a.CP.size + a.AA.size)
+  return out.sort((a, b) => (a.owner === 'M') - (b.owner === 'M') || catOrder.indexOf(a.cat) - catOrder.indexOf(b.cat) || (b.CP.size + b.AA.size) - (a.CP.size + a.AA.size)
                          || HD_PRIOS.indexOf(a.priority) - HD_PRIOS.indexOf(b.priority) || a.key.localeCompare(b.key));
 }
 function hdJiraHtml(r) {
@@ -12171,7 +12265,7 @@ function hdImpactLines(r) {
 function hdTableHtml(plats) {
   const rows = hdRows(plats).filter(r => HD_EDIT || !r.hide);
   if (!rows.length && !HD_EDIT) return `<p class="caption">${esc(t('hd_none'))}</p>`;
-  const head = `<tr><th>${esc(t('hd_th_cat'))}</th><th>${esc(t('hd_th_item'))}</th><th>${esc(t('hd_th_jira'))}</th><th>${esc(t('hd_th_prio'))}</th>
+  const head = `<tr><th>${esc(t('hd_th_cat'))}</th><th>${esc(t('hd_th_item'))}</th><th>${esc(t('hd_th_jira'))}</th><th>${esc(t('hd_th_owner'))}</th><th>${esc(t('hd_th_prio'))}</th>
     <th>${esc(t('hd_th_target'))}</th><th>${esc(t('hd_th_cases'))}</th><th>${esc(t('hd_th_impact'))}</th>${HD_EDIT ? `<th>${esc(t('hd_th_hide'))}</th>` : ''}</tr>`;
   const cases = r => ['CP', 'AA'].filter(p => plats[p]).map(p => r[p].size
       ? `<span data-hd-go="${p}" data-hd-lb="${esc(r.tag ? '*tag*' : r.jira)}">${p} ${r[p].size}</span>` : `${p} 0`).join(' / ');
@@ -12182,6 +12276,9 @@ function hdTableHtml(plats) {
       <td><input type="text" data-hd-k="cat" value="${esc(r.cat)}" list="hdCats"></td>
       <td><input type="text" data-hd-k="item" value="${esc(r.item)}"></td>
       <td>${r.auto ? hdJiraHtml(r) : `<input type="text" data-hd-k="jira" value="${esc(r.jira)}" placeholder="NR1LB-xxx">`}</td>
+      <td><select data-hd-k="owner"><option value="">${esc(t('hd_own_auto', t('hd_own_' + (r.ownerAuto ? r.owner : ((r.team && /pm team/i.test(r.team)) ? 'M' : 'H')))))}</option>
+        ${['H', 'M'].map(o => `<option value="${o}"${r.ownerSet === o ? ' selected' : ''}>${esc(t('hd_own_' + o))}</option>`).join('')}</select>
+        ${r.team ? `<div class="team">${esc(t('hd_team', r.team))}</div>` : ''}</td>
       <td><select data-hd-k="priority"><option value=""></option>${HD_PRIOS.map(x => `<option${x === r.priority ? ' selected' : ''}>${x}</option>`).join('')}</select></td>
       <td><input type="text" data-hd-k="target" value="${esc(r.target)}" placeholder="R7B / Dec 28 / TBD"></td>
       <td class="cases">${cases(r)}</td>
@@ -12189,14 +12286,20 @@ function hdTableHtml(plats) {
       <td style="text-align:center"><input type="checkbox" data-hd-k="hide"${r.hide ? ' checked' : ''}>${r.auto ? '' : `<br><button type="button" class="btn small" data-hd-del="${esc(r.id)}">${esc(t('hd_del'))}</button>`}</td>
     </tr>`).join('') + `<datalist id="hdCats">${cats.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
   } else {
-    body = rows.map((r, i) => {
-      const span = (i === 0 || rows[i - 1].cat !== r.cat) ? rows.slice(i).findIndex(x => x.cat !== r.cat) : 0;
-      const n = span < 0 ? rows.length - i : span;
+    // View mode: one table per action owner (Harman first, then MD), like the slides.
+    const groups = ['H', 'M'].map(o => [o, rows.filter(r => r.owner === o)]).filter(([, g]) => g.length);
+    const tbl = g => g.map((r, i) => {
+      const span = (i === 0 || g[i - 1].cat !== r.cat) ? g.slice(i).findIndex(x => x.cat !== r.cat) : 0;
+      const n = span < 0 ? g.length - i : span;
       return `<tr>${n ? `<td class="cat" rowspan="${n}">${esc(r.cat)}</td>` : ''}
-        <td class="item">${esc(r.item)}</td><td>${hdJiraHtml(r)}</td><td class="pr-${esc(r.priority || '')}">${esc(r.priority || '')}</td>
+        <td class="item">${esc(r.item)}</td><td>${hdJiraHtml(r)}</td>
+        <td><span class="hd-own ${r.owner}">${esc(t('hd_own_' + r.owner))}</span>${r.team ? `<div class="team">${esc(t('hd_team', r.team))}</div>` : ''}</td>
+        <td class="pr-${esc(r.priority || '')}">${esc(r.priority || '')}</td>
         <td class="${/tbd/i.test(r.target) ? 'tg-red' : ''}">${esc(r.target || '')}</td><td class="cases">${cases(r)}</td>
         <td class="imp">${hdImpactLines(r).map(l => `<div class="${l.cls}">${esc(l.t)}</div>`).join('')}</td></tr>`;
     }).join('');
+    return groups.map(([o, g]) => `<div class="hd-grp"><span class="hd-own ${o}">${esc(t('hd_own_' + o))}</span>${esc(t('hd_grp_' + o, g.length))}</div>
+      <div class="table-wrap"><table class="hd-table"><thead>${head}</thead><tbody>${tbl(g)}</tbody></table></div>`).join('');
   }
   return `<div class="table-wrap"><table class="hd-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
 }
@@ -12225,7 +12328,7 @@ function hdCollect(root) {
   root.querySelectorAll('[data-hd-row]').forEach(tr => {
     const key = tr.dataset.hdRow;
     const v = k => { const el = tr.querySelector(`[data-hd-k="${k}"]`); return !el ? undefined : el.type === 'checkbox' ? el.checked : el.value.trim(); };
-    const rec = { cat: v('cat'), item: v('item'), priority: v('priority'), target: v('target'), impact: (tr.querySelector('[data-hd-k="impact"]') || {}).value || '', hide: v('hide') };
+    const rec = { cat: v('cat'), item: v('item'), priority: v('priority'), target: v('target'), impact: (tr.querySelector('[data-hd-k="impact"]') || {}).value || '', hide: v('hide'), owner: v('owner') || '' };
     if (key.startsWith('x:')) extra.push(Object.assign({ id: key.slice(2), jira: v('jira') }, rec));
     else items[key] = rec;
   });
@@ -12284,8 +12387,8 @@ function pxCell(paras, o) {
   return `<a:tc${attrs}><a:txBody><a:bodyPr/><a:lstStyle/>${ps}</a:txBody><a:tcPr marL="68580" marR="68580" marT="34290" marB="34290" anchor="${o.anchor || 'ctr'}">${ln('lnL')}${ln('lnR')}${ln('lnT')}${ln('lnB')}<a:solidFill><a:srgbClr val="${o.fill || 'FFFFFF'}"/></a:solidFill></a:tcPr></a:tc>`;
 }
 function hdSlideXml(tpl, title, sub, rows, plats, links) {
-  const widths = [1.25, 2.45, 1.25, 0.85, 1.05, 1.15, 4.4];
-  const heads = [t('hd_th_cat'), t('hd_th_item'), t('hd_th_jira'), t('hd_th_prio'), t('hd_th_target'), t('hd_th_cases'), t('hd_th_impact')];
+  const widths = [1.2, 2.35, 1.15, 0.85, 0.85, 1.0, 1.1, 3.9];
+  const heads = [t('hd_th_cat'), t('hd_th_item'), t('hd_th_jira'), t('hd_th_owner'), t('hd_th_prio'), t('hd_th_target'), t('hd_th_cases'), t('hd_th_impact')];
   const plat = ['CP', 'AA'].filter(p => plats[p]);
   let trs = `<a:tr h="${PX(0.36)}">${heads.map(h => pxCell([[h]], { fill: '0D2A6B', run: { color: 'FFFFFF', bold: true, size: 12 } })).join('')}</a:tr>`;
   rows.forEach((r, i) => {
@@ -12302,7 +12405,8 @@ function hdSlideXml(tpl, title, sub, rows, plats, links) {
     }
     const imp = hdImpactLines(r).map(l => [{ t: l.t, color: l.cls === 'em' ? 'E00000' : l.cls === 'st' ? '595959' : '1F2937', bold: l.cls === 'em', size: 10.5 }]);
     const casesP = [plat.map(p => ({ t: `${p} ${r[p].size}`, color: r[p].size ? 'C00000' : '595959', bold: !!r[p].size })).reduce((acc, x, k) => acc.concat(k ? [{ t: ' / ', color: '595959' }, x] : [x]), [])];
-    trs += `<a:tr h="${PX(0.5)}">${cat}${pxCell([[{ t: r.item, bold: true }]])}${pxCell(jira)}${pxCell([[{ t: r.priority || '', bold: true, color: r.priority === 'Highest' ? 'E00000' : '1F2937' }]])}${pxCell([[{ t: r.target || '', bold: true, color: /tbd/i.test(r.target) ? 'E00000' : '0D2A6B' }]])}${pxCell(casesP, { align: 'ctr' })}${pxCell(imp, { anchor: 't' })}</a:tr>`;
+    const own = pxCell([[{ t: t('hd_own_' + r.owner), bold: true, color: r.owner === 'M' ? '1F4E9E' : 'C00000' }]].concat(r.owner === 'M' && r.team ? [[{ t: r.team, size: 9, color: '595959' }]] : []));
+    trs += `<a:tr h="${PX(0.5)}">${cat}${pxCell([[{ t: r.item, bold: true }]])}${pxCell(jira)}${own}${pxCell([[{ t: r.priority || '', bold: true, color: r.priority === 'Highest' ? 'E00000' : '1F2937' }]])}${pxCell([[{ t: r.target || '', bold: true, color: /tbd/i.test(r.target) ? 'E00000' : '0D2A6B' }]])}${pxCell(casesP, { align: 'ctr' })}${pxCell(imp, { anchor: 't' })}</a:tr>`;
   });
   const tbl = `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="3" name="Harman dependency table"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${PX(0.45)}" y="${PX(1.35)}"/><a:ext cx="${PX(widths.reduce((a, b) => a + b, 0))}" cy="${PX(0.36 + 0.5 * rows.length)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${widths.map(w => `<a:gridCol w="${PX(w)}"/>`).join('')}</a:tblGrid>${trs}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
   const subBox = `<p:sp><p:nvSpPr><p:cNvPr id="4" name="Subtitle"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${PX(0.6)}" y="${PX(0.98)}"/><a:ext cx="${PX(11.5)}" cy="${PX(0.3)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0"/><a:lstStyle/><a:p>${pxRun(sub, { size: 11, color: 'D9E2F3' })}</a:p></p:txBody></p:sp>`;
@@ -12314,15 +12418,24 @@ function hdPptx(plats) {
   const rows = hdRows(plats).filter(r => !r.hide);
   // Fill each slide by estimated row height (~5.2" between the title and the footer band).
   const lines = (txt, perLine) => String(txt || '').split('\n').reduce((n, x) => n + Math.max(1, Math.ceil(x.length / perLine)), 0);
-  const rowH = r => 0.18 + 0.135 * Math.max(2, lines(r.item, 28), hdImpactLines(r).reduce((n, l) => n + lines(l.t, 72), 0));
+  const rowH = r => 0.18 + 0.135 * Math.max(2, lines(r.item, 24), hdImpactLines(r).reduce((n, l) => n + lines(l.t, 62), 0));
+  // One run of slides per action owner (Harman first, then MD), each paginated by height.
   const pages = [];
-  let cur = [], h = 0.36;
-  rows.forEach(r => {
-    const rh = rowH(r);
-    if (cur.length && h + rh > 5.2) { pages.push(cur); cur = []; h = 0.36; }
-    cur.push(r); h += rh;
+  ['H', 'M'].forEach(o => {
+    const g = rows.filter(r => r.owner === o);
+    if (!g.length) return;
+    const start = pages.length;
+    let cur = [], h = 0.36;
+    g.forEach(r => {
+      const rh = rowH(r);
+      if (cur.length && h + rh > 5.0) { pages.push({ o, rows: cur }); cur = []; h = 0.36; }
+      cur.push(r); h += rh;
+    });
+    if (cur.length) pages.push({ o, rows: cur });
+    const n = pages.length - start;
+    pages.slice(start).forEach((pg, i) => { pg.idx = i + 1; pg.of = n; });
   });
-  if (cur.length || !pages.length) pages.push(cur);
+  if (!pages.length) pages.push({ o: 'H', rows: [], idx: 1, of: 1 });
   const files = {};
   Object.entries(T).forEach(([n, v]) => { files[n] = v.t !== undefined ? v.t : Uint8Array.from(atob(v.b), ch => ch.charCodeAt(0)); });
   const slideName = Object.keys(files).find(n => /^ppt\/slides\/slide\d+\.xml$/.test(n));
@@ -12335,8 +12448,9 @@ function hdPptx(plats) {
   let ids = '';
   pages.forEach((pg, i) => {
     const links = [];
-    const title = pages.length > 1 ? `${t('hd_heading')} (${i + 1}/${pages.length})` : t('hd_heading');
-    files[`ppt/slides/slide${i + 1}.xml`] = hdSlideXml(tplSlide, title, t('hd_slide_sub', date, src), pg, plats, links);
+    const title = t('hd_slide_' + pg.o);
+    const sub = t('hd_slide_sub', date, src) + (pg.of > 1 ? ` · ${pg.idx}/${pg.of}` : '') + (pg.o === 'M' ? ' · ' + t('hd_slide_pm') : '');
+    files[`ppt/slides/slide${i + 1}.xml`] = hdSlideXml(tplSlide, title, sub, pg.rows, plats, links);
     files[`ppt/slides/_rels/slide${i + 1}.xml.rels`] = tplRels.replace('</Relationships>',
       links.map(l => `<Relationship Id="${l.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${pxEsc(l.url)}" TargetMode="External"/>`).join('') + '</Relationships>');
     ct = ct.replace('</Types>', `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/></Types>`);
@@ -12378,14 +12492,161 @@ function hdWire(panel, plats, gotoAnalysis) {
   });
 }
 
+// --- Flextech dependency (5th view) ----------------------------------------------------
+// Open tickets tied to the Flextech certification benches: any bug whose risk tag mentions
+// Flextech, plus keys added by hand in flextech_deps.json (minus ones removed there).
+// Each row carries a description and an always-editable note; Save commits the file.
+const GITHUB_FX_PATH = 'flextech_deps.json';
+const FX = Object.assign({ updated_at: null, updated_by: null, keys: [], removed: [], items: {} }, RAW.flextech_deps || {});
+const FX_DONE_RE = /^(done|closed|resolved|fixed|released|verified|non-issue|cancel+ed|rejected|won't fix|duplicate)$/i;
+function fxKeys() {
+  const tagged = Object.keys(BUG_RISKS.risks || {}).filter(k => /flex/i.test(bugRiskLabel(k)));
+  const removed = new Set(FX.removed || []);
+  return [...new Set([...tagged, ...(FX.keys || [])])].filter(k => !removed.has(k));
+}
+function fxCaseMap(plats) {
+  const m = new Map();
+  ['CP', 'AA'].forEach(pid => (plats[pid] ? plats[pid].cases : []).forEach(c => {
+    if (c.res !== 'Fail' && c.res !== 'Block') return;
+    (c.bugs || []).forEach(k => {
+      if (!m.has(k)) m.set(k, { CP: 0, AA: 0 });
+      m.get(k)[pid]++;
+    });
+  }));
+  return m;
+}
+function fxRows(plats) {
+  const cases = fxCaseMap(plats);
+  let done = 0;
+  const rows = fxKeys().map(k => {
+    const tk = ptTicket(k);
+    const st = tk ? String(tk.status || '') : '';
+    const isDone = tk && (tk.done || FX_DONE_RE.test(st.trim()));
+    if (isDone) { done++; return null; }
+    return { k, tk, st, tag: /flex/i.test(bugRiskLabel(k)), cases: cases.get(k) || { CP: 0, AA: 0 }, it: FX.items[k] || {} };
+  }).filter(Boolean).sort((a, b) => (b.cases.CP + b.cases.AA) - (a.cases.CP + a.cases.AA) || a.k.localeCompare(b.k));
+  return { rows, done };
+}
+function fxViewHtml(plats) {
+  const { rows, done } = fxRows(plats);
+  const plat = ['CP', 'AA'].filter(p => plats[p]);
+  const body = rows.map(r => `<tr data-fx-row="${esc(r.k)}">
+      <td><a href="${esc(ticketUrl(r.k))}" target="_blank" rel="noopener">${esc(r.k)}</a>${r.tag ? `<div class="tag">${esc(t('fx_by_tag'))}: ${esc(bugRiskLabel(r.k))}</div>` : ''}</td>
+      <td>${esc(r.tk ? r.tk.summary : t('fx_unknown'))}</td>
+      <td style="white-space:nowrap">${esc(r.st || '—')}</td>
+      <td>${esc(r.tk ? (r.tk.assignee || '') : '')}</td>
+      <td class="cases">${(r.cases.CP + r.cases.AA) ? plat.map(p => r.cases[p] ? `<span data-fx-go="${p}" data-fx-k="${esc(r.k)}">${p} ${r.cases[p]}</span>` : `${p} 0`).join(' / ') : '—'}</td>
+      <td>${esc(r.it.desc || '')}</td>
+      <td><textarea data-fx-note placeholder="${esc(t('fx_note_ph'))}">${esc(r.it.note || '')}</textarea>
+        ${r.tag ? '' : `<button type="button" class="btn small" data-fx-remove="${esc(r.k)}" style="margin-top:4px">${esc(t('fx_remove'))}</button>`}</td>
+    </tr>`).join('');
+  return `<div class="hd" data-fx>
+    <div class="pta-head" style="justify-content:space-between">
+      <span>${esc(t('fx_heading'))}</span>
+      <span class="hd-bar">
+        <input type="text" data-fx-addkey placeholder="${esc(t('fx_add_ph'))}" style="width:120px">
+        <button type="button" class="btn small" data-fx-act="add">${esc(t('fx_add'))}</button>
+        <button type="button" class="btn small primary" data-fx-act="save">${esc(t('fx_save'))}</button>
+        <span class="save-state" data-fx-state></span>
+      </span>
+    </div>
+    <p class="caption" style="margin:0 0 4px">${esc(t('fx_caption'))}</p>
+    ${FX.updated_at ? `<p class="caption" style="margin:0 0 10px">${esc(t('fx_meta', FX.updated_at.slice(0, 10), FX.updated_by || '?'))}</p>` : ''}
+    ${rows.length ? `<div class="table-wrap"><table class="fx-table"><thead><tr>
+        <th>${esc(t('fx_th_key'))}</th><th>${esc(t('fx_th_sum'))}</th><th>${esc(t('fx_th_status'))}</th><th>${esc(t('fx_th_who'))}</th>
+        <th>${esc(t('fx_th_cases'))}</th><th>${esc(t('fx_th_desc'))}</th><th>${esc(t('fx_th_note'))}</th></tr></thead><tbody>${body}</tbody></table></div>`
+      : `<p class="caption">${esc(t('fx_none'))}</p>`}
+    ${done ? `<p class="caption" style="margin:6px 0 0">${esc(t('fx_done_hidden', done))}</p>` : ''}
+  </div>`;
+}
+async function fxFetchFresh() {
+  let token = null;
+  try { token = localStorage.getItem('cpaaDashboardGhToken'); } catch (e) { /* no storage */ }
+  try {
+    if (token) {
+      const resp = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FX_PATH}?ref=main&t=${Date.now()}`,
+        { headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github+json' }, cache: 'no-store' });
+      if (resp.ok) { const meta = await resp.json(); return JSON.parse(decodeURIComponent(escape(atob((meta.content || '').replace(/\n/g, ''))))); }
+    }
+    const resp = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/${GITHUB_FX_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+    return resp.ok ? resp.json() : null;
+  } catch (e) { return null; }
+}
+// apply(remoteState) edits a copy of the file as it stands on GitHub; one retry on 409.
+async function fxCommit(apply) {
+  const token = getGithubToken(false);
+  if (!token) return false;
+  const apiBase = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_FX_PATH}`;
+  const hdr = { Authorization: `token ${token}`, Accept: 'application/vnd.github+json' };
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const g = await fetch(apiBase + '?ref=main&t=' + Date.now(), { headers: hdr, cache: 'no-store' });
+      let sha, remote = {};
+      if (g.ok) { const meta = await g.json(); sha = meta.sha; try { remote = JSON.parse(decodeURIComponent(escape(atob((meta.content || '').replace(/\n/g, ''))))); } catch (e) { remote = {}; } }
+      else if (g.status !== 404) throw new Error(ghErr('GET', g.status));
+      const state = { keys: [...(remote.keys || FX.keys || [])], removed: [...(remote.removed || FX.removed || [])],
+                      items: JSON.parse(JSON.stringify(remote.items || FX.items || {})) };
+      apply(state);
+      const payload = { updated_at: new Date().toISOString(), updated_by: traceUserName(false) || t('notes_meta_unknown'), ...state };
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+      const put = await fetch(apiBase, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, hdr),
+        body: JSON.stringify({ message: 'Update Flextech dependency list via dashboard', content: b64, sha, branch: 'main' }) });
+      if (put.status === 409 && attempt === 0) continue;
+      if (!put.ok) throw new Error(ghErr('PUT', put.status, (await put.text()).slice(0, 200)));
+      Object.assign(FX, payload);
+      return true;
+    }
+    return false;
+  } catch (err) { alert(t('hd_save_error', String((err && err.message) || err))); return false; }
+}
+function fxWire(panel, plats, gotoAnalysis) {
+  const root = panel.querySelector('[data-fx]');
+  if (!root) return;
+  const redraw = () => { root.parentElement.innerHTML = fxViewHtml(plats); fxWire(panel, plats, gotoAnalysis); };
+  const dirty = () => [...root.querySelectorAll('[data-fx-row]')].filter(tr => {
+    const ta = tr.querySelector('[data-fx-note]');
+    return ta.value !== ((FX.items[tr.dataset.fxRow] || {}).note || '');
+  });
+  const state = root.querySelector('[data-fx-state]');
+  root.addEventListener('input', e => {
+    if (!e.target.matches('[data-fx-note]')) return;
+    const tr = e.target.closest('[data-fx-row]');
+    e.target.classList.toggle('dirty', e.target.value !== ((FX.items[tr.dataset.fxRow] || {}).note || ''));
+    const n = dirty().length; state.textContent = n ? t('fx_unsaved', n) : '';
+  });
+  root.addEventListener('click', async e => {
+    if (e.target.closest('a')) return;
+    const go = e.target.closest('[data-fx-go]');
+    if (go) { gotoAnalysis(go.dataset.fxGo, ptaF({ bug: go.dataset.fxK })); return; }
+    const rm = e.target.closest('[data-fx-remove]');
+    const act = e.target.closest('[data-fx-act]');
+    if (!rm && !act) return;
+    let apply = null;
+    if (rm) { const k = rm.dataset.fxRemove; apply = st => { st.keys = st.keys.filter(x => x !== k); if (!st.removed.includes(k)) st.removed.push(k); }; }
+    else if (act.dataset.fxAct === 'add') {
+      const k = (root.querySelector('[data-fx-addkey]').value || '').trim().toUpperCase();
+      if (!/^[A-Z][A-Z0-9]+-\d+$/.test(k)) return;
+      apply = st => { if (!st.keys.includes(k)) st.keys.push(k); st.removed = st.removed.filter(x => x !== k); };
+    }
+    // Every save also carries the notes typed so far, so nothing typed is lost on a redraw.
+    const notes = dirty().map(tr => [tr.dataset.fxRow, tr.querySelector('[data-fx-note]').value]);
+    const full = st => { notes.forEach(([k, v]) => { st.items[k] = Object.assign({}, st.items[k], { note: v }); }); if (apply) apply(st); };
+    state.textContent = t('hd_saving');
+    const ok = await fxCommit(full);
+    if (ok) { redraw(); const s2 = panel.querySelector('[data-fx-state]'); if (s2) s2.textContent = t('hd_saved'); }
+    else state.textContent = '';
+  });
+}
+
 function ptaTabsHtml(order) {
   let v = 'overview';
   try { v = localStorage.getItem('cpaaPtView') || 'overview'; } catch (e) { /* no storage */ }
-  if (v !== 'overview' && v !== 'HD' && !order.includes(v)) v = 'overview';
+  if (v !== 'overview' && v !== 'HD' && v !== 'FX' && !order.includes(v)) v = 'overview';
   return { v, html: `<div class="chips pta-tabs" data-pta-tabs>
     <button type="button" class="chip${v === 'overview' ? ' active' : ''}" data-pta-view="overview">${esc(t('pta_tab_overview'))}</button>
     ${order.map(k => `<button type="button" class="chip${v === k ? ' active' : ''}" data-pta-view="${k}">${esc(t('pta_tab', k))}</button>`).join('')}
     <button type="button" class="chip${v === 'HD' ? ' active' : ''}" data-pta-view="HD">${esc(t('hd_tab'))}</button>
+    <button type="button" class="chip${v === 'FX' ? ' active' : ''}" data-pta-view="FX">${esc(t('fx_tab'))}</button>
   </div>` };
 }
 function ptaWire(panel, plats, order) {
@@ -12406,6 +12667,15 @@ function ptaWire(panel, plats, order) {
     root.querySelector('[data-pta-list]').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   hdWire(panel, plats, gotoAnalysis);
+  fxWire(panel, plats, gotoAnalysis);
+  fxFetchFresh().then(fresh => {
+    if (!fresh) return;
+    if (FX.updated_at && fresh.updated_at && new Date(fresh.updated_at) <= new Date(FX.updated_at)) return;
+    const host = panel.querySelector('[data-pta-pane="FX"]');
+    if (host && host.querySelector('textarea.dirty')) return;   // don't throw away typing
+    Object.assign(FX, fresh);
+    if (host) { host.innerHTML = fxViewHtml(plats); fxWire(panel, plats, gotoAnalysis); }
+  });
   // Pick up edits saved by someone else since this page was built.
   hdFetchFresh().then(fresh => {
     if (!fresh || HD_EDIT) return;
@@ -12506,6 +12776,7 @@ function renderPretestPanel() {
     </div>
     ${order.map(k => `<div data-pta-pane="${k}"${ptaTabs.v !== k ? ' hidden' : ''}>${ptaViewHtml(plats[k])}</div>`).join('')}
     ${order.length ? `<div data-pta-pane="HD"${ptaTabs.v !== 'HD' ? ' hidden' : ''}>${hdViewHtml(plats)}</div>` : ''}
+    ${order.length ? `<div data-pta-pane="FX"${ptaTabs.v !== 'FX' ? ' hidden' : ''}>${fxViewHtml(plats)}</div>` : ''}
     <section class="card pt-trend">
       <h2>${esc(t('pt_trend_heading'))}</h2>
       <div id="ptTrend"></div>

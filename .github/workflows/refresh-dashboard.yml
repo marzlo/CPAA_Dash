@@ -108,6 +108,17 @@ jobs:
           OUT_CSV: 'audio_extra_export.csv'
         run: python scripts/fetch_jira.py
 
+      # The Harman (NR1LB) tickets our bugs link to, with their Team field: the Pretest
+      # tab's Harman dependency view reads "PM team" as "MD has to act". Best effort —
+      # without it the view still works, it just cannot tell who owns the next step.
+      - name: Fetch the linked NR1LB tickets from Jira
+        continue-on-error: true
+        env:
+          JIRA_SITE: mobiledrivetech.atlassian.net
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+        run: python scripts/fetch_nr1lb.py
+
       - name: Build dashboard_data.json
         run: python scripts/build_data.py
 
