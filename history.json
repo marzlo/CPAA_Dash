@@ -10983,7 +10983,7 @@
   "bugs_by_status": {
    "Blocked": {
     "done": 0,
-    "total": 45
+    "total": 44
    },
    "Done": {
     "done": 462,
@@ -11019,7 +11019,7 @@
    },
    "Reopen": {
     "done": 0,
-    "total": 11
+    "total": 12
    },
    "To Do": {
     "done": 0,
@@ -11045,11 +11045,11 @@
    },
    "MDT_System": {
     "done": 4,
-    "total": 18
+    "total": 17
    },
    "TS_CPAA": {
     "done": 402,
-    "total": 420
+    "total": 421
    },
    "TS_FW": {
     "done": 42,
@@ -11065,10 +11065,10 @@
    "AA": {
     "open": 23,
     "open_by_status": {
-     "Blocked": 10,
+     "Blocked": 9,
      "In Progress": 8,
      "Ready for integration": 1,
-     "Reopen": 3,
+     "Reopen": 4,
      "To Do": 1
     },
     "total": 106,
@@ -11077,11 +11077,11 @@
    "CP": {
     "open": 53,
     "open_by_status": {
-     "Blocked": 18,
+     "Blocked": 17,
      "In Progress": 19,
      "Need info": 1,
      "Ready for integration": 2,
-     "Reopen": 4,
+     "Reopen": 5,
      "To Do": 9
     },
     "total": 148,
@@ -11090,11 +11090,11 @@
    "all": {
     "open": 64,
     "open_by_status": {
-     "Blocked": 23,
+     "Blocked": 22,
      "In Progress": 23,
      "Need info": 1,
      "Ready for integration": 3,
-     "Reopen": 5,
+     "Reopen": 6,
      "To Do": 9
     },
     "total": 233,
