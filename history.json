@@ -10834,11 +10834,11 @@
   "bugs_by_status": {
    "Blocked": {
     "done": 0,
-    "total": 47
+    "total": 46
    },
    "Done": {
-    "done": 461,
-    "total": 461
+    "done": 462,
+    "total": 462
    },
    "Eng build": {
     "done": 4,
@@ -10849,8 +10849,8 @@
     "total": 35
    },
    "Monitoring": {
-    "done": 9,
-    "total": 9
+    "done": 8,
+    "total": 8
    },
    "Need info": {
     "done": 0,
@@ -10870,7 +10870,7 @@
    },
    "Reopen": {
     "done": 0,
-    "total": 11
+    "total": 12
    },
    "To Do": {
     "done": 0,
@@ -10896,11 +10896,11 @@
    },
    "MDT_System": {
     "done": 4,
-    "total": 16
+    "total": 17
    },
    "TS_CPAA": {
     "done": 401,
-    "total": 419
+    "total": 418
    },
    "TS_FW": {
     "done": 42,
