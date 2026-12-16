@@ -2027,6 +2027,9 @@ function bugRiskBadge(key) {
   if (!r) return '';
   return ` <span class="badge risk-flag" title="${esc(t('risk_tip', r.by || '?', (r.at || '').slice(0, 10)))}">${esc(t('risk_badge'))}${r.label ? ' · ' + esc(r.label) : ''}</span>`;
 }
+// The tags shown beside a key (yellow flag label such as "AA design", and the risk tag),
+// so a bug-list search for a tag lists every ticket carrying it.
+function bugTagText(key) { return (((BUG_FLAGS[key] || {}).label || '') + ' ' + bugRiskLabel(key)).toLowerCase(); }
 function bugRiskLabel(key) { const r = (BUG_RISKS.risks || {})[key]; return (r && r.label) || ''; }
 function bugRiskLabels() {
   return [...new Set(Object.values(BUG_RISKS.risks || {}).map(r => r.label).filter(Boolean))].sort();
@@ -2720,7 +2723,7 @@ const STRINGS = {
   all_severity: { zh: '全部 Severity', en: 'All Severities' },
   all_priority: { zh: '全部 Priority', en: 'All Priorities' },
   all_group: { zh: '全部分類', en: 'All Categories' },
-  search_placeholder: { zh: '搜尋 key 或 summary...', en: 'Search key or summary...' },
+  search_placeholder: { zh: '搜尋 key、summary 或標籤...', en: 'Search key, summary or tag...' },
 
   th_feature: { zh: 'Feature', en: 'Feature' },
   th_subfeature: { zh: 'Sub-feature', en: 'Sub-feature' },
@@ -8578,7 +8581,7 @@ function renderBugPanel() {
     if (ageSel.value) rows = rows.filter(r => ageBucketOf(r.created) === ageSel.value);
     if (commentedOnly.checked) rows = rows.filter(r => bugComments(r.key).length);
     const q = search.value.toLowerCase();
-    if (q) rows = rows.filter(r => r.key.toLowerCase().includes(q) || r.summary.toLowerCase().includes(q));
+    if (q) rows = rows.filter(r => r.key.toLowerCase().includes(q) || r.summary.toLowerCase().includes(q) || bugTagText(r.key).includes(q));
     rows = sortRows(rows, bugSortState.key, bugSortState.dir);
     document.getElementById('bugMissingCaption').textContent = t('bug_missing_caption', rows.length);
     tbody.innerHTML = rows.length ? rows.map(r => `
@@ -9017,7 +9020,7 @@ function renderAudioPanel() {
     if (catSel.value === '__none__') rows = rows.filter(r => !acOf(r.key));
     else if (catSel.value) rows = rows.filter(r => acOf(r.key) === catSel.value);
     const q = search.value.toLowerCase();
-    if (q) rows = rows.filter(r => r.key.toLowerCase().includes(q) || r.summary.toLowerCase().includes(q));
+    if (q) rows = rows.filter(r => r.key.toLowerCase().includes(q) || r.summary.toLowerCase().includes(q) || bugTagText(r.key).includes(q));
     shownRows = rows;
     document.getElementById('audioCaption').textContent = t('audio_caption', rows.length, AUDIO_NOT_DONE.length);
 
