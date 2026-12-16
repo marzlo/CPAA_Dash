@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T02:52:06.838Z",
+  "updated_at": "2026-12-16T16:28:45.926Z",
   "updated_by": "Leyo",
   "comments": {
     "NR1LT-5647": [
@@ -750,6 +750,14 @@
         "text": "R7可能好了，要驗證",
         "by": "Leyo",
         "at": "2026-12-15T02:52:05.698Z"
+      }
+    ],
+    "NR1LT-7617": [
+      {
+        "id": "mxqchmhafn2q9",
+        "text": "[Samarshin.s]Today we had a discussion with Harman\nThey have provided the bug fix and rectified it and they stated that it will be delivered in the R7B",
+        "by": "Leyo",
+        "at": "2026-12-16T16:28:45.454Z"
       }
     ]
   }
