@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-26T03:33:42.251Z",
+  "updated_at": "2026-12-16T02:09:33.020Z",
   "updated_by": "Leyo",
   "state": {
     "carplay|certification-1st|usb-performance": {
@@ -58,8 +58,8 @@
       "by": "Leyo"
     },
     "carplay|certification-1st|pre-test": {
-      "text": "<p><strong>1. CarPlay (CP)</strong></p><ul><li><div><div><p><strong>Total open issues: 30</strong></p></div></div></li><li><div><div><p><strong>TS-owned issues: 6</strong></p><ul><li><div><div><p>2 issues are being addressed without blockers and are expected to be resolved by Dec. 7.</p></div></div></li><li><div><div><p>4 issues are related to SCD. The technical solution needs to be finalized this week, while the joint debugging schedule is pending Subbu's confirmation.</p></div></div></li></ul></div></div></li><li><div><div><p><strong>Non-TS-owned issues: 24</strong></p><ul><li><div><div><p>KVVD Subrahmanyam: 6 issues</p></div></div></li><li><div><div><p>Weili Chou: 3 issues</p></div></div></li><li><div><div><p>Other assignees: fewer than 2 issues each.</p></div></div></li></ul></div></div></li></ul><div><br></div>",
-      "at": "2026-11-25T10:20:49.720Z",
+      "text": "<p><strong>1. Overall: 65 open</strong></p><ul><li>CarPlay (CP): 54 open (TS 10 · non-TS 44 · risk 14)<ul style=\"color: rgb(82, 81, 78)\"><li>Board dates: 12/16: 6, 12/18: 12, 12/21: 10, 12/23: 7, 2027/01/15: 1</li><li>Unscheduled: 18</li></ul></li><li>Android Auto (AA): 23 open (TS 5 · non-TS 18 · risk 8)<ul style=\"color: rgb(82, 81, 78)\"><li>Board dates: 12/16: 2, 12/18: 4, 12/21: 8, 12/23: 2, 2027/01/15: 2</li><li>Unscheduled: 5</li></ul></li><li>12 tickets name both PCTS and Facets and are counted on both sides</li></ul><p><strong>2. Dates (danger line 12/18)</strong></p><ul><li>⚠ Scheduled after 12/18: 23</li><li>Scheduled on 12/18 itself (no buffer): 15</li><li>Past their board date and still open: 0</li><li>No board date yet: 21<ul style=\"color: rgb(82, 81, 78)\"><li>Jira due date after 12/18: 5</li><li>No Jira due date either: 13</li><li>The other 3 have a Jira due date before the danger line</li></ul></li></ul><div><br></div>",
+      "at": "2026-12-16T02:09:33.019Z",
       "by": "Leyo"
     },
     "shared|vehicle-plan": {
