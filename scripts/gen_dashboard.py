@@ -2821,6 +2821,8 @@ const STRINGS = {
   hd_dl: { zh: '⬇ 下載 MD 簡報', en: '⬇ Download MD slides' },
   hd_status: { zh: s2 => `Harman: ${s2}`, en: s2 => `Harman: ${s2}` },
   hd_impact_hint: { zh: '一行一點;開頭打 ! 的那行在簡報裡會變紅色粗體', en: 'One point per line; a line starting with ! turns red and bold in the slides' },
+  hd_done_hidden: { zh: n => `已隱藏 ${n} 張 Jira 狀態為 Done 的 Harman 票(按「Edit」可看到)。`, en: n => `${n} Harman ticket${n > 1 ? 's' : ''} with Jira status Done hidden (shown under Edit).` },
+  hd_done_tag: { zh: 'Done,不顯示在列表和投影片', en: 'Done — left out of the view and slides' },
   hd_none: { zh: '目前沒有 Pretest Fail case 在等 Harman 票。', en: 'No failing Pretest case is waiting on a Harman ticket.' },
   hd_tag_item: { zh: k => `Harman 標記(未連 NR1LB):${k}`, en: k => `Tagged Harman, no NR1LB link: ${k}` },
   hd_meta: { zh: (d, w) => `最後編輯:${d} by ${w}`, en: (d, w) => `Last edited ${d} by ${w}` },
@@ -12232,7 +12234,7 @@ function hdRows(plats) {
   const out = [...rows.values()].map(e => {
     const m = HD.items[e.key] || {};
     const nb = NB[e.key];
-    if (nb) { if (nb.s) e.status = nb.s; if (nb.t) e.title = nb.t; e.team = nb.team || ''; }
+    if (nb) { if (nb.s) e.status = nb.s; if (nb.t) e.title = nb.t; e.team = nb.team || ''; e.stCat = nb.cat || ''; }
     Object.assign(e, ownerOf(e.key, m), { ownerSet: m.owner || '' });
     const clean = String(e.title || '').replace(/^(\[[^\]]*\]\s*)+/, '') || String(e.title || '');
     return Object.assign(e, { auto: true, cat: m.cat || 'CPAA Pretest', item: m.item || (e.tag ? t('hd_tag_item', clean || e.key) : clean),
@@ -12243,15 +12245,24 @@ function hdRows(plats) {
     const nb = NB[x.jira] || {};
     const own = ownerOf(x.jira, x);
     out.push({ key: 'x:' + (x.id || i), id: x.id || String(i), auto: false, jira: x.jira || '', status: nb.s || (hit ? hit.status : ''), title: '',
-      team: nb.team || '', owner: own.owner, ownerAuto: own.ownerAuto, ownerSet: x.owner || '',
+      team: nb.team || '', stCat: nb.cat || '', owner: own.owner, ownerAuto: own.ownerAuto, ownerSet: x.owner || '',
       CP: hit ? hit.CP : new Set(), AA: hit ? hit.AA : new Set(), md: new Set(), cat: x.cat || 'CPAA Pretest', item: x.item || '',
       priority: x.priority || '', target: x.target || '', impact: x.impact || '', hide: !!x.hide });
   });
+  out.forEach(r => { r.done = hdIsDone(r); });
   const catOrder = [];
   out.forEach(r => { if (!catOrder.includes(r.cat)) catOrder.push(r.cat); });
   if (catOrder.includes('CPAA Pretest')) { catOrder.splice(catOrder.indexOf('CPAA Pretest'), 1); catOrder.unshift('CPAA Pretest'); }
   return out.sort((a, b) => (a.owner === 'M') - (b.owner === 'M') || catOrder.indexOf(a.cat) - catOrder.indexOf(b.cat) || (b.CP.size + b.AA.size) - (a.CP.size + a.AA.size)
                          || HD_PRIOS.indexOf(a.priority) - HD_PRIOS.indexOf(b.priority) || a.key.localeCompare(b.key));
+}
+// A Harman ticket whose Jira status is done (statusCategory "done" from nr1lb.json, or a
+// done-like status name when the ticket was not fetched) has nothing left to chase, so the
+// view and the slides leave it out. Edit mode still lists it, dimmed, so its fields can be
+// looked at; if it is reopened it comes back by itself.
+function hdIsDone(r) {
+  if (r.stCat) return r.stCat === 'done';
+  return /^(done|closed|resolved|rejected|cancell?ed|non-issue)$/i.test(String(r.status || '').trim());
 }
 function hdJiraHtml(r) {
   if (!r.jira) return 'NA';
@@ -12266,8 +12277,11 @@ function hdImpactLines(r) {
   return lines;
 }
 function hdTableHtml(plats) {
-  const rows = hdRows(plats).filter(r => HD_EDIT || !r.hide);
-  if (!rows.length && !HD_EDIT) return `<p class="caption">${esc(t('hd_none'))}</p>`;
+  const all = hdRows(plats);
+  const rows = all.filter(r => HD_EDIT || (!r.hide && !r.done));
+  const doneN = all.filter(r => r.done && !r.hide).length;
+  const doneNote = doneN && !HD_EDIT ? `<p class="caption" style="margin:0 0 8px">${esc(t('hd_done_hidden', doneN))}</p>` : '';
+  if (!rows.length && !HD_EDIT) return doneNote + `<p class="caption">${esc(t('hd_none'))}</p>`;
   const head = `<tr><th>${esc(t('hd_th_cat'))}</th><th>${esc(t('hd_th_item'))}</th><th>${esc(t('hd_th_jira'))}</th><th>${esc(t('hd_th_owner'))}</th><th>${esc(t('hd_th_prio'))}</th>
     <th>${esc(t('hd_th_target'))}</th><th>${esc(t('hd_th_cases'))}</th><th>${esc(t('hd_th_impact'))}</th>${HD_EDIT ? `<th>${esc(t('hd_th_hide'))}</th>` : ''}</tr>`;
   const cases = r => ['CP', 'AA'].filter(p => plats[p]).map(p => r[p].size
@@ -12275,7 +12289,7 @@ function hdTableHtml(plats) {
   let body = '';
   if (HD_EDIT) {
     const cats = [...new Set(hdRows(plats).map(r => r.cat).concat(['CPAA Pretest', 'ITU-T']))];
-    body = rows.map(r => `<tr data-hd-row="${esc(r.key)}"${r.hide ? ' class="hidden-row"' : ''}>
+    body = rows.map(r => `<tr data-hd-row="${esc(r.key)}"${r.hide || r.done ? ' class="hidden-row"' : ''}>
       <td><input type="text" data-hd-k="cat" value="${esc(r.cat)}" list="hdCats"></td>
       <td><input type="text" data-hd-k="item" value="${esc(r.item)}"></td>
       <td>${r.auto ? hdJiraHtml(r) : `<input type="text" data-hd-k="jira" value="${esc(r.jira)}" placeholder="NR1LB-xxx">`}</td>
@@ -12285,7 +12299,7 @@ function hdTableHtml(plats) {
       <td><select data-hd-k="priority"><option value=""></option>${HD_PRIOS.map(x => `<option${x === r.priority ? ' selected' : ''}>${x}</option>`).join('')}</select></td>
       <td><input type="text" data-hd-k="target" value="${esc(r.target)}" placeholder="R7B / Dec 28 / TBD"></td>
       <td class="cases">${cases(r)}</td>
-      <td>${r.status ? `<div class="caption" style="margin:0 0 3px">${esc(t('hd_status', r.status))}</div>` : ''}<textarea data-hd-k="impact" placeholder="${esc(t('hd_impact_hint'))}">${esc(r.impact)}</textarea></td>
+      <td>${r.status ? `<div class="caption" style="margin:0 0 3px">${esc(t('hd_status', r.status))}${r.done ? ' · ' + esc(t('hd_done_tag')) : ''}</div>` : ''}<textarea data-hd-k="impact" placeholder="${esc(t('hd_impact_hint'))}">${esc(r.impact)}</textarea></td>
       <td style="text-align:center"><input type="checkbox" data-hd-k="hide"${r.hide ? ' checked' : ''}>${r.auto ? '' : `<br><button type="button" class="btn small" data-hd-del="${esc(r.id)}">${esc(t('hd_del'))}</button>`}</td>
     </tr>`).join('') + `<datalist id="hdCats">${cats.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
   } else {
@@ -12301,7 +12315,7 @@ function hdTableHtml(plats) {
         <td class="${/tbd/i.test(r.target) ? 'tg-red' : ''}">${esc(r.target || '')}</td><td class="cases">${cases(r)}</td>
         <td class="imp">${hdImpactLines(r).map(l => `<div class="${l.cls}">${esc(l.t)}</div>`).join('')}</td></tr>`;
     }).join('');
-    return groups.map(([o, g]) => `<div class="hd-grp"><span class="hd-own ${o}">${esc(t('hd_own_' + o))}</span>${esc(t('hd_grp_' + o, g.length))}</div>
+    return doneNote + groups.map(([o, g]) => `<div class="hd-grp"><span class="hd-own ${o}">${esc(t('hd_own_' + o))}</span>${esc(t('hd_grp_' + o, g.length))}</div>
       <div class="table-wrap"><table class="hd-table"><thead>${head}</thead><tbody>${tbl(g)}</tbody></table></div>`).join('');
   }
   return `<div class="table-wrap"><table class="hd-table"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
@@ -12418,7 +12432,7 @@ function hdSlideXml(tpl, title, sub, rows, plats, links) {
 function hdPptx(plats) {
   const T = RAW.md_pptx;
   if (!T) { alert('templates/md_slide_template.pptx missing'); return; }
-  const rows = hdRows(plats).filter(r => !r.hide);
+  const rows = hdRows(plats).filter(r => !r.hide && !r.done);
   // Fill each slide by estimated row height (~5.2" between the title and the footer band).
   const lines = (txt, perLine) => String(txt || '').split('\n').reduce((n, x) => n + Math.max(1, Math.ceil(x.length / perLine)), 0);
   const rowH = r => 0.18 + 0.135 * Math.max(2, lines(r.item, 24), hdImpactLines(r).reduce((n, l) => n + lines(l.t, 62), 0));
