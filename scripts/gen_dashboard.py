@@ -5390,6 +5390,55 @@ const AUDIO_GUIDE_HTML = `
 // collapsed by default — this card is reference material, not a daily number.
 const ISSUE_NOTES = [
   {
+    id: 'cold-boot-replaced-by-str',
+    date: '2026-12-22',
+    title: '冷啟動測試改用熱啟動代替:實驗室同意,ICS power down 不用再追 Harman',
+    html: `
+      <p class="issue-lead">玉飛和和碩 AA 實驗室溝通後的結論:這個專案可以按照<b>「不支援冷啟動」</b>過台架,
+      冷啟動的用例<b>用熱啟動(STR)代替測試</b>。
+      依據是我們的實車要<b>八天</b>才會從 STR 進入深度睡眠。
+      所以冷啟動這題不再追蹤,ICS power down(<a href="https://mobiledrivetech.atlassian.net/browse/NR1LT-7747" target="_blank" rel="noopener">NR1LT-7747</a>)也從 Harman dependency 移除。</p>
+
+      <h4>為什麼原本卡在這裡</h4>
+      <ul>
+        <li>AA pretest ST0 要用腳本自動做 100 次冷啟動,原本要靠 ICS power down 才做得到,而這個功能 Harman 還沒實作。</li>
+        <li>改用手動斷電,實驗室能接受但不建議:要提 ER,還要先拍完整一輪測試的影片上傳;中間出一次問題就要重測,預留的三週大概率不夠。</li>
+      </ul>
+
+      <h4>換成熱啟動之後,仍然要滿足的條件</h4>
+      <div class="issue-table-wrap">
+        <table class="issue-table">
+          <thead><tr><th>對象</th><th>條件</th><th>備註</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>台架</td>
+              <td>必須能<b>直接進入 STR</b></td>
+              <td>要解決目前得先拔出 TBM 的手順問題</td>
+            </tr>
+            <tr>
+              <td>實車</td>
+              <td>必須能<b>直接進入 STR</b></td>
+              <td>最近的實車認證項是 CP Location,<b>要在這個節點前解決</b></td>
+            </tr>
+            <tr>
+              <td>從 STR 恢復</td>
+              <td><b>不能顯示開機動畫</b></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>台架 CAN TEST 腳本</td>
+              <td>冷、熱啟動的間隔時間要<b>保留差異</b></td>
+              <td>冷啟動雖然也用熱啟動測,但從 IGN OFF 開始的停留時間要更久一點</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><b>不用追的是冷啟動,不是 STR。</b>IGN OFF 後 CAN 不休眠的問題(<a href="https://mobiledrivetech.atlassian.net/browse/NR1LB-284" target="_blank" rel="noopener">NR1LB-284</a>)仍要繼續追,
+      因為進不了 STR,熱啟動也測不了。</p>
+    `,
+  },
+  {
     id: 'cerence-cr1-scope-gap',
     date: '2026-11-09',
     title: 'Cerence 合約漏算 Enhanced Siri 與第二次認證的 ITU-T,補一張 CR1 要 $75,100',
