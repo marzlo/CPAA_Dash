@@ -11847,15 +11847,15 @@
  "2026-12-23": {
   "bugs": {
    "done": 539,
-   "total": 665
+   "total": 666
   },
   "bugs_by_rca": {
    "empty": {
-    "done": 209,
-    "total": 292
+    "done": 210,
+    "total": 293
    },
    "filled": {
-    "done": 330,
+    "done": 329,
     "total": 373
    }
   },
@@ -11865,8 +11865,8 @@
     "total": 47
    },
    "Done": {
-    "done": 512,
-    "total": 512
+    "done": 514,
+    "total": 514
    },
    "Eng build": {
     "done": 3,
@@ -11874,11 +11874,11 @@
    },
    "In Progress": {
     "done": 0,
-    "total": 27
+    "total": 28
    },
    "Need info": {
     "done": 0,
-    "total": 4
+    "total": 2
    },
    "Non-issue": {
     "done": 20,
@@ -11889,12 +11889,12 @@
     "total": 15
    },
    "Ready for test": {
-    "done": 4,
-    "total": 4
+    "done": 2,
+    "total": 2
    },
    "Reopen": {
     "done": 0,
-    "total": 11
+    "total": 13
    },
    "To Do": {
     "done": 0,
@@ -11904,7 +11904,7 @@
   "bugs_by_team": {
    "MDI_System": {
     "done": 3,
-    "total": 28
+    "total": 29
    },
    "MDT_App": {
     "done": 12,
@@ -11920,11 +11920,11 @@
    },
    "MDT_System": {
     "done": 4,
-    "total": 22
+    "total": 23
    },
    "TS_CPAA": {
     "done": 440,
-    "total": 453
+    "total": 452
    },
    "TS_FW": {
     "done": 42,
@@ -11942,34 +11942,31 @@
     "open_by_status": {
      "Blocked": 12,
      "In Progress": 6,
-     "Need info": 1,
      "Ready for integration": 2,
-     "Reopen": 2
+     "Reopen": 3
     },
     "total": 110,
     "unknown": 3
    },
    "CP": {
-    "open": 45,
+    "open": 46,
     "open_by_status": {
      "Blocked": 18,
      "In Progress": 9,
-     "Need info": 1,
      "Ready for integration": 5,
-     "Reopen": 6,
+     "Reopen": 8,
      "To Do": 6
     },
     "total": 151,
     "unknown": 3
    },
    "all": {
-    "open": 59,
+    "open": 60,
     "open_by_status": {
      "Blocked": 26,
      "In Progress": 14,
-     "Need info": 1,
      "Ready for integration": 6,
-     "Reopen": 6,
+     "Reopen": 8,
      "To Do": 6
     },
     "total": 240,
