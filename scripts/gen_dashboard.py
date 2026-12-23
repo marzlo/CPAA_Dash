@@ -2799,6 +2799,8 @@ const STRINGS = {
   hd_th_prio: { zh: 'Priority', en: 'Priority' },
   hd_th_target: { zh: 'Target', en: 'Target' },
   hd_th_cases: { zh: 'Blocked cases', en: 'Blocked cases' },
+  hd_cases_typed: { zh: '手動填寫', en: 'entered by hand' },
+  hd_cases_ph: { zh: p => `${p} case ID`, en: p => `${p} case IDs` },
   hd_th_impact: { zh: 'Impact / Status', en: 'Impact / Status' },
   hd_th_hide: { zh: '隱藏', en: 'Hide' },
   hd_th_owner: { zh: '處理方', en: 'Action owner' },
@@ -12252,6 +12254,7 @@ const GITHUB_HD_PATH = 'harman_deps.json';
 const HD = Object.assign({ updated_at: null, updated_by: null, items: {}, extra: [] }, RAW.harman_deps || {});
 let HD_EDIT = false;
 const HD_PRIOS = ['Highest', 'High', 'Medium', 'Low'];
+function hdCaseIds(v) { return [...new Set(String(v || '').split(/[\s,;、，]+/).filter(Boolean))]; }
 function hdRows(plats) {
   const rows = new Map();
   ['CP', 'AA'].forEach(pid => {
@@ -12285,13 +12288,17 @@ function hdRows(plats) {
     return Object.assign(e, { auto: true, cat: m.cat || 'CPAA Pretest', item: m.item || (e.tag ? t('hd_tag_item', clean || e.key) : clean),
       priority: m.priority || e.prio, target: m.target || '', impact: m.impact || '', hide: !!m.hide });
   });
+  // A hand-added row has no failing case to count from, so its case IDs can be typed in
+  // (cpCases / aaCases). The workbook wins as soon as it links a case to the ticket.
   (HD.extra || []).forEach((x, i) => {
     const hit = rows.get(x.jira);
+    const typed = { CP: hdCaseIds(x.cpCases), AA: hdCaseIds(x.aaCases) };
     const nb = NB[x.jira] || {};
     const own = ownerOf(x.jira, x);
     out.push({ key: 'x:' + (x.id || i), id: x.id || String(i), auto: false, jira: x.jira || '', status: nb.s || (hit ? hit.status : ''), title: '',
       team: nb.team || '', stCat: nb.cat || '', owner: own.owner, ownerAuto: own.ownerAuto, ownerSet: x.owner || '',
-      CP: hit ? hit.CP : new Set(), AA: hit ? hit.AA : new Set(), md: new Set(), cat: x.cat || 'CPAA Pretest', item: x.item || '',
+      CP: hit ? hit.CP : new Set(typed.CP), AA: hit ? hit.AA : new Set(typed.AA), typedCases: !hit && !!(typed.CP.length || typed.AA.length),
+      cpCases: typed.CP.join(' '), aaCases: typed.AA.join(' '), md: new Set(), cat: x.cat || 'CPAA Pretest', item: x.item || '',
       priority: x.priority || '', target: x.target || '', impact: x.impact || '', hide: !!x.hide });
   });
   out.forEach(r => { r.done = hdIsDone(r); });
@@ -12329,7 +12336,9 @@ function hdTableHtml(plats) {
   if (!rows.length && !HD_EDIT) return doneNote + `<p class="caption">${esc(t('hd_none'))}</p>`;
   const head = `<tr><th>${esc(t('hd_th_cat'))}</th><th>${esc(t('hd_th_item'))}</th><th>${esc(t('hd_th_jira'))}</th><th>${esc(t('hd_th_owner'))}</th><th>${esc(t('hd_th_prio'))}</th>
     <th>${esc(t('hd_th_target'))}</th><th>${esc(t('hd_th_cases'))}</th><th>${esc(t('hd_th_impact'))}</th>${HD_EDIT ? `<th>${esc(t('hd_th_hide'))}</th>` : ''}</tr>`;
-  const cases = r => ['CP', 'AA'].filter(p => plats[p]).map(p => r[p].size
+  const cases = r => r.typedCases ? ['CP', 'AA'].filter(p => plats[p]).map(p =>
+      `<b title="${esc([...r[p]].join(', '))}"${r[p].size ? ' style="color:var(--critical);font-weight:inherit"' : ''}>${p} ${r[p].size}</b>`).join(' / ') + `<div class="team">${esc(t('hd_cases_typed'))}</div>`
+    : ['CP', 'AA'].filter(p => plats[p]).map(p => r[p].size
       ? `<span data-hd-go="${p}" data-hd-lb="${esc(r.tag ? '*tag*' : r.jira)}">${p} ${r[p].size}</span>` : `${p} 0`).join(' / ');
   let body = '';
   if (HD_EDIT) {
@@ -12343,7 +12352,7 @@ function hdTableHtml(plats) {
         ${r.team ? `<div class="team">${esc(t('hd_team', r.team))}</div>` : ''}</td>
       <td><select data-hd-k="priority"><option value=""></option>${HD_PRIOS.map(x => `<option${x === r.priority ? ' selected' : ''}>${x}</option>`).join('')}</select></td>
       <td><input type="text" data-hd-k="target" value="${esc(r.target)}" placeholder="R7B / Dec 28 / TBD"></td>
-      <td class="cases">${cases(r)}</td>
+      <td class="cases">${cases(r)}${r.auto ? '' : ['CP', 'AA'].map(p => `<input type="text" data-hd-k="${p.toLowerCase()}Cases" value="${esc(r[p.toLowerCase() + 'Cases'])}" placeholder="${esc(t('hd_cases_ph', p))}">`).join('')}</td>
       <td>${r.status ? `<div class="caption" style="margin:0 0 3px">${esc(t('hd_status', r.status))}${r.done ? ' · ' + esc(t('hd_done_tag')) : ''}</div>` : ''}<textarea data-hd-k="impact" placeholder="${esc(t('hd_impact_hint'))}">${esc(r.impact)}</textarea></td>
       <td style="text-align:center"><input type="checkbox" data-hd-k="hide"${r.hide ? ' checked' : ''}>${r.auto ? '' : `<br><button type="button" class="btn small" data-hd-del="${esc(r.id)}">${esc(t('hd_del'))}</button>`}</td>
     </tr>`).join('') + `<datalist id="hdCats">${cats.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
@@ -12391,7 +12400,7 @@ function hdCollect(root) {
     const key = tr.dataset.hdRow;
     const v = k => { const el = tr.querySelector(`[data-hd-k="${k}"]`); return !el ? undefined : el.type === 'checkbox' ? el.checked : el.value.trim(); };
     const rec = { cat: v('cat'), item: v('item'), priority: v('priority'), target: v('target'), impact: (tr.querySelector('[data-hd-k="impact"]') || {}).value || '', hide: v('hide'), owner: v('owner') || '' };
-    if (key.startsWith('x:')) extra.push(Object.assign({ id: key.slice(2), jira: v('jira') }, rec));
+    if (key.startsWith('x:')) extra.push(Object.assign({ id: key.slice(2), jira: v('jira'), cpCases: v('cpCases') || '', aaCases: v('aaCases') || '' }, rec));
     else items[key] = rec;
   });
   return { items, extra };
