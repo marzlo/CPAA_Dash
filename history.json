@@ -11865,8 +11865,8 @@
     "total": 47
    },
    "Done": {
-    "done": 507,
-    "total": 507
+    "done": 508,
+    "total": 508
    },
    "Eng build": {
     "done": 2,
@@ -11889,8 +11889,8 @@
     "total": 16
    },
    "Ready for test": {
-    "done": 9,
-    "total": 9
+    "done": 8,
+    "total": 8
    },
    "Reopen": {
     "done": 0,
@@ -11938,15 +11938,15 @@
   "date": "2026-12-23",
   "pretest": {
    "AA": {
-    "open": 22,
+    "open": 23,
     "open_by_status": {
      "Blocked": 12,
-     "In Progress": 5,
+     "In Progress": 6,
      "Need info": 1,
      "Ready for integration": 2,
      "Reopen": 2
     },
-    "total": 109,
+    "total": 110,
     "unknown": 3
    },
    "CP": {
@@ -11963,16 +11963,16 @@
     "unknown": 3
    },
    "all": {
-    "open": 59,
+    "open": 60,
     "open_by_status": {
      "Blocked": 26,
-     "In Progress": 13,
+     "In Progress": 14,
      "Need info": 1,
      "Ready for integration": 6,
      "Reopen": 6,
      "To Do": 7
     },
-    "total": 239,
+    "total": 240,
     "unknown": 3
    }
   },
