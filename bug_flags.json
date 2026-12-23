@@ -14,6 +14,7 @@
     "NR1LT-8495": { "label": "AA design", "note": "Google AA design 指摘 2.1-1：原生提示未突出 HU 支持的连接方式(R01-136)" },
     "NR1LT-8497": { "label": "AA design", "note": "Google AA design 指摘 2.1-2：原生提示 5s 后自动消失,应持续到用户选择(R04-416)" },
     "NR1LT-8498": { "label": "AA design", "note": "Google AA design 指摘 2.1-3：连接 AA 时多余的连接状态弹窗;也 Block 2.1-6、2.2-3/4/5 补录视频" },
-    "NR1LT-8499": { "label": "AA design", "note": "Google AA design 指摘 2.1-5：连接超过 500ms 未显示 Starting Android Auto(R04-377)" }
+    "NR1LT-8499": { "label": "AA design", "note": "Google AA design 指摘 2.1-5：连接超过 500ms 未显示 Starting Android Auto(R04-377)" },
+    "NR1LT-8551": { "label": "AA design", "note": "Google AA design 指摘 2.1-6、2.2-5：HU 重启后 Welcome Driver 横幅覆盖在 AA 画面上(1/20)" }
   }
 }
