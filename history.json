@@ -11852,11 +11852,11 @@
   "bugs_by_rca": {
    "empty": {
     "done": 210,
-    "total": 293
+    "total": 292
    },
    "filled": {
     "done": 329,
-    "total": 373
+    "total": 374
    }
   },
   "bugs_by_status": {
@@ -11874,7 +11874,7 @@
    },
    "In Progress": {
     "done": 0,
-    "total": 28
+    "total": 27
    },
    "Need info": {
     "done": 0,
@@ -11886,7 +11886,7 @@
    },
    "Ready for integration": {
     "done": 0,
-    "total": 15
+    "total": 16
    },
    "Ready for test": {
     "done": 2,
@@ -11941,8 +11941,8 @@
     "open": 23,
     "open_by_status": {
      "Blocked": 12,
-     "In Progress": 6,
-     "Ready for integration": 2,
+     "In Progress": 5,
+     "Ready for integration": 3,
      "Reopen": 3
     },
     "total": 110,
@@ -11952,8 +11952,8 @@
     "open": 46,
     "open_by_status": {
      "Blocked": 18,
-     "In Progress": 9,
-     "Ready for integration": 5,
+     "In Progress": 8,
+     "Ready for integration": 6,
      "Reopen": 8,
      "To Do": 6
     },
@@ -11964,8 +11964,8 @@
     "open": 60,
     "open_by_status": {
      "Blocked": 26,
-     "In Progress": 14,
-     "Ready for integration": 6,
+     "In Progress": 13,
+     "Ready for integration": 7,
      "Reopen": 8,
      "To Do": 6
     },
