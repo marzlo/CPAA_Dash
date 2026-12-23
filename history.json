@@ -11874,7 +11874,7 @@
    },
    "In Progress": {
     "done": 0,
-    "total": 29
+    "total": 30
    },
    "Need info": {
     "done": 0,
@@ -11894,7 +11894,7 @@
    },
    "Reopen": {
     "done": 0,
-    "total": 9
+    "total": 8
    },
    "To Do": {
     "done": 0,
@@ -11941,9 +11941,9 @@
     "open": 23,
     "open_by_status": {
      "Blocked": 11,
-     "In Progress": 6,
+     "In Progress": 7,
      "Ready for integration": 4,
-     "Reopen": 2
+     "Reopen": 1
     },
     "total": 110,
     "unknown": 3
@@ -11952,9 +11952,9 @@
     "open": 49,
     "open_by_status": {
      "Blocked": 17,
-     "In Progress": 9,
+     "In Progress": 10,
      "Ready for integration": 7,
-     "Reopen": 7,
+     "Reopen": 6,
      "To Do": 9
     },
     "total": 154,
@@ -11964,9 +11964,9 @@
     "open": 63,
     "open_by_status": {
      "Blocked": 25,
-     "In Progress": 14,
+     "In Progress": 15,
      "Ready for integration": 8,
-     "Reopen": 7,
+     "Reopen": 6,
      "To Do": 9
     },
     "total": 243,
