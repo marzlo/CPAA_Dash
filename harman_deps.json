@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T10:30:00.000Z",
+  "updated_at": "2026-12-23T07:26:30.000Z",
   "updated_by": "Leyo",
   "items": {
     "NR1LB-220": {
@@ -36,6 +36,16 @@
       "priority": "High",
       "target": "R7B Jan.15",
       "impact": "!MD will provide the analysis of the log, target on Dec 9",
+      "hide": false
+    },
+    {
+      "id": "lb322",
+      "jira": "NR1LB-322",
+      "cat": "CPAA Pretest",
+      "item": "Reverse camera shows a blue screen in R gear (NR1LT-8233)",
+      "priority": "Highest",
+      "target": "TBD",
+      "impact": "Reverse camera is used in 10 CP and 5 AA cases; cases can still run, but there is no video\n[Harman] Root cause in earlyrvc (failsafe still active after handover); MR submitted Dec 18\n!Need the merge status and release version from Harman",
       "hide": false
     },
     {
