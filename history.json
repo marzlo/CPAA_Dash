@@ -11847,12 +11847,12 @@
  "2026-12-23": {
   "bugs": {
    "done": 542,
-   "total": 669
+   "total": 670
   },
   "bugs_by_rca": {
    "empty": {
     "done": 212,
-    "total": 294
+    "total": 295
    },
    "filled": {
     "done": 330,
@@ -11898,7 +11898,7 @@
    },
    "To Do": {
     "done": 0,
-    "total": 25
+    "total": 26
    }
   },
   "bugs_by_team": {
@@ -11912,7 +11912,7 @@
    },
    "MDT_PM": {
     "done": 29,
-    "total": 53
+    "total": 54
    },
    "MDT_Sys_QA": {
     "done": 5,
@@ -11920,19 +11920,19 @@
    },
    "MDT_System": {
     "done": 4,
-    "total": 25
+    "total": 26
    },
    "TS_CPAA": {
     "done": 442,
-    "total": 456
+    "total": 457
    },
    "TS_FW": {
     "done": 42,
-    "total": 46
+    "total": 45
    },
    "Unknown": {
     "done": 5,
-    "total": 8
+    "total": 7
    }
   },
   "date": "2026-12-23",
