@@ -11865,8 +11865,8 @@
     "total": 47
    },
    "Done": {
-    "done": 506,
-    "total": 506
+    "done": 507,
+    "total": 507
    },
    "Eng build": {
     "done": 2,
@@ -11889,8 +11889,8 @@
     "total": 16
    },
    "Ready for test": {
-    "done": 10,
-    "total": 10
+    "done": 9,
+    "total": 9
    },
    "Reopen": {
     "done": 0,
@@ -11904,7 +11904,7 @@
   "bugs_by_team": {
    "MDI_System": {
     "done": 3,
-    "total": 30
+    "total": 31
    },
    "MDT_App": {
     "done": 12,
@@ -11932,21 +11932,21 @@
    },
    "Unknown": {
     "done": 5,
-    "total": 7
+    "total": 6
    }
   },
   "date": "2026-12-23",
   "pretest": {
    "AA": {
-    "open": 21,
+    "open": 22,
     "open_by_status": {
-     "Blocked": 11,
+     "Blocked": 12,
      "In Progress": 5,
      "Need info": 1,
      "Ready for integration": 2,
      "Reopen": 2
     },
-    "total": 108,
+    "total": 109,
     "unknown": 3
    },
    "CP": {
@@ -11963,16 +11963,16 @@
     "unknown": 3
    },
    "all": {
-    "open": 58,
+    "open": 59,
     "open_by_status": {
-     "Blocked": 25,
+     "Blocked": 26,
      "In Progress": 13,
      "Need info": 1,
      "Ready for integration": 6,
      "Reopen": 6,
      "To Do": 7
     },
-    "total": 238,
+    "total": 239,
     "unknown": 3
    }
   },
