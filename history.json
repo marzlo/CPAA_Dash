@@ -11846,12 +11846,12 @@
  },
  "2026-12-23": {
   "bugs": {
-   "done": 539,
+   "done": 540,
    "total": 666
   },
   "bugs_by_rca": {
    "empty": {
-    "done": 210,
+    "done": 211,
     "total": 292
    },
    "filled": {
@@ -11862,7 +11862,7 @@
   "bugs_by_status": {
    "Blocked": {
     "done": 0,
-    "total": 47
+    "total": 46
    },
    "Done": {
     "done": 514,
@@ -11874,15 +11874,15 @@
    },
    "In Progress": {
     "done": 0,
-    "total": 27
+    "total": 28
    },
    "Need info": {
     "done": 0,
     "total": 2
    },
    "Non-issue": {
-    "done": 20,
-    "total": 20
+    "done": 21,
+    "total": 21
    },
    "Ready for integration": {
     "done": 0,
@@ -11894,7 +11894,7 @@
    },
    "Reopen": {
     "done": 0,
-    "total": 13
+    "total": 12
    },
    "To Do": {
     "done": 0,
@@ -11911,7 +11911,7 @@
     "total": 49
    },
    "MDT_PM": {
-    "done": 28,
+    "done": 29,
     "total": 52
    },
    "MDT_Sys_QA": {
@@ -11941,9 +11941,9 @@
     "open": 23,
     "open_by_status": {
      "Blocked": 12,
-     "In Progress": 5,
+     "In Progress": 6,
      "Ready for integration": 3,
-     "Reopen": 3
+     "Reopen": 2
     },
     "total": 110,
     "unknown": 3
@@ -11952,9 +11952,9 @@
     "open": 46,
     "open_by_status": {
      "Blocked": 18,
-     "In Progress": 8,
+     "In Progress": 9,
      "Ready for integration": 6,
-     "Reopen": 8,
+     "Reopen": 7,
      "To Do": 6
     },
     "total": 151,
@@ -11964,9 +11964,9 @@
     "open": 60,
     "open_by_status": {
      "Blocked": 26,
-     "In Progress": 13,
+     "In Progress": 14,
      "Ready for integration": 7,
-     "Reopen": 8,
+     "Reopen": 7,
      "To Do": 6
     },
     "total": 240,
