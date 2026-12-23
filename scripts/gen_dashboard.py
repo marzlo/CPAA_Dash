@@ -2030,6 +2030,9 @@ function bugRiskBadge(key) {
 // The tags shown beside a key (yellow flag label such as "AA design", and the risk tag),
 // so a bug-list search for a tag lists every ticket carrying it.
 function bugTagText(key) { return (((BUG_FLAGS[key] || {}).label || '') + ' ' + bugRiskLabel(key)).toLowerCase(); }
+function bugFlagLabel(key) { const f = BUG_FLAGS[key]; return f ? (f.label || 'Priority') : ''; }
+function bugHasTopicFlag(key) { const g = bugFlagLabel(key); return !!g && g !== 'Priority'; }
+function bugFlagLabels() { return [...new Set(Object.keys(BUG_FLAGS).map(bugFlagLabel))].sort(); }
 function bugRiskLabel(key) { const r = (BUG_RISKS.risks || {})[key]; return (r && r.label) || ''; }
 function bugRiskLabels() {
   return [...new Set(Object.values(BUG_RISKS.risks || {}).map(r => r.label).filter(Boolean))].sort();
@@ -2894,7 +2897,7 @@ const STRINGS = {
   ptg_unplanned_n: { zh: n => `未排定 ${n}`, en: n => `${n} unscheduled` },
   ptg_late_n: { zh: n => `已過日期仍未完成 ${n}`, en: n => `${n} past their date and still open` },
   ptg_unknown_n: { zh: n => `另有 ${n} 張不在 Jira 匯出範圍、狀態未知(選「全部」可看到)`, en: n => `${n} more are outside the Jira export, status unknown (choose "All" to see them)` },
-  ptg_search: { zh: '搜尋 key / summary / 留言', en: 'Search key / summary / comments' },
+  ptg_search: { zh: '搜尋 key / summary / 標籤 / 留言', en: 'Search key / summary / tag / comments' },
   ptg_unassigned: { zh: '(未指派)', en: '(unassigned)' },
   ptg_due_days_over: { zh: n => `逾期 ${n} 天`, en: n => `${n}d overdue` },
   ptg_due_today: { zh: '今天', en: 'today' },
@@ -2932,7 +2935,7 @@ const STRINGS = {
   ptb_f_jira_due: { zh: 'Jira Due date', en: 'Jira due date' },
   ptb_f_lane: { zh: '看板日期', en: 'Board date' },
   ptg_summary_btn: { zh: '🧾 產生 Summary', en: '🧾 Summary' },
-  ptg_plat_all_bug: { zh: 'Pretest + Highest', en: 'Pretest + Highest' },
+  ptg_plat_all_bug: { zh: 'Pretest + Highest + 標籤', en: 'Pretest + Highest + tagged' },
   ptg_plat_pt: { zh: '只看 Pretest', en: 'Pretest only' },
   ptg_plat_hi: { zh: '只看 Highest(非 Pretest)', en: 'Highest (non-pretest) only' },
   pts_heading_bug: { zh: 'Bug Summary(Pretest + Highest)', en: 'Bug summary (pretest + Highest)' },
@@ -2996,7 +2999,7 @@ const STRINGS = {
   ptb_risk_hint: { zh: '標籤會跟著 ⚠ Risk 一起出現在每個清單;儲存標籤時若還沒標 Risk 會一併標上。卡片上另外顯示這張票最新的 Dashboard 備註,詳細說明寫在下面的備註欄', en: 'The tag shows with ⚠ Risk in every list; saving a tag also marks the ticket as a risk. The card also shows the newest dashboard note — write details in the notes below' },
   ptb_risk_no_note: { zh: '(還沒有 Dashboard 備註)', en: '(no dashboard note yet)' },
   ptg_risk_only: { zh: '只看 Risk', en: 'Risks only' },
-  ptg_risk_any: { zh: 'Risk:不篩選', en: 'Risk: any' },
+  ptg_risk_any: { zh: 'Risk / 標籤:不篩選', en: 'Risk / tag: any' },
   ptg_blk_any: { zh: 'Blocked:不篩選', en: 'Blocked: any' },
   ptg_blk_nostat: { zh: '排除 Blocked 狀態', en: 'Hide status Blocked' },
   ptg_blk_nolink: { zh: '排除所有被擋的(含 blocked by NR1LB)', en: 'Hide all blocked (incl. blocked by NR1LB)' },
@@ -10416,12 +10419,13 @@ const PT_DL = Object.assign({ updated_at: null, updated_by: null, lanes: [], car
 // shows on the other:
 //   pretest — the Pretest tab: every pretest bug;
 //   bug     — the Bug tab: the pretest bugs plus every other bug whose Jira Priority is
-//             Highest (those carry no Pretest chip and never appear on the Pretest board).
+//             Highest or that has a topic flag in bug_flags.json, e.g. "AA design"
+//             (those carry no Pretest chip and never appear on the Pretest board).
 // Each board keeps its own filters. PTG / PTG_ACTIVE point at whichever board is being
 // drawn or handled right now; every entry point (draw, event handler, dialog) switches
 // them first with ptgUse(ctx), so the helpers below can stay context-free.
 function ptgLoadPrefs(storeKey) {
-  const st = { team: '', plat: '', who: '', scope: 'open', q: '', risk: '', blk: '' };   // risk: '' any, '*' all risks, else a tag
+  const st = { team: '', plat: '', who: '', scope: 'open', q: '', risk: '', blk: '' };   // risk: '' any, '*' all risks, 'flag:<label>' a yellow flag, else a risk tag
   try {
     const saved = JSON.parse(localStorage.getItem(storeKey) || '{}');
     ['team', 'plat', 'who'].forEach(k => { if (typeof saved[k] === 'string') st[k] = saved[k]; });
@@ -10491,12 +10495,13 @@ function ptgPretestRows() {
   });
 }
 // The Bug tab's board: every pretest bug, plus every other bug whose Jira Priority is
-// Highest. A Highest bug that is also a pretest bug is listed once, as a pretest bug.
+// Highest or that carries a topic flag such as "AA design" (not the plain Priority flag).
+// A bug that is also a pretest bug is listed once, as a pretest bug.
 function ptgBugBoardRows() {
   const out = ptgPretestRows();
   const seen = new Set(out.map(r => r.key));
   (BUGS || []).forEach(b => {
-    if (seen.has(b.key) || b.priority !== 'Highest') return;
+    if (seen.has(b.key) || (b.priority !== 'Highest' && !bugHasTopicFlag(b.key))) return;
     const team = effTeam(b);
     out.push({
       key: b.key, summary: b.summary || '', status: b.status, done: !!b.done, known: true,
@@ -10513,7 +10518,7 @@ function ptgBaseRows() {
   let rows = ptgRows();
   if (PTG.scope === 'open') rows = rows.filter(r => r.known && !r.done);
   if (PTG.plat === '__pt') rows = rows.filter(r => r.pretest);
-  else if (PTG.plat === '__hi') rows = rows.filter(r => !r.pretest);
+  else if (PTG.plat === '__hi') rows = rows.filter(r => !r.pretest && r.priority === 'Highest');
   else if (PTG.plat) rows = rows.filter(r => r.src.includes(PTG.plat));
   return rows;
 }
@@ -10523,6 +10528,7 @@ function ptgFiltered() {
   if (PTG.team) rows = rows.filter(r => r.team === PTG.team);
   if (PTG.who) rows = rows.filter(r => r.assignee === PTG.who);
   if (PTG.risk === '*') rows = rows.filter(r => bugIsRisk(r.key));
+  else if (PTG.risk.startsWith('flag:')) rows = rows.filter(r => bugFlagLabel(r.key) === PTG.risk.slice(5));
   else if (PTG.risk) rows = rows.filter(r => bugRiskLabel(r.key) === PTG.risk);
   // Blocked filter: "status" = Jira status says Blocked; "blocked" also counts an open card
   // that Jira links as "is blocked by" an NR1LB ticket, whatever its own status.
@@ -10537,6 +10543,7 @@ function ptgFiltered() {
     const j = ptgJira(r.key);
     return r.key.toLowerCase().includes(q) || (r.summary || '').toLowerCase().includes(q) ||
       (r.assignee || '').toLowerCase().includes(q) || (r.status || '').toLowerCase().includes(q) ||
+      bugTagText(r.key).includes(q) ||
       bugComments(r.key).some(c => (c.text || '').toLowerCase().includes(q)) ||
       ((j && j.items) || []).some(c => (c.text || '').toLowerCase().includes(q));
   });
@@ -11127,10 +11134,14 @@ function ptGroupMount(box, kind) {
       [...teams.entries()].sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]))
         .map(([k, n]) => `<option value="${esc(k)}"${k === PTG.team ? ' selected' : ''}>${esc(k)} (${n})</option>`).join('');
     const tags = bugRiskLabels();
-    if (PTG.risk && PTG.risk !== '*' && !tags.includes(PTG.risk)) PTG.risk = '';
+    // The yellow flags (bug_flags.json) share this dropdown, stored as 'flag:<label>'.
+    const flags = bugFlagLabels();
+    if (PTG.risk && PTG.risk !== '*' && !tags.includes(PTG.risk) &&
+        !flags.some(g => 'flag:' + g === PTG.risk)) PTG.risk = '';
     $('[data-ptg-risk]').innerHTML = `<option value="">${esc(t('ptg_risk_any'))}</option>` +
       `<option value="*"${PTG.risk === '*' ? ' selected' : ''}>${esc(t('ptg_risk_only'))}</option>` +
-      tags.map(g => `<option value="${esc(g)}"${g === PTG.risk ? ' selected' : ''}>⚠ ${esc(g)}</option>`).join('');
+      tags.map(g => `<option value="${esc(g)}"${g === PTG.risk ? ' selected' : ''}>⚠ ${esc(g)}</option>`).join('') +
+      flags.map(g => `<option value="${esc('flag:' + g)}"${'flag:' + g === PTG.risk ? ' selected' : ''}>🏷 ${esc(g)}</option>`).join('');
     // The assignee list follows the team choice.
     const inTeam = PTG.team ? base.filter(r => r.team === PTG.team) : base;
     const people = count(inTeam, r => r.assignee);
