@@ -6914,11 +6914,6 @@ function renderStatsPanel() {
       <p class="caption" id="fcCaption"></p>
       <div id="fcBody"></div>
     </section>
-    <section class="card" data-card="audioCat">
-      <h2>${esc(t('ac_heading'))}</h2>
-      <p class="caption" id="acCaption"></p>
-      <div id="acMatrix"></div>
-    </section>
   `;
 
   overviewNotesEditing = false;
@@ -7139,7 +7134,8 @@ function renderStatsPanel() {
   })();
 
   renderForecastCard();
-  renderAudioCatMatrix();
+  // The "Audio bugs in flight, by category" card was taken off the Stats tab on
+  // 2026-12-23; renderAudioCatMatrix() is left in place and returns early without it.
   // A freeze made elsewhere should show up without waiting for the nightly rebuild.
   refreshForecastBaseline().then(changed => { if (changed) renderForecastCard(); });
 
