@@ -75,6 +75,13 @@ try:
 except FileNotFoundError:
     DATA["nr1lb"] = {}
 
+# The subtasks under each bug (scripts/fetch_subtasks.py), listed on the bug board cards.
+try:
+    with open("subtasks.json", encoding="utf-8") as f:
+        DATA["subtasks"] = json.load(f)
+except FileNotFoundError:
+    DATA["subtasks"] = {}
+
 # Flextech dependency tab: which tickets count as Flextech-related (besides bugs whose risk
 # tag mentions Flextech), a short description and a free-text note per ticket.
 try:
@@ -557,6 +564,19 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .ptb-card .note .who { color: var(--muted); font-size: 11px; }
   .ptb-card .note.empty { color: var(--muted); font-style: italic; }
   .ptb-card .blk { font-size: 11px; color: var(--text-secondary); }
+  .ptb-sub { border-top: 1px dashed var(--grid); padding-top: 4px; margin-top: 1px; display: grid; gap: 4px; min-width: 0; }
+  .ptb-sub-tg { background: none; border: none; padding: 0; text-align: left; cursor: pointer; font: inherit;
+                font-size: 11.5px; font-weight: 600; color: var(--text-secondary); }
+  .ptb-sub-tg:hover { color: var(--series-cp); }
+  .ptb-sub-row { font-size: 11px; border-left: 2px solid var(--border); padding-left: 6px; min-width: 0; }
+  .ptb-sub-row .l1 { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .ptb-sub-row a.lb { color: var(--series-cp); font-weight: 600; cursor: pointer; }
+  .ptb-sub-row .a { color: var(--text-secondary); }
+  .ptb-sub-row .t { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ptb-sub-row.done a.lb { text-decoration: line-through; }
+  .ptb-sub-row.done { opacity: .65; }
+  .ptb-dialog .ptb-sub-row { font-size: 12.5px; margin-bottom: 4px; }
+  .ptb-dialog .ptb-sub-row .t { white-space: normal; }
   .ptb-group { border: 1px solid var(--border); border-radius: 8px; padding: 6px; display: flex; flex-direction: column;
                gap: 6px; cursor: grab; background: color-mix(in srgb, var(--series-cp) 7%, transparent); }
   .ptb-group:hover { border-color: var(--series-cp); }
@@ -2916,6 +2936,8 @@ const STRINGS = {
   ptb_add_need_date: { zh: '請先選一個日期', en: 'Pick a date first' },
   ptb_add_exists: { zh: d => `${d} 已經有了`, en: d => `${d} already exists` },
   ptb_drop_here: { zh: '拖曳卡片到這裡', en: 'Drop cards here' },
+  ptb_sub_head: { zh: (d, n) => `子任務 ${d}/${n} 完成`, en: (d, n) => `Subtasks ${d}/${n} done` },
+  ptb_sub_tip: { zh: '展開或收合子任務', en: 'Show or hide subtasks' },
   ptb_group_head: { zh: k => `Blocked by ${k}`, en: k => `Blocked by ${k}` },
   ptb_group_tip: { zh: '同一張 NR1LB 票擋住、排在同一欄的卡片;拖這一組會整組一起移動,包含被上方篩選藏起來的。要單獨移一張,點開卡片用「看板日期」改。',
                    en: 'Cards in this column held up by the same NR1LB ticket; dragging the group moves all of them, including any the filters above hide. To move one card on its own, open it and change its board date.' },
@@ -10544,6 +10566,7 @@ function ptgFiltered() {
     return r.key.toLowerCase().includes(q) || (r.summary || '').toLowerCase().includes(q) ||
       (r.assignee || '').toLowerCase().includes(q) || (r.status || '').toLowerCase().includes(q) ||
       bugTagText(r.key).includes(q) ||
+      ptgSubtasks(r.key).some(s => `${s.k} ${s.t} ${s.a} ${s.s}`.toLowerCase().includes(q)) ||
       bugComments(r.key).some(c => (c.text || '').toLowerCase().includes(q)) ||
       ((j && j.items) || []).some(c => (c.text || '').toLowerCase().includes(q));
   });
@@ -10560,6 +10583,36 @@ function ptgLaneOf(key) {
 function ptgStatusBadge(r) {
   return r.known ? bugStatusBadge(r)
                  : `<span class="badge unknown" title="${esc(t('pt_bug_unknown'))}">?</span>`;
+}
+// Jira subtasks of a ticket (subtasks.json, refreshed with every build), open ones first.
+// Cards list them expanded; a card the reader folds stays folded in that browser.
+const SUBTASKS = RAW.subtasks || {};
+const PTB_SUB_FOLD_KEY = 'cpaaBoardSubFolded';
+const PTB_SUB_FOLDED = (() => {
+  try { return new Set(JSON.parse(localStorage.getItem(PTB_SUB_FOLD_KEY) || '[]')); } catch (e) { return new Set(); }
+})();
+function ptgSubtasks(key) {
+  const rank = s => s.cat === 'done' ? 1 : 0;
+  return (SUBTASKS[key] || []).slice().sort((a, b) => rank(a) - rank(b));
+}
+function ptgSubFold(key) {
+  if (!PTB_SUB_FOLDED.delete(key)) PTB_SUB_FOLDED.add(key);
+  try { localStorage.setItem(PTB_SUB_FOLD_KEY, JSON.stringify([...PTB_SUB_FOLDED])); } catch (e) { /* no storage */ }
+}
+function ptgSubRowsHtml(subs) {
+  return subs.map(s => `<div class="ptb-sub-row${s.cat === 'done' ? ' done' : ''}" title="${esc(s.t)}">
+      <div class="l1"><a class="lb" href="${esc(ticketUrl(s.k))}" target="_blank" rel="noopener" draggable="false">${esc(s.k)}</a>
+        <span class="badge ${s.cat === 'done' ? 'done' : s.cat === 'indeterminate' ? 'progress' : 'todo'}">${esc(s.s || '?')}</span>
+        <span class="a">${esc(s.a || t('ptg_unassigned'))}</span></div>
+      <div class="t">${esc(s.t)}</div></div>`).join('');
+}
+function ptgSubHead(subs) { return t('ptb_sub_head', subs.filter(s => s.cat === 'done').length, subs.length); }
+function ptgSubCardHtml(key) {
+  const subs = ptgSubtasks(key);
+  if (!subs.length) return '';
+  const open = !PTB_SUB_FOLDED.has(key);
+  return `<div class="ptb-sub"><button type="button" class="ptb-sub-tg" data-ptb-sub="${esc(key)}" aria-expanded="${open}"
+      title="${esc(t('ptb_sub_tip'))}">${open ? '▾' : '▸'} ${esc(ptgSubHead(subs))}</button>${open ? ptgSubRowsHtml(subs) : ''}</div>`;
 }
 // A risk card also carries the ticket's newest dashboard note — the "why" behind the mark.
 function ptgRiskNoteHtml(key) {
@@ -10632,6 +10685,7 @@ function ptgCardHtml(r, inGroup) {
     <div class="who">👤 ${esc(ptgWho(r))}</div>
     <div class="st">${ptgStatusBadge(r)}${PTG_ACTIVE.kind === 'bug' && r.pretest ? `<span class="badge pt-chip">Pretest</span>` : ''}</div>
     ${risk ? ptgRiskNoteHtml(r.key) : ''}
+    ${ptgSubCardHtml(r.key)}
   </div>`;
 }
 function ptgLaneHtml(lane, cards) {
@@ -10731,6 +10785,7 @@ function ptgDetailHtml(r) {
         <div class="caption" style="margin:4px 0 0">${esc(t('ptb_risk_hint'))}</div></dd>
     </dl>
     <div class="ptg-detail">
+      ${(subs => subs.length ? `<div><h4>${esc(ptgSubHead(subs))}</h4>${ptgSubRowsHtml(subs)}</div>` : '')(ptgSubtasks(r.key))}
       <div><h4>${esc(t('ptg_jira_cmts'))}</h4><div class="ptg-jira">${jira}</div></div>
       <div><h4>${esc(t('ptg_dash_cmts'))}</h4>${bugCommentPanelHtml(r.key)}</div>
     </div>`;
@@ -11272,11 +11327,13 @@ function ptGroupMount(box, kind) {
       });
       return;
     }
+    const sub = e.target.closest('[data-ptb-sub]');
+    if (sub) { ptgSubFold(sub.dataset.ptbSub); draw(); ptbSyncOthers(ctx.kind); return; }
     const card = e.target.closest('[data-ptb-card]');
     if (card) openDetail(card.dataset.ptbCard);
   });
   on(box, 'keydown', e => {
-    if (e.target.closest && e.target.closest('a.lb')) return;
+    if (e.target.closest && e.target.closest('a.lb, [data-ptb-sub]')) return;
     const card = e.target.closest && e.target.closest('[data-ptb-card]');
     if (card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openDetail(card.dataset.ptbCard); }
   });

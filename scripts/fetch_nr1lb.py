@@ -89,4 +89,11 @@ def main():
 
 
 if __name__ == "__main__":
+    # The bugs' subtasks for the board cards ride on this workflow step: same moment, same
+    # credentials, same best-effort footing. Neither fetch failing stops the other.
+    try:
+        import fetch_subtasks
+        fetch_subtasks.main()
+    except Exception as e:  # noqa: BLE001 — the cards then simply show no subtasks
+        print(f"Subtasks not fetched: {e}")
     main()
