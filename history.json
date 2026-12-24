@@ -11988,16 +11988,16 @@
  },
  "2026-12-24": {
   "bugs": {
-   "done": 546,
-   "total": 670
+   "done": 545,
+   "total": 671
   },
   "bugs_by_rca": {
    "empty": {
     "done": 212,
-    "total": 294
+    "total": 295
    },
    "filled": {
-    "done": 334,
+    "done": 333,
     "total": 376
    }
   },
@@ -12011,12 +12011,12 @@
     "total": 517
    },
    "Eng build": {
-    "done": 5,
-    "total": 5
+    "done": 4,
+    "total": 4
    },
    "In Progress": {
     "done": 0,
-    "total": 27
+    "total": 28
    },
    "Need info": {
     "done": 0,
@@ -12028,7 +12028,7 @@
    },
    "Ready for integration": {
     "done": 0,
-    "total": 15
+    "total": 17
    },
    "Ready for test": {
     "done": 3,
@@ -12040,13 +12040,13 @@
    },
    "To Do": {
     "done": 0,
-    "total": 23
+    "total": 22
    }
   },
   "bugs_by_team": {
    "MDI_System": {
     "done": 3,
-    "total": 30
+    "total": 31
    },
    "MDT_App": {
     "done": 12,
@@ -12065,7 +12065,7 @@
     "total": 24
    },
    "TS_CPAA": {
-    "done": 446,
+    "done": 445,
     "total": 460
    },
    "TS_FW": {
@@ -12080,39 +12080,39 @@
   "date": "2026-12-24",
   "pretest": {
    "AA": {
-    "open": 21,
+    "open": 22,
     "open_by_status": {
      "Blocked": 11,
      "In Progress": 6,
      "Need info": 1,
-     "Ready for integration": 2,
+     "Ready for integration": 3,
      "Reopen": 1
     },
     "total": 110,
     "unknown": 3
    },
    "CP": {
-    "open": 46,
+    "open": 47,
     "open_by_status": {
      "Blocked": 18,
      "In Progress": 7,
      "Need info": 1,
-     "Ready for integration": 5,
+     "Ready for integration": 7,
      "Reopen": 6,
-     "To Do": 9
+     "To Do": 8
     },
     "total": 154,
     "unknown": 3
    },
    "all": {
-    "open": 60,
+    "open": 61,
     "open_by_status": {
      "Blocked": 26,
      "In Progress": 12,
      "Need info": 1,
-     "Ready for integration": 6,
+     "Ready for integration": 8,
      "Reopen": 6,
-     "To Do": 9
+     "To Do": 8
     },
     "total": 243,
     "unknown": 3
