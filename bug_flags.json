@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-20T00:00:00.000Z",
+  "updated_at": "2026-12-28T05:46:54.000Z",
   "updated_by": "Leyo",
   "note": "Bug 頁籤 Jira key 旁的黃色 Priority 標籤。rank = 建議調查順序(嚴重程度由高到低)。",
   "flags": {
@@ -8,7 +8,6 @@
     "NR1LT-7485": { "label": "Priority", "rank": 3, "note": "UI跳转问题,基本功能 · 再现率 5/5" },
     "NR1LT-7430": { "label": "Priority", "rank": 4, "note": "认证问题 · 再现率 5/5" },
     "NR1LT-7809": { "label": "Priority", "rank": 5, "note": "认证问题 & 和旧案子需求一致 · 再现率 5/5" },
-    "NR1LT-8235": { "label": "AA design", "note": "Google AA design 指摘 2.0 Icons-1：仪表不显示 AA 音乐信息,无法截取仪表 AA Icon" },
     "NR1LT-8487": { "label": "AA design", "note": "Google AA design 指摘 2.1-4、2.2-1/2：配对无线 AA 时多弹蓝牙连接成功弹窗;也 Block 2.1-6、2.2-3/4/5 补录视频" },
     "NR1LT-8494": { "label": "AA design", "note": "Google AA design 指摘 2.3-1、2.5-5：小屏 AA 未声明 UI_ELEMENT_NATIVE_UI_AFFORDANCE" },
     "NR1LT-8495": { "label": "AA design", "note": "Google AA design 指摘 2.1-1：原生提示未突出 HU 支持的连接方式(R01-136)" },
