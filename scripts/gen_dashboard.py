@@ -1171,6 +1171,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .ds-fig svg { display: block; margin: 0 auto; height: auto; }
   .ds-fig .note { font-size: 12.5px; color: var(--text-secondary); margin: 6px 0 0; line-height: 1.6; max-width: 90ch; }
   .ds-fig .note a { color: var(--series-cp); }
+  .badge.ds-hot { background: #ffd43b; color: #4a3800; white-space: nowrap; }
+  .ds-fig .cap .caption { margin: 0; font-weight: 400; }
+  .ds-fig .cap a { color: var(--series-cp); }
+  .ds-fig.hot .cv { border-color: #e0a800; box-shadow: inset 0 0 0 1px #e0a800; }
+  .ds-fig .pin rect { fill: #ffd43b; stroke: #b88700; }
+  .ds-fig .pin text { fill: #4a3800; font-size: 11.5px; font-weight: 700; }
+  .ds-topic .ds-hot { float: right; }
   .ds-basis { font-size: 11px; font-weight: 600; border-radius: 10px; padding: 2px 8px; border: 1px solid var(--border); color: var(--text-secondary); }
   .ds-basis.draft { border-style: dashed; border-color: var(--series-aa); color: var(--series-aa); }
   .ds-fig .bx { fill: var(--surface-1); stroke: var(--baseline); }
@@ -2427,6 +2434,17 @@ const STRINGS = {
   ds_caption: { zh: (scope, d) => `範圍:${scope} · 內容更新 ${d}`, en: (scope, d) => `Scope: ${scope} · content updated ${d}` },
   ds_empty: { zh: '尚未建立 design_topics.json', en: 'design_topics.json has not been created yet' },
   ds_v_topics: { zh: '主題與圖', en: 'Topics and diagrams' },
+  ds_v_hot: { zh: n => `★ 優先討論 (${n})`, en: n => `★ Discuss first (${n})` },
+  ds_hot: { zh: '★ 優先討論', en: '★ Discuss first' },
+  ds_hot_n: { zh: n => `★ 優先 ${n}`, en: n => `★ First ${n}` },
+  ds_hot_hint: { zh: '與 Pretest(含 Jira 的 Pre-Cert 標籤)或 AA design 相關、還沒解決、設計也還沒定的票。圖上的 ★ 標出票的問題落在哪一步。排序:AA design 在前,再依 Jira 優先度與到期日。checklist 都勾完或票結案後,標記會自動消失。',
+                 en: 'Tickets tied to Pretest (including Jira\'s Pre-Cert labels) or AA design that are neither resolved nor settled. The ★ in a diagram shows the step the ticket is about. Order: AA design first, then Jira priority and due date. A mark goes away once its checklist is ticked or the ticket is closed.' },
+  ds_hot_none: { zh: '目前沒有需要優先討論的票。', en: 'Nothing to discuss first right now.' },
+  ds_th_hotwhy: { zh: '為什麼優先', en: 'Why first' },
+  ds_th_fig: { zh: '在哪張圖', en: 'Diagram' },
+  ds_th_prio: { zh: 'Jira 優先度', en: 'Jira priority' },
+  ds_th_due: { zh: '到期日', en: 'Due' },
+  ds_f_hot: { zh: '只看優先討論', en: 'Discuss first only' },
   ds_v_checks: { zh: '討論 checklist', en: 'Discussion checklist' },
   ds_v_issues: { zh: 'Issue 對照', en: 'Issues' },
   ds_v_cases: { zh: 'Pretest 影響', en: 'Pretest impact' },
@@ -2501,6 +2519,7 @@ const STRINGS = {
   vt_pending: { zh: '待確認', en: 'Pending' },
   vt_count: { zh: (f, p, w) => [f && `未通過 ${f}`, p && `正常 ${p}`, w && `待確認 ${w}`].filter(Boolean).join(' · '),
               en: (f, p, w) => [f && `${f} not passed`, p && `${p} OK`, w && `${w} pending`].filter(Boolean).join(' · ') },
+  vt_jira_status: { zh: 'Jira 目前狀態', en: 'Current Jira status' },
   vt_empty: { zh: '尚未建立 vehicle_test.json', en: 'vehicle_test.json has not been created yet' },
   tab_compare: { zh: '對照', en: 'Compare' },
   tab_qna: { zh: 'Q&A 釐清', en: 'Q&A' },
@@ -13848,6 +13867,25 @@ function qnaRowHtml(r) {
 function vtx(o) { return o == null ? '' : (typeof o === 'string' ? o : (o[LANG] ?? o.zh ?? '')); }
 function vtList(o) { const v = o == null ? [] : (Array.isArray(o) ? o : (o[LANG] ?? o.zh ?? [])); return Array.isArray(v) ? v : [v]; }
 function vtTicket(k) { return `<a href="${esc(ticketUrl(k))}" target="_blank" rel="noopener">${esc(k)}</a>`; }
+// A ticket's live Jira status. Ours come from the export; Harman's NR1LB tickets from
+// nr1lb.json, or failing that from the link on whichever of our bugs points at them.
+function jiraStatusOf(k) {
+  const tk = ptTicket(k);
+  if (tk) return { status: tk.status, done: !!tk.done, statusCategory: tk.statusCategory, who: tk.assignee || '' };
+  const lb = (RAW.nr1lb || {})[k];
+  if (lb && lb.s) return { status: lb.s, done: lb.cat === 'done', statusCategory: lb.cat, who: lb.a || '' };
+  for (const b of BUGS || []) {
+    const l = (b.lk || []).find(x => x && x.k === k && x.s);
+    if (l) return { status: l.s, done: /^(done|closed|resolved)$/i.test(l.s), statusCategory: '', who: '' };
+  }
+  return null;
+}
+function jiraStatusBadge(k) {
+  const st = jiraStatusOf(k);
+  if (!st) return `<span class="badge unknown" title="${esc(t('ds_unknown'))}">?</span>`;
+  return bugStatusBadge(st).replace('<span ', () => `<span title="${esc(t('vt_jira_status') + (st.who ? ' · ' + st.who : ''))}" `);
+}
+function vtTicketSt(k) { return `${vtTicket(k)} ${jiraStatusBadge(k)}`; }
 function vtText(s) { return esc(s).replace(/\bNR1L[BTD]?-\d+\b/g, k => vtTicket(k)); }
 function vtBadge(it) {
   const cls = { fail: 'todo', pass: 'done', pending: 'progress' }[it.status] || 'unknown';
@@ -13858,7 +13896,7 @@ function vtItemHtml(it) {
   const rows = [['vt_expect', it.expect], ['vt_result', it.result], ['vt_cause', it.cause]]
     .filter(([, v]) => vtx(v)).map(([k, v]) => `<dt>${esc(t(k))}</dt><dd>${vtText(vtx(v))}</dd>`).join('');
   return `<details class="vt-item"><summary><span class="id">${esc(it.id || '')}</span>${vtBadge(it)}
-      <span>${vtText(vtx(it.title))}</span>${it.ticket ? `<span>${vtTicket(it.ticket)}</span>` : ''}
+      <span>${vtText(vtx(it.title))}</span>${it.ticket ? `<span>${vtTicketSt(it.ticket)}</span>` : ''}
       ${it.owner ? `<span class="own">· ${esc(t('vt_owner'))}:${esc(vtx(it.owner))}</span>` : ''}</summary>
     ${rows ? `<dl>${rows}</dl>` : ''}</details>`;
 }
@@ -13873,7 +13911,7 @@ function vtSectionHtml(sec) {
   return `<section class="card vt-sec" data-vt-sec="${esc(sec.id || '')}">
     <div class="vt-sec-hd"><h2>${esc(sec.name || '')}</h2></div>
     ${(sec.tickets || []).length ? `<div class="vt-tickets"><span class="caption" style="margin:0">${esc(t('vt_tickets'))}:</span>${
-      sec.tickets.map(k => `<span class="tk">🐞 ${vtTicket(k.key)}${k.title ? ' · ' + esc(vtx(k.title)) : ''}</span>`).join('')}</div>` : ''}
+      sec.tickets.map(k => `<span class="tk">🐞 ${vtTicketSt(k.key)}${k.title ? ' · ' + esc(vtx(k.title)) : ''}</span>`).join('')}</div>` : ''}
     ${vtx(sec.risk) ? `<div class="vt-risk"><b>⚠ ${esc(t('vt_risk'))}:</b> ${vtText(vtx(sec.risk))}</div>` : ''}
     ${vtx(sec.context) ? `<p class="vt-ctx">${vtText(vtx(sec.context))}</p>` : ''}
     ${(sec.stats || []).length ? `<div class="stat-row">${sec.stats.map(st => `<div class="stat-tile ${esc(st.kind || '')}">
@@ -13925,8 +13963,8 @@ function renderVehicleTestPanel() {
 const GITHUB_DS_PATH = 'design_notes.json';
 let DESIGN = RAW.design_topics || null;
 const DS_NOTES = Object.assign({ updated_at: null, updated_by: null, checks: {}, custom: {} }, RAW.design_notes || {});
-const DS_VIEWS = ['topics', 'checks', 'issues', 'cases'];
-const DS_UI = { view: 'topics', topic: 'A', open: false, fail: false, edit: null, msg: '' };
+const DS_VIEWS = ['topics', 'hot', 'checks', 'issues', 'cases'];
+const DS_UI = { view: 'topics', topic: 'A', open: false, hot: false, fail: false, edit: null, msg: '' };
 try {
   const p = JSON.parse(localStorage.getItem('cpaaDesignTab') || '{}');
   if (DS_VIEWS.includes(p.view)) DS_UI.view = p.view;
@@ -13944,6 +13982,27 @@ function dsSolved(k) { const tk = ptTicket(k); return !!(tk && tk.done); }
 // Checklist items that mention an issue decide it, whichever subtopic they sit in.
 function dsIssueChecks(k) { return dsSubs().flatMap(x => x.sub.checks).filter(c => c.issues.includes(k)); }
 function dsDecided(k) { const cs = dsIssueChecks(k); return cs.length > 0 && cs.every(c => dsState(c.id).done); }
+// Jira's Pre-Cert-AA / -CP / -iPod labels.
+function dsPreCert(k) { return ((ptTicket(k) || {}).labels || []).filter(l => /^pre-?cert/i.test(l)); }
+// "Discuss first": a main ticket of some subtopic that is tied to Pretest (the Pretest tab's
+// own bug list, or a Pre-Cert label in Jira) or carries the "AA design" flag, until it is resolved or its design settled.
+function dsHotWhy(k) {
+  if (dsSolved(k) || dsDecided(k) || !DESIGN.topics.some(tp => dsPrimary(tp).includes(k))) return [];
+  return [bugFlagLabel(k) === 'AA design' && 'AA design', (ptAllBugs().some(b => b.key === k) || dsPreCert(k).length > 0) && 'Pretest'].filter(Boolean);
+}
+function dsHot(k) { return dsHotWhy(k).length > 0; }
+function dsFigKeys(d) { return [...new Set((d.steps || d.nodes).flatMap(x => x.m || []))]; }
+function dsPins(x) { return (x.m || []).filter(dsHot); }
+function dsPinSvg(k, cx, cy) {
+  const txt = '★ ' + k.replace(/^NR1L[A-Z]*-/, '');
+  return `<g class="pin"><title>${esc(k)}</title><rect x="${cx - 29}" y="${cy - 9}" width="58" height="18" rx="9"/><text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle">${esc(txt)}</text></g>`;
+}
+function dsHotKeys() {
+  const pr = ['Highest', 'High', 'Medium', 'Low', 'Lowest'], tk = k => ptTicket(k) || {};
+  const rank = k => [dsHotWhy(k).includes('AA design') ? 0 : 1, (pr.indexOf(tk(k).priority) + 6) % 6, tk(k).due || '9999'];
+  return DESIGN.topics.flatMap(dsPrimary).filter(dsHot).map(k => [k, rank(k)])
+    .sort((a, b) => a[1][0] - b[1][0] || a[1][1] - b[1][1] || String(a[1][2]).localeCompare(String(b[1][2]))).map(x => x[0]);
+}
 function dsDesignBadge(k) {
   const cs = dsIssueChecks(k);
   if (!cs.length) return '—';
@@ -13951,10 +14010,7 @@ function dsDesignBadge(k) {
   if (n === cs.length) return `<span class="badge done">${esc(t('ds_st_decided'))}</span>`;
   return n ? `<span class="badge progress">${esc(t('ds_st_part', n, cs.length))}</span>` : `<span class="badge todo">${esc(t('ds_st_open'))}</span>`;
 }
-function dsJiraBadge(k) {
-  const tk = ptTicket(k);
-  return tk ? bugStatusBadge(tk) : `<span class="badge unknown" title="${esc(t('ds_unknown'))}">?</span>`;
-}
+function dsJiraBadge(k) { return jiraStatusBadge(k); }
 
 // One mapping entry -> the case rows it stands for (an AA case runs wired and wireless).
 function dsCaseRows(ref) {
@@ -14025,7 +14081,12 @@ function dsSeqSvg(d) {
   const nL = d.lanes.length, gap = nL >= 5 ? 205 : 235, pad = 95, W = pad * 2 + gap * (nL - 1), X = i => pad + i * gap;
   let y = 62, body = '';
   d.steps.forEach(st => {
-    const k = st.k || '';
+    const k = st.k || '', pins = dsPins(st);
+    if (pins.length) {
+      const px = st.n !== undefined ? X(st.n) : Math.abs(st.t - st.f) > 1 ? X(st.f) + (st.t > st.f ? gap / 2 : -gap / 2) : (X(st.f) + X(st.t)) / 2;
+      pins.forEach((p, i) => { body += dsPinSvg(p, px + (i - (pins.length - 1) / 2) * 64, y + 9); });
+      y += 22;
+    }
     if (st.n !== undefined) {
       const lines = dsWrap(vtx(st.l), 158, 12.5), h = lines.length * 17 + 14;
       body += `<rect class="bx ${k}" x="${X(st.n) - 88}" y="${y}" width="176" height="${h}" rx="5"/>` + dsTextSvg(lines, X(st.n), y + h / 2, 17, '');
@@ -14057,7 +14118,7 @@ function dsFlowSvg(d) {
   // Row height follows its tallest box, plus room for the edge labels between rows.
   const rh = [], ry = [];
   for (let r = 0; r < rows; r++) rh.push(Math.max(44, ...d.nodes.filter(x => x.r === r).map(x => N[x.id].h)));
-  let y = 12;
+  let y = 16;
   for (let r = 0; r < rows; r++) { ry.push(y + rh[r] / 2); y += rh[r] + 52; }
   const W = cols * cw + 10, H = y - 52 + 14;
   Object.values(N).forEach(m => { m.cx = m.x.c * cw + cw / 2 + 5; m.cy = ry[m.x.r]; });
@@ -14112,13 +14173,15 @@ function dsFlowSvg(d) {
     const shape = m.x.k === 'q'
       ? `<path class="bx q" d="M${L + 10} ${T} L${R - 10} ${T} L${R} ${m.cy} L${R - 10} ${B} L${L + 10} ${B} L${L} ${m.cy} Z"/>`
       : `<rect class="bx ${m.x.k}" x="${L}" y="${T}" width="${m.w}" height="${m.h}" rx="${m.x.k === 'start' ? 20 : 6}"/>`;
-    return shape + dsTextSvg(m.lines, m.cx, m.cy, 18, '');
+    return shape + dsTextSvg(m.lines, m.cx, m.cy, 18, '') + dsPins(m.x).map((p, i) => dsPinSvg(p, i ? R - 25 : L + 25, T - 2)).join('');
   }).join('');
   return { W, H, svg: lines + labels + boxes };
 }
 function dsFigHtml(d) {
   const g = d.type === 'seq' ? dsSeqSvg(d) : dsFlowSvg(d);
-  return `<div class="ds-fig"><div class="cap"><span>${esc(vtx(d.title))}</span><span class="ds-basis ${esc(d.basis)}">${esc(t('ds_b_' + d.basis))}</span></div>
+  const hot = dsFigKeys(d).filter(dsHot);
+  return `<div class="ds-fig${hot.length ? ' hot' : ''}"><div class="cap"><span>${esc(vtx(d.title))}</span><span class="ds-basis ${esc(d.basis)}">${esc(t('ds_b_' + d.basis))}</span>
+      ${hot.length ? `<span class="badge ds-hot">${esc(t('ds_hot'))}</span>` + hot.map(k => `<span class="caption">${vtTicket(k)} ${esc(dsHotWhy(k).join(' + '))}</span>`).join('') : ''}</div>
     <div class="cv"><svg role="img" aria-label="${esc(vtx(d.title))}" viewBox="0 0 ${g.W} ${Math.ceil(g.H)}" width="${g.W}">${g.svg}</svg></div>
     ${d.note ? `<p class="note">${vtText(vtx(d.note))}</p>` : ''}</div>`;
 }
@@ -14129,7 +14192,7 @@ function dsCheckHtml(c, sub) {
   const day = st.at ? new Date(new Date(st.at).getTime() + 8 * 3600000).toISOString().slice(0, 10) : '';
   return `<li class="${st.done ? 'done' : ''}"><input type="checkbox" id="ds-ck-${esc(c.id)}" data-ds-check="${esc(c.id)}"${st.done ? ' checked' : ''}>
     <div><label class="txt" for="ds-ck-${esc(c.id)}">${esc(vtx(c.t))}</label>
-      <div class="mt">${c.issues.map(k => `<span>${vtTicket(k)} ${dsJiraBadge(k)}</span>`).join('')}
+      <div class="mt">${c.issues.some(dsHot) && !st.done ? `<span class="badge ds-hot">${esc(t('ds_hot'))}</span>` : ''}${c.issues.map(k => `<span>${vtTicket(k)} ${dsJiraBadge(k)}</span>`).join('')}
         ${c.who ? `<span>${esc(t('ds_owner', c.who))}</span>` : ''}
         ${st.done ? `<span>✓ ${esc(t('ds_by', st.by || '?', day))}</span>` : ''}
         ${editing ? '' : `<button type="button" class="ds-lk" data-ds-edit="${esc(c.id)}">${esc(t(st.note ? 'ds_edit_note' : 'ds_add_note'))}</button>`}
@@ -14142,7 +14205,7 @@ function dsCheckHtml(c, sub) {
 }
 function dsIssueRow(k, role, where) {
   const tk = ptTicket(k);
-  return `<tr><td class="k">${vtTicket(k)}</td>${where === undefined ? `<td class="k">${esc(role)}</td>` : `<td class="w">${where}</td>`}
+  return `<tr><td class="k">${vtTicket(k)}${dsHot(k) ? ` <span class="badge ds-hot" title="${esc(t('ds_hot') + ': ' + dsHotWhy(k).join(' + '))}">★</span>` : ''}</td>${where === undefined ? `<td class="k">${esc(role)}</td>` : `<td class="w">${where}</td>`}
     <td class="k">${dsJiraBadge(k)}</td><td class="k">${dsDesignBadge(k)}</td>
     <td>${esc(tk ? tk.assignee : '')}</td><td>${esc(tk ? tk.summary : t('ds_unknown'))}</td></tr>`;
 }
@@ -14184,19 +14247,39 @@ function dsViewTopics() {
   const cur = DESIGN.topics.find(x => x.id === DS_UI.topic) || DESIGN.topics[0];
   return `<div class="ds-topics">${DESIGN.topics.map(tp => {
       const cs = tp.subs.flatMap(dsChecks), ks = dsPrimary(tp), n = dsCount(cs);
-      return `<button type="button" class="ds-topic${tp === cur ? ' on' : ''}" data-ds-topic="${esc(tp.id)}" aria-pressed="${tp === cur}"><b>${esc(tp.id)} ${esc(vtx(tp.name))}</b>
+      return `<button type="button" class="ds-topic${tp === cur ? ' on' : ''}" data-ds-topic="${esc(tp.id)}" aria-pressed="${tp === cur}"><b>${esc(tp.id)} ${esc(vtx(tp.name))}${ks.some(dsHot) ? `<span class="badge ds-hot">${esc(t('ds_hot_n', ks.filter(dsHot).length))}</span>` : ''}</b>
         <div class="trace-meter"><div style="width:${cs.length ? n / cs.length * 100 : 0}%"></div></div>
         <div class="m"><span>${esc(t('ds_m_checks', n, cs.length))}</span><span>${esc(t('ds_m_issues', ks.filter(dsSolved).length, ks.length))}</span></div></button>`;
     }).join('')}</div>
     <p class="ds-goal">${esc(vtx(cur.goal))}</p>${cur.subs.map(dsSubHtml).join('')}`;
 }
+function dsViewHot() {
+  const rows = dsHotKeys().map(k => {
+    const tk = ptTicket(k) || {}, f = BUG_FLAGS[k];
+    const why = dsHotWhy(k).map(w => w === 'AA design' ? `<b>AA design</b>${f && f.note ? '<br><span class="caption">' + esc(f.note) + '</span>' : ''}`
+      : `<b>Pretest</b>${dsHotCases(k)}`).join('<br>');
+    const figs = dsSubs().flatMap(({ tp, sub }) => sub.diagrams.map((d, i) => ({ tp, sub, d, i }))).filter(x => dsFigKeys(x.d).includes(k))
+      .map(x => `<button type="button" class="ds-lk" data-ds-go="${esc(x.tp.id)}|${esc(x.sub.id)}|${x.i}">${esc(x.sub.id)} ${esc(vtx(x.d.title))}</button>`).join('<br>');
+    return `<tr><td class="k">${vtTicket(k)}</td><td class="w">${figs}</td><td class="w">${why}</td><td class="k">${esc(tk.priority || '')}</td><td class="k">${esc(tk.due || '—')}</td>
+      <td class="k">${dsJiraBadge(k)}</td><td class="k">${dsDesignBadge(k)}</td><td>${esc(tk.assignee || '')}</td><td>${esc(tk.summary || '')}</td></tr>`;
+  }).join('');
+  return `<section class="card ds-sub"><h2>${esc(t('ds_hot'))}</h2><p class="caption" style="margin-bottom:8px">${esc(t('ds_hot_hint'))}</p>
+    ${rows ? `<div class="ds-wrap"><table class="ds-tbl"><thead><tr><th>Key</th><th>${esc(t('ds_th_fig'))}</th><th>${esc(t('ds_th_hotwhy'))}</th><th>${esc(t('ds_th_prio'))}</th><th>${esc(t('ds_th_due'))}</th>
+      <th>${esc(t('ds_th_status'))}</th><th>${esc(t('ds_th_design'))}</th><th>${esc(t('th_assignee'))}</th><th>${esc(t('th_summary'))}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p>${esc(t('ds_hot_none'))}</p>`}</section>`;
+}
+// The case ids a ticket's title names, e.g. [Facets-4B10B] or [PCTS-B7/B8].
+function dsHotCases(k) {
+  const ids = [...((ptTicket(k) || {}).summary || '').matchAll(/(?:facets?|pcts)-\s*([A-Z0-9/]+)/gi)].map(m => m[1]);
+  return ' ' + esc((ids.length ? ids : dsPreCert(k)).join('、'));
+}
 function dsViewChecks() {
   const body = dsSubs().map(({ tp, sub }) => {
-    const all = dsChecks(sub), cs = DS_UI.open ? all.filter(c => !dsState(c.id).done) : all;
+    const all = dsChecks(sub), cs = all.filter(c => (!DS_UI.open || !dsState(c.id).done) && (!DS_UI.hot || c.issues.some(dsHot)));
     return cs.length ? `<h3>${dsGo(tp, sub)} <span class="caption">${esc(t('ds_m_checks', dsCount(all), all.length))}</span></h3><ul class="ds-ck">${cs.map(c => dsCheckHtml(c, sub)).join('')}</ul>` : '';
   }).join('');
   return `<section class="card ds-sub"><h2>${esc(t('ds_v_checks'))}</h2>
-    <label class="caption"><input type="checkbox" data-ds-f="open"${DS_UI.open ? ' checked' : ''}> ${esc(t('ds_f_open'))}</label>${body}</section>`;
+    <label class="caption"><input type="checkbox" data-ds-f="open"${DS_UI.open ? ' checked' : ''}> ${esc(t('ds_f_open'))}</label>
+    <label class="caption" style="margin-left:14px"><input type="checkbox" data-ds-f="hot"${DS_UI.hot ? ' checked' : ''}> ${esc(t('ds_f_hot'))}</label>${body}</section>`;
 }
 function dsViewIssues() {
   const main = dsSubs().flatMap(({ tp, sub }) => sub.issues.map(k => dsIssueRow(k, '', dsGo(tp, sub)))).join('');
@@ -14224,9 +14307,9 @@ function renderDesignPanel() {
   if (!panel) return;
   if (!DESIGN) { panel.innerHTML = `<section class="card"><p class="caption">${esc(t('ds_empty'))}</p></section>`; return; }
   const checks = dsSubs().flatMap(x => dsChecks(x.sub)), keys = DESIGN.topics.flatMap(dsPrimary), cases = dsAllCases();
-  const done = dsCount(checks);
+  const done = dsCount(checks), hotN = keys.filter(dsHot).length;
   const tile = (l, v, sub) => `<div class="stat-tile"><div class="label">${esc(l)}</div><div class="value">${esc(v)}</div><div class="sub">${esc(sub)}</div></div>`;
-  const draw = { topics: dsViewTopics, checks: dsViewChecks, issues: dsViewIssues, cases: dsViewCases }[DS_UI.view];
+  const draw = { topics: dsViewTopics, hot: dsViewHot, checks: dsViewChecks, issues: dsViewIssues, cases: dsViewCases }[DS_UI.view];
   panel.innerHTML = `<div class="panel-lead"><h2>${esc(t('ds_heading'))}</h2><p>${esc(t('ds_caption', vtx(DESIGN.scope), DESIGN.updated || '—'))}</p></div>
     <div class="stat-row">
       ${tile(t('ds_t_checks'), `${done}/${checks.length}`, t('ds_t_checks_sub', checks.length - done))}
@@ -14234,7 +14317,7 @@ function renderDesignPanel() {
       ${tile(t('ds_t_solved'), `${keys.filter(dsSolved).length}/${keys.length}`, t('ds_t_solved_sub'))}
       ${tile(t('ds_t_cases'), String(cases.length), t('ds_t_cases_sub', cases.filter(r => dsBadRes(r.c)).length))}
     </div>
-    <div class="chip-row ds-views">${DS_VIEWS.map(v => `<button type="button" class="chip ds-chip${v === DS_UI.view ? ' active' : ''}" data-ds-view="${v}" aria-pressed="${v === DS_UI.view}">${esc(t('ds_v_' + v))}</button>`).join('')}
+    <div class="chip-row ds-views">${DS_VIEWS.map(v => `<button type="button" class="chip ds-chip${v === DS_UI.view ? ' active' : ''}" data-ds-view="${v}" aria-pressed="${v === DS_UI.view}">${esc(t('ds_v_' + v, hotN))}</button>`).join('')}
       <span class="ds-status" id="dsStatus" role="status">${esc(DS_UI.msg)}</span></div>${draw()}`;
   dsWire(panel);
 }
@@ -14325,9 +14408,10 @@ function dsWire(panel) {
     if (d.dsView) { DS_UI.view = d.dsView; prefs(); renderDesignPanel(); }
     else if (d.dsTopic) { DS_UI.topic = d.dsTopic; prefs(); renderDesignPanel(); }
     else if (d.dsGo) {
-      const [tp, sub] = d.dsGo.split('|');
+      const [tp, sub, fig] = d.dsGo.split('|');
       DS_UI.view = 'topics'; DS_UI.topic = tp; prefs(); renderDesignPanel();
-      document.getElementById('ds-' + sub).scrollIntoView({ block: 'start' });
+      const box = document.getElementById('ds-' + sub);
+      ((fig && box.querySelectorAll('.ds-fig')[+fig]) || box).scrollIntoView({ block: 'start' });
     }
     else if (d.dsEdit) { DS_UI.edit = d.dsEdit; dsRedraw(); panel.querySelector('[data-ds-note]').focus(); }
     else if (d.dsNoteCancel) { DS_UI.edit = null; dsRedraw(); }

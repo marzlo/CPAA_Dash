@@ -525,7 +525,10 @@
           "zh": "wifi_CP 仍留在能力清單",
           "en": "wifi_CP stays in the capability list"
          },
-         "k": "bad"
+         "k": "bad",
+         "m": [
+          "NR1LT-8220"
+         ]
         },
         {
          "f": 0,
@@ -590,7 +593,10 @@
           "zh": "可用？",
           "en": "Available?"
          },
-         "k": "q"
+         "k": "q",
+         "m": [
+          "NR1LT-7826"
+         ]
         },
         {
          "id": "off",
@@ -620,7 +626,10 @@
           "zh": "CMS 通知 DMS\n能力已變更",
           "en": "CMS notifies DMS\nof the change"
          },
-         "k": "step"
+         "k": "step",
+         "m": [
+          "NR1LT-8220"
+         ]
         },
         {
          "id": "fb",
@@ -862,7 +871,10 @@
           "zh": "已有同 MAC 紀錄？",
           "en": "Record with same MAC?"
          },
-         "k": "q"
+         "k": "q",
+         "m": [
+          "NR1LT-8627"
+         ]
         },
         {
          "id": "m",
@@ -902,7 +914,10 @@
           "zh": "等名稱，不建空名條目",
           "en": "Wait; no empty-name entry"
          },
-         "k": "step"
+         "k": "step",
+         "m": [
+          "NR1LT-8068"
+         ]
         },
         {
          "id": "d",
@@ -1235,7 +1250,10 @@
           "zh": "8202：cancelBondProcess",
           "en": "8202: cancelBondProcess"
          },
-         "k": "bad"
+         "k": "bad",
+         "m": [
+          "NR1LT-8202"
+         ]
         },
         {
          "f": 3,
@@ -1253,7 +1271,10 @@
           "zh": "8638：第二次沒有回調\nnotifyBluetoothPairingRequest",
           "en": "8638: missing 2nd time\nnotifyBluetoothPairingRequest"
          },
-         "k": "bad"
+         "k": "bad",
+         "m": [
+          "NR1LT-8638"
+         ]
         },
         {
          "f": 1,
@@ -1469,7 +1490,10 @@
           "zh": "顯示配對碼 PU0051",
           "en": "Show passkey PU0051"
          },
-         "k": "ok"
+         "k": "ok",
+         "m": [
+          "NR1LT-8578"
+         ]
         },
         {
          "id": "q3",
@@ -1479,7 +1503,10 @@
           "zh": "在 Devices Found 畫面？",
           "en": "On Devices Found?"
          },
-         "k": "q"
+         "k": "q",
+         "m": [
+          "NR1LT-8440"
+         ]
         },
         {
          "id": "x",
@@ -1804,7 +1831,11 @@
           "zh": "⑤ 先連 RFCOMM",
           "en": "⑤ RFCOMM first"
          },
-         "k": ""
+         "k": "",
+         "m": [
+          "NR1LT-8075",
+          "NR1LT-8077"
+         ]
         },
         {
          "f": 2,
@@ -2046,7 +2077,10 @@
           "zh": "第一次：沒有 USB attach 事件",
           "en": "1st: no USB attach event"
          },
-         "k": "bad"
+         "k": "bad",
+         "m": [
+          "NR1LT-8596"
+         ]
         },
         {
          "f": 0,
@@ -2082,7 +2116,10 @@
           "zh": "沒有發出有線連線要求",
           "en": "no wired connect request"
          },
-         "k": "bad"
+         "k": "bad",
+         "m": [
+          "NR1LT-8596"
+         ]
         }
        ]
       }
@@ -2311,7 +2348,10 @@
           "zh": "送 CMS 連線",
           "en": "Send to CMS"
          },
-         "k": "ok"
+         "k": "ok",
+         "m": [
+          "NR1LT-8634"
+         ]
         },
         {
          "id": "cx",
@@ -2575,7 +2615,10 @@
           "zh": "A 的 session 還在，略過查詢",
           "en": "A's session still up, query skipped"
          },
-         "k": "bad"
+         "k": "bad",
+         "m": [
+          "NR1LT-8222"
+         ]
         },
         {
          "f": 1,
@@ -2651,7 +2694,10 @@
           "zh": "stopActiveProjection()",
           "en": "stopActiveProjection()"
          },
-         "k": ""
+         "k": "",
+         "m": [
+          "NR1LT-8222"
+         ]
         },
         {
          "f": 2,
@@ -2890,7 +2936,10 @@
           "zh": "USB 重新列舉？\n10 秒內同一支",
           "en": "USB re-enumeration?\nsame phone within 10 s"
          },
-         "k": "q"
+         "k": "q",
+         "m": [
+          "NR1LT-8557"
+         ]
         },
         {
          "id": "ig",
@@ -3160,7 +3209,11 @@
           "zh": "藍牙：HFP + A2DP\n（依設定）",
           "en": "Bluetooth: HFP + A2DP\n(per settings)"
          },
-         "k": "key"
+         "k": "key",
+         "m": [
+          "NR1LT-4925",
+          "NR1LT-7958"
+         ]
         },
         {
          "id": "cp",
@@ -3180,7 +3233,10 @@
           "zh": "無線 AA\nHFP 開、A2DP 關",
           "en": "Wireless AA\nHFP on, A2DP off"
          },
-         "k": "key"
+         "k": "key",
+         "m": [
+          "NR1LT-7929"
+         ]
         }
        ],
        "edges": [
@@ -3263,7 +3319,10 @@
           "zh": "音樂：依音樂順序找\n→ C（原本的 BTSA）",
           "en": "Music: by music order\n→ C (earlier BTSA)"
          },
-         "k": "step"
+         "k": "step",
+         "m": [
+          "NR1LT-7930"
+         ]
         },
         {
          "id": "ok",
@@ -3527,7 +3586,10 @@
           "zh": "等 SP 回報能力\n（上限待定）",
           "en": "Wait for SP capability\n(limit TBD)"
          },
-         "k": "step"
+         "k": "step",
+         "m": [
+          "NR1LT-8550"
+         ]
         },
         {
          "id": "q",
@@ -3557,7 +3619,10 @@
           "zh": "一般配對彈窗\nPU0055 / PU0632",
           "en": "Normal pairing popups\nPU0055 / PU0632"
          },
-         "k": "ok"
+         "k": "ok",
+         "m": [
+          "NR1LT-8487"
+         ]
         },
         {
          "id": "c",
@@ -3587,7 +3652,10 @@
           "zh": "Starting Android Auto",
           "en": "Starting Android Auto"
          },
-         "k": "ok"
+         "k": "ok",
+         "m": [
+          "NR1LT-8499"
+         ]
         },
         {
          "id": "d",
@@ -3835,7 +3903,10 @@
           "zh": "A 的 HFP 是被投影\n主動斷開？",
           "en": "A's HFP dropped by\nprojection on purpose?"
          },
-         "k": "q"
+         "k": "q",
+         "m": [
+          "NR1LT-8442"
+         ]
         },
         {
          "id": "no",
@@ -4063,7 +4134,10 @@
           "en": "Native screen"
          },
          "k": "key",
-         "h": 110
+         "h": 110,
+         "m": [
+          "NR1LT-8525"
+         ]
         },
         {
          "id": "r",
@@ -4172,7 +4246,10 @@
           "zh": "16.035 啟動 PhoneMainActivity",
           "en": "16.035 start PhoneMainActivity"
          },
-         "k": "bad"
+         "k": "bad",
+         "m": [
+          "NR1LT-8525"
+         ]
         },
         {
          "f": 2,
@@ -4411,7 +4488,10 @@
           "zh": "57.775 被拒絕",
           "en": "57.775 refused"
          },
-         "k": "bad"
+         "k": "bad",
+         "m": [
+          "NR1LT-8561"
+         ]
         },
         {
          "f": 2,
@@ -4601,7 +4681,10 @@
           "zh": "Apple 需求從這裡起算",
           "en": "Apple's 500 ms starts here"
          },
-         "k": "ok"
+         "k": "ok",
+         "m": [
+          "NR1LT-7419"
+         ]
         },
         {
          "f": 1,
