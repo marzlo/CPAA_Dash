@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T03:04:00.549Z",
+  "updated_at": "2026-12-29T03:04:07.516Z",
   "updated_by": "Leyo",
   "comments": {
     "NR1LT-5647": [
@@ -782,6 +782,14 @@
         "text": "Idle mode回來應該要恢復到原來狀態",
         "by": "Leyo",
         "at": "2026-12-29T03:03:59.877Z"
+      }
+    ],
+    "NR1LT-8078": [
+      {
+        "id": "my84gxan0daij",
+        "text": "Idle mode回來應該要恢復到原來狀態",
+        "by": "Leyo",
+        "at": "2026-12-29T03:04:07.055Z"
       }
     ]
   }
