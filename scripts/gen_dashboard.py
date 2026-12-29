@@ -1162,6 +1162,9 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .ds-topic.on { box-shadow: inset 0 0 0 1px var(--series-cp); }
   .ds-topic b { display: block; font-size: 14px; margin-bottom: 6px; }
   .ds-topic .m { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+  .ds-topic .pp { font-size: 12px; line-height: 1.6; margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--border); }
+  .ds-topic .pp span { white-space: nowrap; }
+  .ds-topic { display: flex; flex-direction: column; justify-content: flex-start; }
   .ds-goal { margin: 0 0 14px; font-size: 14px; color: var(--text-secondary); max-width: 80ch; }
   .ds-sub > h2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .ds-sub h3 { font-size: 14px; margin: 20px 0 6px; }
@@ -14209,6 +14212,12 @@ function dsFlowSvg(d) {
 function dsPeople(ids) {
   return ids.map(id => (DESIGN.people || {})[id]).filter(Boolean).map(p => `<span class="ds-pp"><b>${esc(p.n)}</b> ${esc(vtx(p.r))}</span>`).join('');
 }
+// Everyone the topic's diagrams need, most often needed first ("if needed" people left out).
+function dsTopicPeople(tp) {
+  const n = new Map();
+  tp.subs.forEach(s => s.diagrams.forEach(d => (d.who || []).forEach(id => n.set(id, (n.get(id) || 0) + 1))));
+  return [...n].sort((a, b) => b[1] - a[1]).map(x => (DESIGN.people || {})[x[0]]).filter(Boolean);
+}
 function dsPplHtml(d) {
   if (!(d.who || []).length) return '';
   return `<div class="ds-ppl" title="${esc(t('ds_ppl_tip'))}"><span class="h">👥 ${esc(t('ds_ppl'))}</span>${dsPeople(d.who)}` +
@@ -14283,10 +14292,11 @@ function dsGo(tp, sub) { return `<button type="button" class="ds-lk" data-ds-go=
 function dsViewTopics() {
   const cur = DESIGN.topics.find(x => x.id === DS_UI.topic) || DESIGN.topics[0];
   return `<div class="ds-topics">${DESIGN.topics.map(tp => {
-      const cs = tp.subs.flatMap(dsChecks), ks = dsPrimary(tp), n = dsCount(cs);
+      const cs = tp.subs.flatMap(dsChecks), ks = dsPrimary(tp), n = dsCount(cs), ppl = dsTopicPeople(tp);
       return `<button type="button" class="ds-topic${tp === cur ? ' on' : ''}" data-ds-topic="${esc(tp.id)}" aria-pressed="${tp === cur}"><b>${esc(tp.id)} ${esc(vtx(tp.name))}${ks.some(dsHot) ? `<span class="badge ds-hot">${esc(t('ds_hot_n', ks.filter(dsHot).length))}</span>` : ''}</b>
         <div class="trace-meter"><div style="width:${cs.length ? n / cs.length * 100 : 0}%"></div></div>
-        <div class="m"><span>${esc(t('ds_m_checks', n, cs.length))}</span><span>${esc(t('ds_m_issues', ks.filter(dsSolved).length, ks.length))}</span></div></button>`;
+        <div class="m"><span>${esc(t('ds_m_checks', n, cs.length))}</span><span>${esc(t('ds_m_issues', ks.filter(dsSolved).length, ks.length))}</span></div>
+        ${ppl.length ? `<div class="pp" title="${esc(t('ds_ppl') + ': ' + ppl.map(p => p.n + ' (' + vtx(p.r) + ')').join(', '))}">👥 ${ppl.map(p => `<span>${esc(p.n)}</span>`).join(' · ')}</div>` : ''}</button>`;
     }).join('')}</div>
     <p class="ds-goal">${esc(vtx(cur.goal))}</p>${cur.subs.map(dsSubHtml).join('')}`;
 }
