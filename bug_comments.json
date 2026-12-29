@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T02:50:34.350Z",
+  "updated_at": "2026-12-29T03:04:00.549Z",
   "updated_by": "Leyo",
   "comments": {
     "NR1LT-5647": [
@@ -774,6 +774,14 @@
         "text": "追harman驗證方式",
         "by": "Leyo",
         "at": "2026-12-24T02:50:33.785Z"
+      }
+    ],
+    "NR1LT-8079": [
+      {
+        "id": "my84grr9syoic",
+        "text": "Idle mode回來應該要恢復到原來狀態",
+        "by": "Leyo",
+        "at": "2026-12-29T03:03:59.877Z"
       }
     ]
   }
