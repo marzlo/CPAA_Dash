@@ -1,8 +1,8 @@
 {
  "updated": "2026-12-29",
  "scope": {
-  "zh": "NR1LT 未完成 Bug，負責人 Shane 與 Weili（2026-12-29）",
-  "en": "Open NR1LT bugs assigned to Shane and Weili (2026-12-29)"
+  "zh": "NR1LT 未完成 Bug，負責人 Shane、Weili 與 Vincent（2026-12-29）",
+  "en": "Open NR1LT bugs assigned to Shane, Weili and Vincent (2026-12-29)"
  },
  "excluded": [
   {
@@ -10,6 +10,27 @@
    "why": {
     "zh": "缺 Uconnect 網站測試帳號，屬於測試卡關",
     "en": "Blocked on a Uconnect web test account, not a design topic"
+   }
+  },
+  {
+   "key": "NR1LT-8598",
+   "why": {
+    "zh": "STR 喚醒後黑畫面，屬於 ISM 開機流程",
+    "en": "Black screen after STR resume; ISM start-up, not projection"
+   }
+  },
+  {
+   "key": "NR1LT-7133",
+   "why": {
+    "zh": "開機動畫沒有播放，屬於 ISM 開機流程",
+    "en": "Boot animation does not play; ISM start-up, not projection"
+   }
+  },
+  {
+   "key": "NR1LT-8216",
+   "why": {
+    "zh": "來電文字被遮住，屬於 UI 排版",
+    "en": "Incoming call text is clipped; a UI layout fix"
    }
   }
  ],
@@ -4051,6 +4072,191 @@
        }
       }
      ]
+    },
+    {
+     "id": "G3",
+     "name": {
+      "zh": "VR 鍵提示彈窗",
+      "en": "VR key prompt"
+     },
+     "issues": [
+      "NR1LT-8184"
+     ],
+     "related": [],
+     "reqs": [
+      [
+       "Pop Up List PU0540",
+       {
+        "zh": "沒有裝置連線時，短按或長按 VR 鍵顯示，10 秒後關閉（列在 No VR - R1 Low）",
+        "en": "Shown on a short or long VR key press with no device connected, closes after 10 s (listed under No VR - R1 Low)"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "flow",
+       "title": {
+        "zh": "提案：同一次按鍵只顯示一次",
+        "en": "Proposal: one popup per key press"
+       },
+       "basis": "draft",
+       "nodes": [
+        {
+         "id": "a",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "按下 VR 鍵",
+          "en": "VR key pressed"
+         },
+         "k": "start"
+        },
+        {
+         "id": "q1",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "CP / AA 已連線？",
+          "en": "CP / AA connected?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "v",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "啟動 Siri / Google 語音",
+          "en": "Start Siri / Google voice"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "q2",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "PU0540 已在顯示？",
+          "en": "PU0540 already shown?"
+         },
+         "k": "q",
+         "m": [
+          "NR1LT-8184"
+         ]
+        },
+        {
+         "id": "x",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "不再顯示",
+          "en": "Do not show again"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "p",
+         "c": 1,
+         "r": 2,
+         "t": {
+          "zh": "顯示 PU0540\n10 秒",
+          "en": "Show PU0540\nfor 10 s"
+         },
+         "k": "ok"
+        }
+       ],
+       "edges": [
+        {
+         "f": "a",
+         "t": "q1",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q1",
+         "t": "v",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q1",
+         "t": "q2",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "x",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "p",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        }
+       ],
+       "note": {
+        "zh": "8184 是連 A2DP 時按一次出現兩次，原因還沒查到。新版 build 若 PROXI 的方向盤按鍵類型為 0，所有方向盤按鍵都不會動作，重測前要先設好。",
+        "en": "8184: with A2DP connected, one press shows it twice; the cause is not known yet. On new builds, if the PROXI steering-wheel command type is 0, no steering-wheel key works, so set it before re-testing."
+       }
+      }
+     ],
+     "checks": [
+      {
+       "id": "G3-1",
+       "t": {
+        "zh": "兩次彈窗各由哪個模組送出（按鍵按下／放開、短按／長按是否各觸發一次）",
+        "en": "Which module sends each of the two popups (key down / up, short / long press)"
+       },
+       "issues": [
+        "NR1LT-8184"
+       ],
+       "who": "PhoneHMI, EIKS"
+      },
+      {
+       "id": "G3-2",
+       "t": {
+        "zh": "設好 bench 的 PROXI 方向盤按鍵類型後重測",
+        "en": "Set the steering-wheel type in the bench PROXI, then re-test"
+       },
+       "issues": [
+        "NR1LT-8184"
+       ],
+       "who": "Vincent, Test"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "823D0",
+       "k": "r",
+       "why": {
+        "zh": "方向盤 Siri 鍵",
+        "en": "Siri button on the steering wheel"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "BE0F0",
+       "k": "r",
+       "why": {
+        "zh": "專用 Siri 鍵",
+        "en": "Dedicated Siri button"
+       }
+      }
+     ]
     }
    ]
   },
@@ -4782,6 +4988,965 @@
        }
       }
      ]
+    },
+    {
+     "id": "H4",
+     "name": {
+      "zh": "Display + Audio OFF 與中斷",
+      "en": "Display + Audio OFF and interruptions"
+     },
+     "issues": [
+      "NR1LT-8078",
+      "NR1LT-8079",
+      "NR1LT-8086",
+      "NR1LT-8088",
+      "NR1LT-8597"
+     ],
+     "related": [
+      "NR1LB-366",
+      "NR1LB-135",
+      "NR1LT-8209",
+      "NR1LT-8555",
+      "NR1LT-7874",
+      "NR1LT-7095"
+     ],
+     "reqs": [
+      [
+       "CFTS026 TEL-094",
+       {
+        "zh": "通話中 HU 要維持 IDLE 或 FULL OPERATION，細節依 CFTS009-299",
+        "en": "During a call the HU stays in IDLE or FULL OPERATION, per CFTS009-299"
+       }
+      ],
+      [
+       "CFTS026 TEL-152",
+       {
+        "zh": "離開 HFP 模式後，適當時恢復上一個音源",
+        "en": "After leaving HFP mode, recall the last entertainment source when appropriate"
+       }
+      ],
+      [
+       "CFTS009",
+       {
+        "zh": "電源模式狀態圖，目前手上沒有這份文件",
+        "en": "Power mode state chart; this document is not at hand"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "seq",
+       "title": {
+        "zh": "現況：OFF 時用 Siri 播音樂",
+        "en": "Today: Siri plays music while OFF"
+       },
+       "basis": "log",
+       "lanes": [
+        {
+         "zh": "iPhone",
+         "en": "iPhone"
+        },
+        {
+         "zh": "SP",
+         "en": "SP"
+        },
+        {
+         "zh": "ISM",
+         "en": "ISM"
+        },
+        {
+         "zh": "AMM",
+         "en": "AMM"
+        }
+       ],
+       "steps": [
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "喚醒 Siri",
+          "en": "Siri starts"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "phoneCallState\n(ACTIVE)",
+          "en": "phoneCallState\n(ACTIVE)"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "UserOnOff = true",
+          "en": "UserOnOff = true"
+         },
+         "k": "ret"
+        },
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "07:02.549 音樂開始",
+          "en": "07:02.549 music starts"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "phoneCallState\n(NOT_ACTIVE)",
+          "en": "phoneCallState\n(NOT_ACTIVE)"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "07:03.352 ScreenOnOff = false",
+          "en": "07:03.352 ScreenOnOff = false"
+         },
+         "k": "ret"
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "07:03.437 UserOnOff = false",
+          "en": "07:03.437 UserOnOff = false"
+         },
+         "k": "bad",
+         "m": [
+          "NR1LT-8078",
+          "NR1LT-8079"
+         ]
+        },
+        {
+         "f": 3,
+         "t": 1,
+         "l": {
+          "zh": "暫停 CP 音樂",
+          "en": "pauses CP music"
+         },
+         "k": "bad",
+         "m": [
+          "NR1LT-8086"
+         ]
+        },
+        {
+         "f": 1,
+         "t": 0,
+         "l": {
+          "zh": "07:22.666 再次喚醒時\n多送 Audio Take",
+          "en": "07:22.666 next Siri:\nextra Audio Take"
+         },
+         "k": "bad",
+         "m": [
+          "NR1LT-8088"
+         ]
+        }
+       ],
+       "note": {
+        "zh": "Siri 結束後 ISM 多送了 UserOnOff = false，HU 因此回到 OFF。8079、8086、8088 的分析都指向這一步，要先解決它再重測。",
+        "en": "After Siri ends, ISM also sends UserOnOff = false, so the HU goes back to OFF. The analysis of 8079, 8086 and 8088 all points here; fix this first, then re-test them."
+       }
+      },
+      {
+       "type": "flow",
+       "title": {
+        "zh": "提案：中斷結束後回到哪個狀態",
+        "en": "Proposal: where to go after an interruption"
+       },
+       "basis": "draft",
+       "nodes": [
+        {
+         "id": "a",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "Display + Audio OFF",
+          "en": "Display + Audio OFF"
+         },
+         "k": "start"
+        },
+        {
+         "id": "i",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "Siri 或來電中斷",
+          "en": "Siri or a call interrupts"
+         },
+         "k": "step"
+        },
+        {
+         "id": "q1",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "Siri 開了地圖？",
+          "en": "Siri opened Maps?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "mp",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "保留地圖畫面\nAudio off",
+          "en": "Keep Maps on\naudio off"
+         },
+         "k": "ok",
+         "m": [
+          "NR1LT-8078"
+         ]
+        },
+        {
+         "id": "q2",
+         "c": 1,
+         "r": 2,
+         "t": {
+          "zh": "Siri 播了音樂？",
+          "en": "Siri started music?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "mu",
+         "c": 2,
+         "r": 2,
+         "t": {
+          "zh": "播放音樂\nScreen off",
+          "en": "Play music\nscreen off"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "b",
+         "c": 1,
+         "r": 3,
+         "t": {
+          "zh": "回到 Display + Audio OFF",
+          "en": "Back to Display + Audio OFF"
+         },
+         "k": "ok",
+         "m": [
+          "NR1LT-8597"
+         ]
+        },
+        {
+         "id": "u",
+         "c": 0,
+         "r": 2,
+         "t": {
+          "zh": "使用者手動解除：畫面、音樂恢復",
+          "en": "User exits: screen and music back"
+         },
+         "k": "ok",
+         "m": [
+          "NR1LT-8079",
+          "NR1LT-8086"
+         ]
+        }
+       ],
+       "edges": [
+        {
+         "f": "a",
+         "t": "i",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "i",
+         "t": "q1",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q1",
+         "t": "mp",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q1",
+         "t": "q2",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "mu",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "b",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "a",
+         "t": "u",
+         "l": {
+          "zh": "手動解除",
+          "en": "user exits"
+         }
+        }
+       ],
+       "note": {
+        "zh": "地圖與音樂的結果取自 8078 的預期結果，掛斷電話的結果取自 8597。8597 只出現 1/10，還沒有分析。",
+        "en": "The Maps and music outcomes come from the expected result of 8078, the call outcome from 8597. 8597 happened 1 in 10 times and is not analysed yet."
+       }
+      }
+     ],
+     "checks": [
+      {
+       "id": "H4-1",
+       "t": {
+        "zh": "Siri 結束後，ISM 為什麼送出 UserOnOff = false",
+        "en": "Why ISM sends UserOnOff = false after Siri ends"
+       },
+       "issues": [
+        "NR1LT-8078",
+        "NR1LT-8079",
+        "NR1LT-8086",
+        "NR1LT-8088"
+       ],
+       "who": "ISM, SP"
+      },
+      {
+       "id": "H4-2",
+       "t": {
+        "zh": "NR1LB-366 寫的是藍牙通話中切換畫面，修正是否也涵蓋 Siri；沒有的話要另開票",
+        "en": "NR1LB-366 describes leaving the screen during a Bluetooth call. Does its fix cover Siri too? If not, raise a separate ticket"
+       },
+       "issues": [
+        "NR1LT-8078",
+        "NR1LT-8079",
+        "NR1LT-8086",
+        "NR1LT-8088"
+       ],
+       "who": "Harman, ISM"
+      },
+      {
+       "id": "H4-3",
+       "t": {
+        "zh": "三種結束結果（地圖、音樂、其他）是否同意",
+        "en": "Agree the three outcomes (Maps, music, anything else)"
+       },
+       "issues": [
+        "NR1LT-8078",
+        "NR1LT-8597"
+       ],
+       "who": "ISM, SP, PhoneHMI"
+      },
+      {
+       "id": "H4-4",
+       "t": {
+        "zh": "手動解除後由誰恢復 CP 音樂，靜音由誰解除",
+        "en": "After the user exits, who resumes CP music and who clears the mute"
+       },
+       "issues": [
+        "NR1LT-8079",
+        "NR1LT-8086"
+       ],
+       "who": "AMM, SP"
+      },
+      {
+       "id": "H4-5",
+       "t": {
+        "zh": "H4-1 修好後重測 ChangeMode 數量，再決定 Audio Take 是否要改",
+        "en": "Once H4-1 is fixed, re-count ChangeMode, then decide whether Audio Take needs a change"
+       },
+       "issues": [
+        "NR1LT-8088"
+       ],
+       "who": "SP, Test"
+      },
+      {
+       "id": "H4-6",
+       "t": {
+        "zh": "藍牙通話掛斷後，ISM 依什麼條件回到 OFF",
+        "en": "What tells ISM to go back to OFF when a Bluetooth call ends"
+       },
+       "issues": [
+        "NR1LT-8597"
+       ],
+       "who": "PhoneHMI, ISM"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "AAF1A",
+       "k": "d",
+       "why": {
+        "zh": "8078 / 8079 / 8086 / 8088 / 8597 的測試案例",
+        "en": "Test case of 8078 / 8079 / 8086 / 8088 / 8597"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "161A7",
+       "k": "r",
+       "why": {
+        "zh": "用 Siri 播音樂",
+        "en": "Ask Siri to play music"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "E07CB",
+       "k": "r",
+       "why": {
+        "zh": "Siri 中斷 CP 音樂",
+        "en": "Siri interrupts CP music"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "I1",
+       "k": "r",
+       "why": {
+        "zh": "AA 的 Display + Audio OFF（8136）",
+        "en": "Display + Audio OFF with AA (8136)"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "I",
+   "name": {
+    "zh": "通話狀態與電話畫面",
+    "en": "Call state and Phone screens"
+   },
+   "goal": {
+    "zh": "通話狀態只有一個來源，電話畫面依實際可用的功能顯示。",
+    "en": "One source for call state; Phone screens show only what is really available."
+   },
+   "subs": [
+    {
+     "id": "I1",
+     "name": {
+      "zh": "通話狀態同步",
+      "en": "Call state sync"
+     },
+     "issues": [
+      "NR1LT-8606",
+      "NR1LT-8069"
+     ],
+     "related": [],
+     "reqs": [
+      [
+       "CFTS026 TEL-108",
+       {
+        "zh": "所有通話結束後，通話狀態要設為 Not_Active",
+        "en": "When all calls end, the call status is set to Not_Active"
+       }
+      ],
+      [
+       "CFTS026 TEL-127",
+       {
+        "zh": "HU 要顯示來電狀態",
+        "en": "The HU shows the incoming call status"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "flow",
+       "title": {
+        "zh": "提案：通話狀態單一來源",
+        "en": "Proposal: one source for call state"
+       },
+       "basis": "draft",
+       "nodes": [
+        {
+         "id": "h",
+         "c": 0,
+         "r": 1,
+         "t": {
+          "zh": "手機 HFP 通話事件",
+          "en": "HFP call events"
+         },
+         "k": "start"
+        },
+        {
+         "id": "sv",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "MeaaPhoneService\n唯一來源",
+          "en": "MeaaPhoneService\nsingle source"
+         },
+         "k": "key"
+        },
+        {
+         "id": "sb",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "狀態列",
+          "en": "Status bar"
+         },
+         "k": "step",
+         "m": [
+          "NR1LT-8606"
+         ]
+        },
+        {
+         "id": "cl",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "儀表",
+          "en": "Cluster"
+         },
+         "k": "step",
+         "m": [
+          "NR1LT-8069"
+         ]
+        },
+        {
+         "id": "ism",
+         "c": 2,
+         "r": 2,
+         "t": {
+          "zh": "ISM（H4）",
+          "en": "ISM (H4)"
+         },
+         "k": "step"
+        }
+       ],
+       "edges": [
+        {
+         "f": "h",
+         "t": "sv",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "sv",
+         "t": "sb",
+         "l": {
+          "zh": "",
+          "en": ""
+         },
+         "m": "v"
+        },
+        {
+         "f": "sv",
+         "t": "cl",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "sv",
+         "t": "ism",
+         "l": {
+          "zh": "",
+          "en": ""
+         },
+         "m": "v"
+        }
+       ],
+       "note": {
+        "zh": "AA 通話走的是藍牙電話，儀表資訊由 MeaaPhoneService 送出（8069 的分析）。狀態列目前讀哪裡還沒確認。",
+        "en": "AA calls use the Bluetooth phone, and MeaaPhoneService feeds the cluster (from the 8069 analysis). Where the status bar reads from today is not confirmed."
+       }
+      },
+      {
+       "type": "seq",
+       "title": {
+        "zh": "提案：藍牙通話中連上 AA",
+        "en": "Proposal: AA connects during a Bluetooth call"
+       },
+       "basis": "draft",
+       "lanes": [
+        {
+         "zh": "手機",
+         "en": "Phone"
+        },
+        {
+         "zh": "SP",
+         "en": "SP"
+        },
+        {
+         "zh": "MeaaPhoneService",
+         "en": "MeaaPhoneService"
+        },
+        {
+         "zh": "儀表 / 狀態列",
+         "en": "Cluster / status bar"
+        }
+       ],
+       "steps": [
+        {
+         "n": 2,
+         "l": {
+          "zh": "藍牙通話中",
+          "en": "Bluetooth call active"
+         },
+         "k": ""
+        },
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "連上 AA",
+          "en": "AA connects"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "通知 AA 已連線",
+          "en": "AA connected"
+         },
+         "k": ""
+        },
+        {
+         "n": 2,
+         "l": {
+          "zh": "重新讀取通話狀態",
+          "en": "Read call state again"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 3,
+         "l": {
+          "zh": "重送通話資訊",
+          "en": "send call info again"
+         },
+         "k": "",
+         "m": [
+          "NR1LT-8069"
+         ]
+        },
+        {
+         "f": 0,
+         "t": 2,
+         "l": {
+          "zh": "HFP：通話結束",
+          "en": "HFP: call ended"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 3,
+         "l": {
+          "zh": "清除通話狀態",
+          "en": "clear call state"
+         },
+         "k": "",
+         "m": [
+          "NR1LT-8606"
+         ]
+        }
+       ]
+      }
+     ],
+     "checks": [
+      {
+       "id": "I1-1",
+       "t": {
+        "zh": "狀態列與儀表的通話狀態，現在各讀哪個來源",
+        "en": "Where the status bar and the cluster read call state today"
+       },
+       "issues": [
+        "NR1LT-8606",
+        "NR1LT-8069"
+       ],
+       "who": "PhoneHMI, MeaaPhoneService"
+      },
+      {
+       "id": "I1-2",
+       "t": {
+        "zh": "AA 接手後由誰觸發重送通話資訊",
+        "en": "Who triggers the re-send once AA takes over"
+       },
+       "issues": [
+        "NR1LT-8069"
+       ],
+       "who": "MeaaPhoneService, SP"
+      },
+      {
+       "id": "I1-3",
+       "t": {
+        "zh": "掛斷後有沒有收到 HFP 結束事件，狀態列由誰清除",
+        "en": "After hang-up, does the HFP end event arrive, and who clears the status bar"
+       },
+       "issues": [
+        "NR1LT-8606"
+       ],
+       "who": "PhoneHMI, CMS"
+      }
+     ],
+     "cases": [
+      {
+       "p": "AA",
+       "id": "IBTMI04",
+       "k": "d",
+       "why": {
+        "zh": "8069 的測試案例",
+        "en": "Test case of 8069"
+       }
+      },
+      {
+       "p": "AA",
+       "sec": "PhoneCallTests",
+       "k": "r",
+       "why": {
+        "zh": "通話狀態與中斷",
+        "en": "Call state and interruptions"
+       }
+      }
+     ]
+    },
+    {
+     "id": "I2",
+     "name": {
+      "zh": "電話入口與聯絡人",
+      "en": "Phone entry and contacts"
+     },
+     "issues": [
+      "NR1LT-7873",
+      "NR1LT-8589"
+     ],
+     "related": [],
+     "reqs": [
+      [
+       "CFTS026 TEL-057",
+       {
+        "zh": "電話簿不可用時停用 Contacts，可用時啟用",
+        "en": "Contacts softkey off when the phonebook is not available, on when it is"
+       }
+      ],
+      [
+       "CFTS026 TEL-061",
+       {
+        "zh": "下載期間可先用該手機上次存的電話簿",
+        "en": "During a download the phone's previously stored phonebook stays usable"
+       }
+      ],
+      [
+       "Phone HMI L&F",
+       {
+        "zh": "APPS 的 Phone 入口行為，目前手上沒有這份文件",
+        "en": "Behaviour of the Phone entry in APPS; this document is not at hand"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "flow",
+       "title": {
+        "zh": "提案：進入電話後的判斷",
+        "en": "Proposal: opening Phone"
+       },
+       "basis": "draft",
+       "nodes": [
+        {
+         "id": "a",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "從 APPS 點 Phone",
+          "en": "Phone tapped in APPS"
+         },
+         "k": "start"
+        },
+        {
+         "id": "q1",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "有 HFP 連線？",
+          "en": "HFP connected?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "dl",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "裝置清單",
+          "en": "Device list"
+         },
+         "k": "step"
+        },
+        {
+         "id": "dp",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "直接進撥號畫面",
+          "en": "Open the dialer"
+         },
+         "k": "ok",
+         "m": [
+          "NR1LT-7873"
+         ]
+        },
+        {
+         "id": "q2",
+         "c": 1,
+         "r": 2,
+         "t": {
+          "zh": "有可用的電話簿？",
+          "en": "Phonebook available?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "on",
+         "c": 2,
+         "r": 2,
+         "t": {
+          "zh": "Contacts 可按",
+          "en": "Contacts on"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "off",
+         "c": 1,
+         "r": 3,
+         "t": {
+          "zh": "Contacts 停用",
+          "en": "Contacts off"
+         },
+         "k": "ok",
+         "m": [
+          "NR1LT-8589"
+         ]
+        }
+       ],
+       "edges": [
+        {
+         "f": "a",
+         "t": "q1",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q1",
+         "t": "dl",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "q1",
+         "t": "dp",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "dp",
+         "t": "q2",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q2",
+         "t": "on",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "off",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        }
+       ],
+       "note": {
+        "zh": "8589：DMS 和 HCI 都分不出使用者是否按了「不允許」，票內提議改看 PBAP 是否連線。TEL-057 只看電話簿可不可用，沒有要求分辨拒絕原因。",
+        "en": "8589: neither DMS nor HCI can tell that the user chose Don't allow; the ticket suggests using the PBAP connection instead. TEL-057 only asks whether the phonebook is available, not why."
+       }
+      }
+     ],
+     "checks": [
+      {
+       "id": "I2-1",
+       "t": {
+        "zh": "AA 連線時點 Phone 應直接進撥號畫面，或照現況先進裝置清單",
+        "en": "With AA connected, should Phone open the dialer directly, or the device list as today"
+       },
+       "issues": [
+        "NR1LT-7873"
+       ],
+       "who": "PhoneHMI, SYS2"
+      },
+      {
+       "id": "I2-2",
+       "t": {
+        "zh": "Contacts 是否以 PBAP 未連線來停用；其他原因斷線也停用可否接受",
+        "en": "Turn Contacts off when PBAP is not connected; is it acceptable that other PBAP failures do the same"
+       },
+       "issues": [
+        "NR1LT-8589"
+       ],
+       "who": "PhoneHMI, DMS, CMS"
+      },
+      {
+       "id": "I2-3",
+       "t": {
+        "zh": "PBAP 未連線但有上次存的電話簿時，Contacts 要不要保留",
+        "en": "If PBAP is down but a stored phonebook exists, does Contacts stay on"
+       },
+       "issues": [
+        "NR1LT-8589"
+       ],
+       "who": "PhoneHMI, SYS2"
+      }
+     ],
+     "cases": []
     }
    ]
   }
