@@ -1,8 +1,8 @@
 {
  "updated": "2026-12-29",
  "scope": {
-  "zh": "NR1LT 未完成 Bug，負責人 Shane、Weili 與 Vincent（2026-12-29）",
-  "en": "Open NR1LT bugs assigned to Shane, Weili and Vincent (2026-12-29)"
+  "zh": "NR1LT 未完成 Bug，負責人 Shane、Weili、Vincent 與 Jesse，加上 8077 的子票（2026-12-29）",
+  "en": "Open NR1LT bugs assigned to Shane, Weili, Vincent and Jesse, plus the subtasks of 8077 (2026-12-29)"
  },
  "excluded": [
   {
@@ -247,7 +247,17 @@
         "zh": "紅色虛線：log 顯示 DMS 也會直接呼叫藍牙（NR1LT-8442、8202），和「CMS 執行」的分工重疊，要先決定保留或收回。",
         "en": "Red dashed: logs show DMS also calls Bluetooth directly (NR1LT-8442, 8202), overlapping with \"CMS executes\". Decide whether to keep it."
        },
-       "cw": 275
+       "cw": 275,
+       "who": [
+        "shane",
+        "weili",
+        "vincent",
+        "sunqi"
+       ],
+       "opt": [
+        "jesse",
+        "subr"
+       ]
       }
      ],
      "checks": [
@@ -399,6 +409,14 @@
          },
          "k": "ret"
         }
+       ],
+       "who": [
+        "shane",
+        "weili",
+        "xinying"
+       ],
+       "opt": [
+        "vincent"
        ]
       }
      ],
@@ -586,6 +604,14 @@
          },
          "k": "bad"
         }
+       ],
+       "who": [
+        "shane",
+        "weili",
+        "sunqi"
+       ],
+       "opt": [
+        "lin"
        ]
       },
       {
@@ -735,7 +761,15 @@
        "note": {
         "zh": "有線 carplay 能力要搭配 CONN_USB 判斷，否則會像 7826 一樣停在 CONNECTING。",
         "en": "Wired carplay capability must be read together with CONN_USB; otherwise the state sticks at CONNECTING, as in 7826."
-       }
+       },
+       "who": [
+        "shane",
+        "weili",
+        "sunqi"
+       ],
+       "opt": [
+        "lin"
+       ]
       }
      ],
      "checks": [
@@ -1068,7 +1102,14 @@
         "zh": "8068 是 DMS 在名稱為 null 時建了空名條目；8627 疑似 iPod 連線沿用了先前 CP 的紀錄，待 DMS 確認。",
         "en": "8068: DMS created an entry while the name was null. 8627: an iPod connection seems to reuse the earlier CP record; DMS to confirm."
        },
-       "cw": 220
+       "cw": 220,
+       "who": [
+        "shane",
+        "weili",
+        "xinying",
+        "tang"
+       ],
+       "opt": []
       }
      ],
      "checks": [
@@ -1324,7 +1365,14 @@
          },
          "k": ""
         }
-       ]
+       ],
+       "who": [
+        "shane",
+        "weili",
+        "xinying",
+        "meng"
+       ],
+       "opt": []
       }
      ],
      "checks": [
@@ -1612,7 +1660,16 @@
         "zh": "8578（雙邊刪除後配對失敗）還在等重抓 log，8440（搜尋畫面 crash）尚未分析，兩張的根因都未明。",
         "en": "8578 (pairing fails after both sides delete) is waiting for new logs and 8440 (search screen crash) is not analysed yet. Neither root cause is known."
        },
-       "cw": 230
+       "cw": 230,
+       "who": [
+        "shane",
+        "weili",
+        "sunqi"
+       ],
+       "opt": [
+        "vincent",
+        "lin"
+       ]
       }
      ],
      "checks": [
@@ -1740,10 +1797,7 @@
      "related": [
       "NR1LT-8091",
       "NR1LT-8155",
-      "NR1LT-8050",
-      "NR1LT-8530",
-      "NR1LT-8531",
-      "NR1LT-8534"
+      "NR1LT-8050"
      ],
      "reqs": [
       [
@@ -1880,7 +1934,15 @@
        "note": {
         "zh": "時間限制：點火到 ⑤ 熱啟動 2 秒、冷啟動 7 秒；⑤ 到 ⑦ 3 秒。8075 實測約 10 秒與 3.3 秒，8077 約 33.8 秒與 10.6 秒。HFP 要排在 RFCOMM 之後。",
         "en": "Limits: ignition to ⑤ 2 s warm, 7 s cold; ⑤ to ⑦ 3 s. Measured: 8075 about 10 s and 3.3 s, 8077 about 33.8 s and 10.6 s. HFP must come after RFCOMM."
-       }
+       },
+       "who": [
+        "shane",
+        "weili",
+        "zhang"
+       ],
+       "opt": [
+        "jesse"
+       ]
       }
      ],
      "checks": [
@@ -2142,6 +2204,15 @@
           "NR1LT-8596"
          ]
         }
+       ],
+       "who": [
+        "weili",
+        "cj",
+        "shane",
+        "xinying"
+       ],
+       "opt": [
+        "vasim"
        ]
       }
      ],
@@ -2242,6 +2313,251 @@
        "why": {
         "zh": "熄火後重新上電",
         "en": "Power cycle"
+       }
+      }
+     ]
+    },
+    {
+     "id": "D3",
+     "name": {
+      "zh": "冷啟動各段耗時（8077 子票）",
+      "en": "Cold start, step by step (subtasks of 8077)"
+     },
+     "issues": [
+      "NR1LT-8534",
+      "NR1LT-8535",
+      "NR1LT-8536",
+      "NR1LT-8538",
+      "NR1LT-8533",
+      "NR1LT-8530",
+      "NR1LT-8531",
+      "NR1LT-8537"
+     ],
+     "related": [],
+     "reqs": [
+      [
+       "Facets-754E6",
+       {
+        "zh": "冷啟動：開機到藍牙第一包 7 秒內，藍牙第一包到 CP 畫面 3 秒內（取自 8077 子票）",
+        "en": "Cold start: power-on to first Bluetooth packet within 7 s, first packet to CarPlay display within 3 s (as quoted in the 8077 subtasks)"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "seq",
+       "title": {
+        "zh": "現況：NR1L 比 FCA 慢在哪裡",
+        "en": "Today: where NR1L is slower than FCA"
+       },
+       "basis": "log",
+       "lanes": [
+        {
+         "zh": "Android 平台",
+         "en": "Android platform"
+        },
+        {
+         "zh": "藍牙",
+         "en": "Bluetooth"
+        },
+        {
+         "zh": "CMS",
+         "en": "CMS"
+        },
+        {
+         "zh": "DMS",
+         "en": "DMS"
+        },
+        {
+         "zh": "SP",
+         "en": "SP"
+        }
+       ],
+       "steps": [
+        {
+         "n": 0,
+         "l": {
+          "zh": "SystemServer 入口",
+          "en": "SystemServer entry"
+         },
+         "k": ""
+        },
+        {
+         "f": 0,
+         "t": 4,
+         "l": {
+          "zh": "8534：各服務晚\n4.5～4.9 秒才啟動",
+          "en": "8534: services start\n4.5 to 4.9 s late"
+         },
+         "k": "bad",
+         "m": [
+          "NR1LT-8534"
+         ]
+        },
+        {
+         "n": 1,
+         "l": {
+          "zh": "8533：藍牙晚 2.8 秒開，再多花 6.3 秒",
+          "en": "8533: enable 2.8 s late, then 6.3 s slower"
+         },
+         "k": "bad",
+         "m": [
+          "NR1LT-8533"
+         ]
+        },
+        {
+         "n": 2,
+         "l": {
+          "zh": "8535：熱點晚 3.4 秒開，再多花 3.7 秒",
+          "en": "8535: hotspot 3.4 s late, then 3.7 s slower"
+         },
+         "k": "bad",
+         "m": [
+          "NR1LT-8535"
+         ]
+        },
+        {
+         "n": 4,
+         "l": {
+          "zh": "8531：SP 初始化 6.1 → 4.7 秒，已修改",
+          "en": "8531: SP init 6.1 to 4.7 s, fixed"
+         },
+         "k": "ok",
+         "m": [
+          "NR1LT-8531"
+         ]
+        },
+        {
+         "f": 3,
+         "t": 4,
+         "l": {
+          "zh": "8536：多花 5.9 秒\n才呼叫 listen",
+          "en": "8536: 5.9 s longer\nto call listen"
+         },
+         "k": "bad",
+         "m": [
+          "NR1LT-8536"
+         ]
+        },
+        {
+         "n": 4,
+         "l": {
+          "zh": "8530、8537：熱點資訊與重複設定，已修改",
+          "en": "8530, 8537: hotspot info and repeat set-up, fixed"
+         },
+         "k": "ok",
+         "m": [
+          "NR1LT-8530",
+          "NR1LT-8537"
+         ]
+        },
+        {
+         "f": 4,
+         "t": 0,
+         "l": {
+          "zh": "8538：CP 畫面\n多花 0.46 秒",
+          "en": "8538: CP screen\n0.46 s longer"
+         },
+         "k": "bad",
+         "m": [
+          "NR1LT-8538"
+         ]
+        }
+       ],
+       "note": {
+        "zh": "數字是 NR1L 比 FCA 平均多花的時間（8531 是修改前後），各段會重疊，不能相加。8533 已關閉，但只是改在 8077 追蹤：藍牙程序三輪都先當掉一次再重啟，還沒有修正紀錄。",
+        "en": "Figures are how much longer NR1L takes than FCA on average (8531: before and after its fix). Steps overlap, so do not add them up. 8533 is closed only because it moved to 8077: the Bluetooth process crashed once and restarted in all three runs, with no fix recorded yet."
+       },
+       "who": [
+        "jesse",
+        "weili",
+        "shane",
+        "zhang"
+       ],
+       "opt": [
+        "hemx",
+        "sunqi"
+       ]
+      }
+     ],
+     "checks": [
+      {
+       "id": "D3-1",
+       "t": {
+        "zh": "服務啟動前系統在等什麼，能不能提前",
+        "en": "What the system waits for before starting the services, and can they start earlier"
+       },
+       "issues": [
+        "NR1LT-8534"
+       ],
+       "who": "Android, SP, CMS, DMS"
+      },
+      {
+       "id": "D3-2",
+       "t": {
+        "zh": "藍牙程序當掉重啟與開啟過慢，由誰負責（8533 已關閉，改在 8077 追蹤）",
+        "en": "Who owns the Bluetooth crash, restart and slow enable (8533 closed, tracked in 8077)"
+       },
+       "issues": [
+        "NR1LT-8533"
+       ],
+       "who": "CMS, Android Bluetooth"
+      },
+      {
+       "id": "D3-3",
+       "t": {
+        "zh": "熱點能不能更早要求開啟；開啟過程慢在哪",
+        "en": "Can the hotspot be requested earlier, and where does bring-up lose time"
+       },
+       "issues": [
+        "NR1LT-8535"
+       ],
+       "who": "CMS, Android Wi-Fi"
+      },
+      {
+       "id": "D3-4",
+       "t": {
+        "zh": "DMS 啟動到呼叫 listenForWirelessDevice，時間花在藍牙恢復、投影要求還是 CMS 準備",
+        "en": "From DMS launch to listenForWirelessDevice: Bluetooth recovery, projection request or CMS preparation"
+       },
+       "issues": [
+        "NR1LT-8536"
+       ],
+       "who": "DMS, CMS"
+      },
+      {
+       "id": "D3-5",
+       "t": {
+        "zh": "顯示 CP 畫面的 Activity 為什麼啟動較慢；重測時一起記錄首幀",
+        "en": "Why the CarPlay Activity starts slower; record the first frame in the re-test"
+       },
+       "issues": [
+        "NR1LT-8538"
+       ],
+       "who": "Android, SP"
+      },
+      {
+       "id": "D3-6",
+       "t": {
+        "zh": "已修改的 3 項一起重測，確認離 7 秒、3 秒還差多少",
+        "en": "Re-test the 3 fixes together and see how far from 7 s and 3 s we are"
+       },
+       "issues": [
+        "NR1LT-8530",
+        "NR1LT-8531",
+        "NR1LT-8537"
+       ],
+       "who": "SP, Test"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "754E6",
+       "k": "d",
+       "why": {
+        "zh": "8077 與子票的測試案例",
+        "en": "Test case of 8077 and its subtasks"
        }
       }
      ]
@@ -2465,7 +2781,15 @@
         "zh": "8634：SP 已回報 AA 能力，但沒收到 connect()。要求可能在仲裁中被略過，待 DMS 確認。",
         "en": "8634: SP reported AA capability but connect() never came. The request may have been dropped here; DMS to confirm."
        },
-       "cw": 205
+       "cw": 205,
+       "who": [
+        "shane",
+        "weili",
+        "tang"
+       ],
+       "opt": [
+        "vincent"
+       ]
       }
      ],
      "checks": [
@@ -2677,7 +3001,13 @@
          },
          "k": "ret"
         }
-       ]
+       ],
+       "who": [
+        "shane",
+        "weili",
+        "sunqi"
+       ],
+       "opt": []
       },
       {
        "type": "seq",
@@ -2765,7 +3095,13 @@
          },
          "k": "ret"
         }
-       ]
+       ],
+       "who": [
+        "shane",
+        "weili",
+        "sunqi"
+       ],
+       "opt": []
       }
      ],
      "checks": [
@@ -3045,7 +3381,13 @@
         "zh": "8557 可能是 Pixel 斷開後自行重新列舉 USB，被當成新插入。10 秒是票內觀察到的時間，不是規格值；手機行為仍待驗證。",
         "en": "8557 may be a Pixel re-enumerating USB after the disconnect and being taken as a new plug-in. 10 s is the time seen in the ticket, not a spec value, and the phone behaviour still needs checking."
        },
-       "cw": 240
+       "cw": 240,
+       "who": [
+        "shane",
+        "weili",
+        "xinying"
+       ],
+       "opt": []
       }
      ],
      "checks": [
@@ -3302,7 +3644,16 @@
         "zh": "CONM-152 要求投影時停用 HFP，與 Google R06-166 不一致。圖依 Apple / Google 需求畫，CP 與 AA 分開。",
         "en": "CONM-152 disables HFP during projection, which conflicts with Google R06-166. The diagram follows the Apple / Google requirements and keeps CP and AA apart."
        },
-       "cw": 210
+       "cw": 210,
+       "who": [
+        "shane",
+        "weili",
+        "liu"
+       ],
+       "opt": [
+        "vasim",
+        "yang"
+       ]
       },
       {
        "type": "flow",
@@ -3405,7 +3756,16 @@
         "zh": "期望結果取自 7930：B 連 HFP、C 連 A2DP；現況是兩者都連到 B。",
         "en": "Expected result from 7930: HFP to B, A2DP to C. Today both go to B."
        },
-       "cw": 230
+       "cw": 230,
+       "who": [
+        "shane",
+        "weili",
+        "liu"
+       ],
+       "opt": [
+        "vasim",
+        "yang"
+       ]
       }
      ],
      "checks": [
@@ -3768,7 +4128,15 @@
         "zh": "8550：PhoneHMI 在 SP 回報 wifi_CP 前約 0.4 秒就進入一般配對彈窗，之後不再跳 CP 彈窗。",
         "en": "8550: PhoneHMI entered the normal pairing popup about 0.4 s before SP reported wifi_CP, and the CP popup never came."
        },
-       "cw": 205
+       "cw": 205,
+       "who": [
+        "shane",
+        "vincent",
+        "hemx",
+        "sunqi",
+        "leyo"
+       ],
+       "opt": []
       }
      ],
      "checks": [
@@ -4016,7 +4384,15 @@
         "zh": "8442 初步懷疑：DMS 把有線 CP 主動釋放的 HFP 當成電話斷線，根因仍待確認。",
         "en": "8442, early suspicion: DMS treats the HFP released on purpose by wired CP as a lost phone. Root cause not confirmed."
        },
-       "cw": 230
+       "cw": 230,
+       "who": [
+        "shane",
+        "justin",
+        "hemx"
+       ],
+       "opt": [
+        "vincent"
+       ]
       }
      ],
      "checks": [
@@ -4210,7 +4586,14 @@
        "note": {
         "zh": "8184 是連 A2DP 時按一次出現兩次，原因還沒查到。新版 build 若 PROXI 的方向盤按鍵類型為 0，所有方向盤按鍵都不會動作，重測前要先設好。",
         "en": "8184: with A2DP connected, one press shows it twice; the cause is not known yet. On new builds, if the PROXI steering-wheel command type is 0, no steering-wheel key works, so set it before re-testing."
-       }
+       },
+       "who": [
+        "vincent",
+        "afzal"
+       ],
+       "opt": [
+        "sunqi"
+       ]
       }
      ],
      "checks": [
@@ -4398,7 +4781,13 @@
         "zh": "8525 不是 crash：AA 首幀後約 379 ms，PhoneHMI 把 PhoneMainActivity 拉到前景。觸發來源待查。",
         "en": "8525 is not a crash: about 379 ms after the first AA frame, PhoneHMI brought PhoneMainActivity to the front. The trigger is still to be found."
        },
-       "cw": 230
+       "cw": 230,
+       "who": [
+        "vincent",
+        "xinying",
+        "shane"
+       ],
+       "opt": []
       },
       {
        "type": "seq",
@@ -4474,7 +4863,13 @@
          },
          "k": "bad"
         }
-       ]
+       ],
+       "who": [
+        "vincent",
+        "xinying",
+        "shane"
+       ],
+       "opt": []
       }
      ],
      "checks": [
@@ -4712,7 +5107,16 @@
        "note": {
         "zh": "修正方式：音訊模式回到 NORMAL 後，AMM 忽略 Telecom 殘留的焦點（NR1LT-8562，eng build）。8561 的純藍牙通話段是另一個問題，根因未明。",
         "en": "Fix: once the audio mode is NORMAL, AMM ignores Telecom's leftover focus (NR1LT-8562, eng build). The Bluetooth-only part of 8561 is a separate issue with no root cause yet."
-       }
+       },
+       "who": [
+        "weili",
+        "subr",
+        "kvvd"
+       ],
+       "opt": [
+        "vasim",
+        "chen"
+       ]
       }
      ],
      "checks": [
@@ -4912,7 +5316,16 @@
        "note": {
         "zh": "目前測試從抬手起算。12/21 與 12/24 超時的 5 輪扣掉 ④ 後約 354～489 ms；這是錄影減 log 的估算。",
         "en": "The test measures from finger lift. Without ④, the five runs over the limit on 12/21 and 12/24 come to about 354 to 489 ms (video time minus log time, an estimate)."
-       }
+       },
+       "who": [
+        "weili",
+        "sunjf",
+        "wang",
+        "vasim"
+       ],
+       "opt": [
+        "yang"
+       ]
       }
      ],
      "checks": [
@@ -5155,7 +5568,15 @@
        "note": {
         "zh": "Siri 結束後 ISM 多送了 UserOnOff = false，HU 因此回到 OFF。8079、8086、8088 的分析都指向這一步，要先解決它再重測。",
         "en": "After Siri ends, ISM also sends UserOnOff = false, so the HU goes back to OFF. The analysis of 8079, 8086 and 8088 all points here; fix this first, then re-test them."
-       }
+       },
+       "who": [
+        "vincent",
+        "xinying",
+        "vasim"
+       ],
+       "opt": [
+        "subr"
+       ]
       },
       {
        "type": "flow",
@@ -5317,7 +5738,13 @@
        "note": {
         "zh": "地圖與音樂的結果取自 8078 的預期結果，掛斷電話的結果取自 8597。8597 只出現 1/10，還沒有分析。",
         "en": "The Maps and music outcomes come from the expected result of 8078, the call outcome from 8597. 8597 happened 1 in 10 times and is not analysed yet."
-       }
+       },
+       "who": [
+        "vincent",
+        "xinying",
+        "subr"
+       ],
+       "opt": []
       }
      ],
      "checks": [
@@ -5440,8 +5867,8 @@
   {
    "id": "I",
    "name": {
-    "zh": "通話狀態與電話畫面",
-    "en": "Call state and Phone screens"
+    "zh": "電話、通話與儀表",
+    "en": "Phone, calls and cluster"
    },
    "goal": {
     "zh": "通話狀態只有一個來源，電話畫面依實際可用的功能顯示。",
@@ -5580,7 +6007,15 @@
        "note": {
         "zh": "AA 通話走的是藍牙電話，儀表資訊由 MeaaPhoneService 送出（8069 的分析）。狀態列目前讀哪裡還沒確認。",
         "en": "AA calls use the Bluetooth phone, and MeaaPhoneService feeds the cluster (from the 8069 analysis). Where the status bar reads from today is not confirmed."
-       }
+       },
+       "who": [
+        "vincent",
+        "kvvd",
+        "hussain"
+       ],
+       "opt": [
+        "xinying"
+       ]
       },
       {
        "type": "seq",
@@ -5675,6 +6110,14 @@
           "NR1LT-8606"
          ]
         }
+       ],
+       "who": [
+        "vincent",
+        "kvvd",
+        "hussain"
+       ],
+       "opt": [
+        "xinying"
        ]
       }
      ],
@@ -5908,7 +6351,16 @@
        "note": {
         "zh": "8589：DMS 和 HCI 都分不出使用者是否按了「不允許」，票內提議改看 PBAP 是否連線。TEL-057 只看電話簿可不可用，沒有要求分辨拒絕原因。",
         "en": "8589: neither DMS nor HCI can tell that the user chose Don't allow; the ticket suggests using the PBAP connection instead. TEL-057 only asks whether the phonebook is available, not why."
-       }
+       },
+       "who": [
+        "vincent",
+        "shane",
+        "weili",
+        "liu"
+       ],
+       "opt": [
+        "leyo"
+       ]
       }
      ],
      "checks": [
@@ -5947,8 +6399,594 @@
       }
      ],
      "cases": []
+    },
+    {
+     "id": "I3",
+     "name": {
+      "zh": "儀表音樂與通話資訊",
+      "en": "Music and call info on the cluster"
+     },
+     "issues": [
+      "NR1LT-8235",
+      "NR1LT-8239"
+     ],
+     "related": [
+      "NR1LB-317",
+      "NR1LT-8069"
+     ],
+     "reqs": [
+      [
+       "NR1LT-8235",
+       {
+        "zh": "儀表要同步顯示歌名、演出者與圖示，切歌即時更新",
+        "en": "The cluster shows track, artist and icon in sync, and updates on track change"
+       }
+      ],
+      [
+       "NR1LT-8239",
+       {
+        "zh": "儀表要同步顯示聯絡人或號碼與通話狀態",
+        "en": "The cluster shows contact or number and call status in sync"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "flow",
+       "title": {
+        "zh": "現況：儀表沒有資訊的原因",
+        "en": "Today: why the cluster is empty"
+       },
+       "basis": "log",
+       "nodes": [
+        {
+         "id": "a",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "HU 開機",
+          "en": "HU boots"
+         },
+         "k": "start"
+        },
+        {
+         "id": "q",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "硬體有 bootinfo？",
+          "en": "Hardware has bootinfo?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "y",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "canarch 自動設好",
+          "en": "canarch set at boot"
+         },
+         "k": "step"
+        },
+        {
+         "id": "ok",
+         "c": 3,
+         "r": 0,
+         "t": {
+          "zh": "儀表正常顯示",
+          "en": "Cluster shows info"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "e",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "canarch 是空的",
+          "en": "canarch is empty"
+         },
+         "k": "bad",
+         "m": [
+          "NR1LT-8235",
+          "NR1LT-8239"
+         ]
+        },
+        {
+         "id": "r",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "ClusterHAL 拒絕資料\nstatus=6",
+          "en": "ClusterHAL rejects data\nstatus=6"
+         },
+         "k": "bad"
+        },
+        {
+         "id": "x",
+         "c": 3,
+         "r": 1,
+         "t": {
+          "zh": "沒有音樂與通話資訊",
+          "en": "No music or call info"
+         },
+         "k": "bad"
+        }
+       ],
+       "edges": [
+        {
+         "f": "a",
+         "t": "q",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q",
+         "t": "y",
+         "l": {
+          "zh": "DV2",
+          "en": "DV2"
+         }
+        },
+        {
+         "f": "y",
+         "t": "ok",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q",
+         "t": "e",
+         "l": {
+          "zh": "ED",
+          "en": "ED"
+         }
+        },
+        {
+         "f": "e",
+         "t": "r",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "r",
+         "t": "x",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        }
+       ],
+       "note": {
+        "zh": "R6 固定用 Atlantis High，所以 ED 台架正常；R7 改成讀屬性 persist.vendor.sys.canarch，ED 台架沒有這個值。",
+        "en": "R6 was fixed to Atlantis High, so ED benches worked. R7 reads persist.vendor.sys.canarch, which ED benches do not have."
+       },
+       "who": [
+        "jesse",
+        "hussain"
+       ],
+       "opt": [
+        "kvvd",
+        "sunqi"
+       ]
+      },
+      {
+       "type": "flow",
+       "title": {
+        "zh": "提案：認證分支的暫時做法",
+        "en": "Proposal: workaround on the certification branch"
+       },
+       "basis": "draft",
+       "nodes": [
+        {
+         "id": "a",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "預設 canarch = AtHi",
+          "en": "Default canarch = AtHi"
+         },
+         "k": "start"
+        },
+        {
+         "id": "b",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "先出 eng build",
+          "en": "Eng build first"
+         },
+         "k": "step"
+        },
+        {
+         "id": "q",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "ED 台架測試通過？",
+          "en": "Passes on the ED bench?"
+         },
+         "k": "q",
+         "m": [
+          "NR1LT-8235",
+          "NR1LT-8239"
+         ]
+        },
+        {
+         "id": "y",
+         "c": 3,
+         "r": 0,
+         "t": {
+          "zh": "併入認證分支",
+          "en": "Merge to the certification branch"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "x",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "再查 ClusterHAL",
+          "en": "Back to ClusterHAL"
+         },
+         "k": "bad"
+        }
+       ],
+       "edges": [
+        {
+         "f": "a",
+         "t": "b",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "b",
+         "t": "q",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q",
+         "t": "y",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q",
+         "t": "x",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        }
+       ],
+       "note": {
+        "zh": "手動設定同一個值已能正常顯示，但改在 build 裡還沒測過。只適用 Atlantis High 台架，不進 develop。手動設定在重刷或恢復原廠後會消失。",
+        "en": "Setting the value by hand already works; the build change itself is untested. Atlantis High benches only, not for develop. A manual setting is lost after a reflash or factory reset."
+       },
+       "who": [
+        "jesse",
+        "leyo",
+        "hussain",
+        "sunqi",
+        "du"
+       ],
+       "opt": []
+      }
+     ],
+     "checks": [
+      {
+       "id": "I3-1",
+       "t": {
+        "zh": "認證 build 用哪個分支，由誰併入並提供 build",
+        "en": "Which branch the certification build uses, and who merges and delivers it"
+       },
+       "issues": [
+        "NR1LT-8235",
+        "NR1LT-8239"
+       ],
+       "who": "Android, 認證"
+      },
+      {
+       "id": "I3-2",
+       "t": {
+        "zh": "用 eng build 在 ED 台架測儀表音樂與通話",
+        "en": "Test music and call info on the ED bench with the eng build"
+       },
+       "issues": [
+        "NR1LT-8235",
+        "NR1LT-8239"
+       ],
+       "who": "Test"
+      },
+      {
+       "id": "I3-3",
+       "t": {
+        "zh": "用同一版重測 8069，確認是不是同一個原因",
+        "en": "Re-test 8069 on the same build to see whether it shares this cause"
+       },
+       "issues": [
+        "NR1LT-8069"
+       ],
+       "who": "Test, PhoneHMI"
+      }
+     ],
+     "cases": [
+      {
+       "p": "AA",
+       "id": "M2",
+       "k": "d",
+       "why": {
+        "zh": "8235 / 8239 的測試案例",
+        "en": "Test case of 8235 / 8239"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "M3",
+       "k": "r",
+       "why": {
+        "zh": "儀表相關 case（8239 票內列出）",
+        "en": "Cluster case listed in 8239"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "M4",
+       "k": "r",
+       "why": {
+        "zh": "儀表相關 case（8239 票內列出）",
+        "en": "Cluster case listed in 8239"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "M5",
+       "k": "r",
+       "why": {
+        "zh": "儀表相關 case（8239 票內列出）",
+        "en": "Cluster case listed in 8239"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "M6",
+       "k": "r",
+       "why": {
+        "zh": "儀表相關 case（8239 票內列出）",
+        "en": "Cluster case listed in 8239"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "M7",
+       "k": "r",
+       "why": {
+        "zh": "儀表相關 case（8239 票內列出）",
+        "en": "Cluster case listed in 8239"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "M8",
+       "k": "r",
+       "why": {
+        "zh": "儀表相關 case（8239 票內列出）",
+        "en": "Cluster case listed in 8239"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "M9",
+       "k": "r",
+       "why": {
+        "zh": "儀表相關 case（8239 票內列出）",
+        "en": "Cluster case listed in 8239"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "M10",
+       "k": "r",
+       "why": {
+        "zh": "儀表相關 case（8239 票內列出）",
+        "en": "Cluster case listed in 8239"
+       }
+      }
+     ]
     }
    ]
   }
- ]
+ ],
+ "people": {
+  "shane": {
+   "n": "Shane",
+   "r": {
+    "zh": "DMS",
+    "en": "DMS"
+   }
+  },
+  "weili": {
+   "n": "Weili",
+   "r": {
+    "zh": "CMS / 藍牙",
+    "en": "CMS / Bluetooth"
+   }
+  },
+  "vincent": {
+   "n": "Vincent",
+   "r": {
+    "zh": "PhoneHMI / ISM",
+    "en": "PhoneHMI / ISM"
+   }
+  },
+  "jesse": {
+   "n": "Jesse",
+   "r": {
+    "zh": "Android 平台",
+    "en": "Android platform"
+   }
+  },
+  "leyo": {
+   "n": "Leyo",
+   "r": {
+    "zh": "需求 / 認證",
+    "en": "Requirements / certification"
+   }
+  },
+  "sunqi": {
+   "n": "孙琦",
+   "r": {
+    "zh": "SP 窗口",
+    "en": "SP contact"
+   }
+  },
+  "xinying": {
+   "n": "辛颖",
+   "r": {
+    "zh": "SP",
+    "en": "SP"
+   }
+  },
+  "hemx": {
+   "n": "何明轩",
+   "r": {
+    "zh": "SP",
+    "en": "SP"
+   }
+  },
+  "meng": {
+   "n": "孟庆奎",
+   "r": {
+    "zh": "SP（AA 配對）",
+    "en": "SP (AA pairing)"
+   }
+  },
+  "tang": {
+   "n": "唐竞远",
+   "r": {
+    "zh": "SP（USB / AA）",
+    "en": "SP (USB / AA)"
+   }
+  },
+  "zhang": {
+   "n": "张立双",
+   "r": {
+    "zh": "SP（開機時間）",
+    "en": "SP (start-up time)"
+   }
+  },
+  "sunjf": {
+   "n": "孙久峰",
+   "r": {
+    "zh": "SP（畫面時間）",
+    "en": "SP (screen time)"
+   }
+  },
+  "wang": {
+   "n": "王锦喆",
+   "r": {
+    "zh": "無線封包分析",
+    "en": "Air trace analysis"
+   }
+  },
+  "liu": {
+   "n": "刘显鹤",
+   "r": {
+    "zh": "TS 藍牙",
+    "en": "TS Bluetooth"
+   }
+  },
+  "cj": {
+   "n": "CJ 黃清俊",
+   "r": {
+    "zh": "USB / STR",
+    "en": "USB / STR"
+   }
+  },
+  "subr": {
+   "n": "Subramanya",
+   "r": {
+    "zh": "音訊 / AMM",
+    "en": "Audio / AMM"
+   }
+  },
+  "kvvd": {
+   "n": "KVVD",
+   "r": {
+    "zh": "藍牙電話",
+    "en": "Bluetooth phone"
+   }
+  },
+  "hussain": {
+   "n": "Hussain",
+   "r": {
+    "zh": "儀表",
+    "en": "Cluster"
+   }
+  },
+  "afzal": {
+   "n": "Afzal",
+   "r": {
+    "zh": "方向盤按鍵",
+    "en": "Steering-wheel keys"
+   }
+  },
+  "justin": {
+   "n": "JustinCC",
+   "r": {
+    "zh": "8442 初步分析",
+    "en": "8442 first analysis"
+   }
+  },
+  "vasim": {
+   "n": "Vasim",
+   "r": {
+    "zh": "Harman",
+    "en": "Harman"
+   }
+  },
+  "du": {
+   "n": "杜鸿运",
+   "r": {
+    "zh": "測試",
+    "en": "Test"
+   }
+  },
+  "yang": {
+   "n": "杨百全",
+   "r": {
+    "zh": "測試",
+    "en": "Test"
+   }
+  },
+  "chen": {
+   "n": "陈璐瑶",
+   "r": {
+    "zh": "測試",
+    "en": "Test"
+   }
+  },
+  "lin": {
+   "n": "林嘉漳",
+   "r": {
+    "zh": "測試",
+    "en": "Test"
+   }
+  }
+ }
 }

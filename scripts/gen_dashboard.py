@@ -1175,6 +1175,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .ds-fig .cap .caption { margin: 0; font-weight: 400; }
   .ds-fig .cap a { color: var(--series-cp); }
   .ds-fig.hot .cv { border-color: #e0a800; box-shadow: inset 0 0 0 1px #e0a800; }
+  .ds-ppl { display: flex; flex-wrap: wrap; gap: 5px 6px; align-items: center; margin: 0 0 7px; font-size: 12.5px; }
+  .ds-ppl .h { font-weight: 600; margin-right: 2px; }
+  .ds-ppl .h.opt { margin-left: 8px; font-weight: 400; color: var(--text-secondary); }
+  .ds-ppl > .opt { display: contents; }
+  .ds-pp { border: 1px solid var(--border); border-radius: 12px; padding: 2px 9px; background: var(--surface-1); color: var(--text-secondary); white-space: nowrap; }
+  .ds-pp b { color: var(--text-primary); font-weight: 600; }
+  .ds-ppl > .opt .ds-pp { border-style: dashed; }
   .ds-fig .pin rect { fill: #ffd43b; stroke: #b88700; }
   .ds-fig .pin text { fill: #4a3800; font-size: 11.5px; font-weight: 700; }
   .ds-topic .ds-hot { float: right; }
@@ -2437,6 +2444,10 @@ const STRINGS = {
   ds_v_hot: { zh: n => `★ 優先討論 (${n})`, en: n => `★ Discuss first (${n})` },
   ds_hot: { zh: '★ 優先討論', en: '★ Discuss first' },
   ds_hot_n: { zh: n => `★ 優先 ${n}`, en: n => `★ First ${n}` },
+  ds_subtask_of: { zh: p => `(${p} 的子票)`, en: p => `(subtask of ${p})` },
+  ds_ppl: { zh: '一起討論', en: 'Discuss with' },
+  ds_ppl_opt: { zh: '需要時加入', en: 'If needed' },
+  ds_ppl_tip: { zh: '依 Jira 指派與分析留言整理(2026-12-29)', en: 'From Jira assignments and analysis comments (2026-12-29)' },
   ds_hot_hint: { zh: '與 Pretest(含 Jira 的 Pre-Cert 標籤)或 AA design 相關、還沒解決、設計也還沒定的票。圖上的 ★ 標出票的問題落在哪一步。排序:AA design 在前,再依 Jira 優先度與到期日。checklist 都勾完或票結案後,標記會自動消失。',
                  en: 'Tickets tied to Pretest (including Jira\'s Pre-Cert labels) or AA design that are neither resolved nor settled. The ★ in a diagram shows the step the ticket is about. Order: AA design first, then Jira priority and due date. A mark goes away once its checklist is ticked or the ticket is closed.' },
   ds_hot_none: { zh: '目前沒有需要優先討論的票。', en: 'Nothing to discuss first right now.' },
@@ -13872,6 +13883,8 @@ function vtTicket(k) { return `<a href="${esc(ticketUrl(k))}" target="_blank" re
 function jiraStatusOf(k) {
   const tk = ptTicket(k);
   if (tk) return { status: tk.status, done: !!tk.done, statusCategory: tk.statusCategory, who: tk.assignee || '' };
+  const su = dsSubtask(k);
+  if (su) return { status: su.s, done: su.cat === 'done', statusCategory: su.cat, who: su.a || '' };
   const lb = (RAW.nr1lb || {})[k];
   if (lb && lb.s) return { status: lb.s, done: lb.cat === 'done', statusCategory: lb.cat, who: lb.a || '' };
   for (const b of BUGS || []) {
@@ -13978,7 +13991,21 @@ function dsChecks(sub) {
 function dsState(id) { return DS_NOTES.checks[id] || {}; }
 function dsCount(items) { return items.filter(c => dsState(c.id).done).length; }
 function dsPrimary(tp) { return tp.subs.flatMap(sub => sub.issues); }
-function dsSolved(k) { const tk = ptTicket(k); return !!(tk && tk.done); }
+function dsSolved(k) { return !!dsTk(k).done; }
+// A bug's subtasks are not in the bug export; subtasks.json lists them under their parent.
+function dsSubtask(k) {
+  for (const [p, list] of Object.entries(SUBTASKS)) { const x = list.find(q => q.k === k); if (x) return Object.assign({ parent: p }, x); }
+  return null;
+}
+// Summary, assignee, priority and due date of any ticket the tab lists: ours, a subtask
+// (with its parent's priority) or one of Harman's.
+function dsTk(k) {
+  const tk = ptTicket(k); if (tk) return tk;
+  const s = dsSubtask(k);
+  if (s) return { key: k, summary: s.t, assignee: s.a, due: s.due, done: s.cat === 'done', priority: (ptTicket(s.parent) || {}).priority || '' };
+  const lb = (RAW.nr1lb || {})[k];
+  return lb ? { key: k, summary: lb.t, assignee: lb.a, due: lb.due, done: lb.cat === 'done', priority: lb.pri } : {};
+}
 // Checklist items that mention an issue decide it, whichever subtopic they sit in.
 function dsIssueChecks(k) { return dsSubs().flatMap(x => x.sub.checks).filter(c => c.issues.includes(k)); }
 function dsDecided(k) { const cs = dsIssueChecks(k); return cs.length > 0 && cs.every(c => dsState(c.id).done); }
@@ -13986,9 +14013,11 @@ function dsDecided(k) { const cs = dsIssueChecks(k); return cs.length > 0 && cs.
 function dsPreCert(k) { return ((ptTicket(k) || {}).labels || []).filter(l => /^pre-?cert/i.test(l)); }
 // "Discuss first": a main ticket of some subtopic that is tied to Pretest (the Pretest tab's
 // own bug list, or a Pre-Cert label in Jira) or carries the "AA design" flag, until it is resolved or its design settled.
+function dsPretest(k) { return ptAllBugs().some(b => b.key === k) || dsPreCert(k).length > 0; }
 function dsHotWhy(k) {
+  const su = dsSubtask(k);   // a subtask counts when its parent does
   if (dsSolved(k) || dsDecided(k) || !DESIGN.topics.some(tp => dsPrimary(tp).includes(k))) return [];
-  return [bugFlagLabel(k) === 'AA design' && 'AA design', (ptAllBugs().some(b => b.key === k) || dsPreCert(k).length > 0) && 'Pretest'].filter(Boolean);
+  return [bugFlagLabel(k) === 'AA design' && 'AA design', (dsPretest(k) || (su && dsPretest(su.parent))) && 'Pretest'].filter(Boolean);
 }
 function dsHot(k) { return dsHotWhy(k).length > 0; }
 function dsFigKeys(d) { return [...new Set((d.steps || d.nodes).flatMap(x => x.m || []))]; }
@@ -13998,7 +14027,7 @@ function dsPinSvg(k, cx, cy) {
   return `<g class="pin"><title>${esc(k)}</title><rect x="${cx - 29}" y="${cy - 9}" width="58" height="18" rx="9"/><text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle">${esc(txt)}</text></g>`;
 }
 function dsHotKeys() {
-  const pr = ['Highest', 'High', 'Medium', 'Low', 'Lowest'], tk = k => ptTicket(k) || {};
+  const pr = ['Highest', 'High', 'Medium', 'Low', 'Lowest'], tk = dsTk;
   const rank = k => [dsHotWhy(k).includes('AA design') ? 0 : 1, (pr.indexOf(tk(k).priority) + 6) % 6, tk(k).due || '9999'];
   return DESIGN.topics.flatMap(dsPrimary).filter(dsHot).map(k => [k, rank(k)])
     .sort((a, b) => a[1][0] - b[1][0] || a[1][1] - b[1][1] || String(a[1][2]).localeCompare(String(b[1][2]))).map(x => x[0]);
@@ -14177,11 +14206,19 @@ function dsFlowSvg(d) {
   }).join('');
   return { W, H, svg: lines + labels + boxes };
 }
+function dsPeople(ids) {
+  return ids.map(id => (DESIGN.people || {})[id]).filter(Boolean).map(p => `<span class="ds-pp"><b>${esc(p.n)}</b> ${esc(vtx(p.r))}</span>`).join('');
+}
+function dsPplHtml(d) {
+  if (!(d.who || []).length) return '';
+  return `<div class="ds-ppl" title="${esc(t('ds_ppl_tip'))}"><span class="h">👥 ${esc(t('ds_ppl'))}</span>${dsPeople(d.who)}` +
+    ((d.opt || []).length ? `<span class="h opt">${esc(t('ds_ppl_opt'))}</span><span class="opt">${dsPeople(d.opt)}</span>` : '') + '</div>';
+}
 function dsFigHtml(d) {
   const g = d.type === 'seq' ? dsSeqSvg(d) : dsFlowSvg(d);
   const hot = dsFigKeys(d).filter(dsHot);
   return `<div class="ds-fig${hot.length ? ' hot' : ''}"><div class="cap"><span>${esc(vtx(d.title))}</span><span class="ds-basis ${esc(d.basis)}">${esc(t('ds_b_' + d.basis))}</span>
-      ${hot.length ? `<span class="badge ds-hot">${esc(t('ds_hot'))}</span>` + hot.map(k => `<span class="caption">${vtTicket(k)} ${esc(dsHotWhy(k).join(' + '))}</span>`).join('') : ''}</div>
+      ${hot.length ? `<span class="badge ds-hot">${esc(t('ds_hot'))}</span>` + hot.map(k => `<span class="caption">${vtTicket(k)} ${esc(dsHotWhy(k).join(' + '))}</span>`).join('') : ''}</div>${dsPplHtml(d)}
     <div class="cv"><svg role="img" aria-label="${esc(vtx(d.title))}" viewBox="0 0 ${g.W} ${Math.ceil(g.H)}" width="${g.W}">${g.svg}</svg></div>
     ${d.note ? `<p class="note">${vtText(vtx(d.note))}</p>` : ''}</div>`;
 }
@@ -14204,10 +14241,10 @@ function dsCheckHtml(c, sub) {
     </div></li>`;
 }
 function dsIssueRow(k, role, where) {
-  const tk = ptTicket(k);
+  const tk = dsTk(k);
   return `<tr><td class="k">${vtTicket(k)}${dsHot(k) ? ` <span class="badge ds-hot" title="${esc(t('ds_hot') + ': ' + dsHotWhy(k).join(' + '))}">★</span>` : ''}</td>${where === undefined ? `<td class="k">${esc(role)}</td>` : `<td class="w">${where}</td>`}
     <td class="k">${dsJiraBadge(k)}</td><td class="k">${dsDesignBadge(k)}</td>
-    <td>${esc(tk ? tk.assignee : '')}</td><td>${esc(tk ? tk.summary : t('ds_unknown'))}</td></tr>`;
+    <td>${esc(tk.assignee || '')}</td><td>${esc(tk.summary || t('ds_unknown'))}</td></tr>`;
 }
 function dsIssueTable(rows, second) {
   return `<div class="ds-wrap"><table class="ds-tbl"><thead><tr><th>Key</th><th>${esc(second)}</th><th>${esc(t('ds_th_status'))}</th>
@@ -14255,7 +14292,7 @@ function dsViewTopics() {
 }
 function dsViewHot() {
   const rows = dsHotKeys().map(k => {
-    const tk = ptTicket(k) || {}, f = BUG_FLAGS[k];
+    const tk = dsTk(k), f = BUG_FLAGS[k];
     const why = dsHotWhy(k).map(w => w === 'AA design' ? `<b>AA design</b>${f && f.note ? '<br><span class="caption">' + esc(f.note) + '</span>' : ''}`
       : `<b>Pretest</b>${dsHotCases(k)}`).join('<br>');
     const figs = dsSubs().flatMap(({ tp, sub }) => sub.diagrams.map((d, i) => ({ tp, sub, d, i }))).filter(x => dsFigKeys(x.d).includes(k))
@@ -14269,6 +14306,8 @@ function dsViewHot() {
 }
 // The case ids a ticket's title names, e.g. [Facets-4B10B] or [PCTS-B7/B8].
 function dsHotCases(k) {
+  const su = dsSubtask(k);
+  if (su) return dsHotCases(su.parent) + ' ' + esc(t('ds_subtask_of', su.parent.replace(/^NR1LT-/, '')));
   const ids = [...((ptTicket(k) || {}).summary || '').matchAll(/(?:facets?|pcts)-\s*([A-Z0-9/]+)/gi)].map(m => m[1]);
   return ' ' + esc((ids.length ? ids : dsPreCert(k)).join('、'));
 }
