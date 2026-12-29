@@ -30,6 +30,10 @@
         {
           "key": "NR1LB-316",
           "title": "AA [Sensor Log Tests] Test failed for Sensor Log"
+        },
+        {
+          "key": "NR1LT-8237",
+          "title": "AA [Sensor Log Tests] Test failed for Sensor Log (MDT, blocked by NR1LB-316)"
         }
       ],
       "context": {
@@ -338,6 +342,7 @@
             {
               "id": "S19",
               "status": "fail",
+              "ticket": "NR1LT-8447",
               "title": {
                 "zh": "日間 / 夜間模式",
                 "en": "Day / night mode"
@@ -378,6 +383,7 @@
             {
               "id": "S24",
               "status": "fail",
+              "ticket": "NR1LT-7996",
               "title": {
                 "zh": "油量 %、續航、低油量警告",
                 "en": "Fuel %, range, low-fuel warning"
@@ -398,6 +404,7 @@
             {
               "id": "S27",
               "status": "fail",
+              "ticket": "NR1LT-8447",
               "title": {
                 "zh": "感測器回報頻率限流",
                 "en": "Sensor rate limiting"
