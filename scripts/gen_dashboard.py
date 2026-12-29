@@ -174,6 +174,16 @@ try:
 except FileNotFoundError:
     DATA["vehicle_test"] = None
 
+# Architecture Design tab: design_topics.json is the hand-written content (topics,
+# diagrams as data, checklist, issue / test-case mapping); design_notes.json holds the
+# ticks and conclusions saved from the page. The page re-reads both from the repo at load.
+for _key, _path in (("design_topics", "design_topics.json"), ("design_notes", "design_notes.json")):
+    try:
+        with open(_path, encoding="utf-8") as f:
+            DATA[_key] = json.load(f)
+    except FileNotFoundError:
+        DATA[_key] = None
+
 # The Facets / PCTS test-case results, built from the two round workbooks by
 # build_pretest.py. Optional: without it the Pretest tab shows only the Jira bug list,
 # which is what it showed before this file existed.
@@ -1142,6 +1152,70 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                  vertical-align: -1px; box-shadow: inset 0 0 0 1px var(--pri-ring); }
   .ac-hint { color: var(--muted); }
   .panel-lead { margin: 0 0 16px; }
+  /* Architecture Design tab: topic picker, diagrams, discussion checklist, impact lists. */
+  .ds-views { margin: 0 0 14px; }
+  .ds-chip { font: inherit; font-size: 13px; }
+  .ds-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 0 0 18px; }
+  .ds-topic { text-align: left; font: inherit; color: var(--text-primary); background: var(--surface-1); cursor: pointer;
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .ds-topic:hover, .ds-topic.on { border-color: var(--series-cp); }
+  .ds-topic.on { box-shadow: inset 0 0 0 1px var(--series-cp); }
+  .ds-topic b { display: block; font-size: 14px; margin-bottom: 6px; }
+  .ds-topic .m { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+  .ds-goal { margin: 0 0 14px; font-size: 14px; color: var(--text-secondary); max-width: 80ch; }
+  .ds-sub > h2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .ds-sub h3 { font-size: 14px; margin: 20px 0 6px; }
+  .ds-fig { margin: 12px 0 4px; }
+  .ds-fig .cap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+  .ds-fig .cv { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--page); padding: 10px; }
+  .ds-fig svg { display: block; margin: 0 auto; height: auto; }
+  .ds-fig .note { font-size: 12.5px; color: var(--text-secondary); margin: 6px 0 0; line-height: 1.6; max-width: 90ch; }
+  .ds-fig .note a { color: var(--series-cp); }
+  .ds-basis { font-size: 11px; font-weight: 600; border-radius: 10px; padding: 2px 8px; border: 1px solid var(--border); color: var(--text-secondary); }
+  .ds-basis.draft { border-style: dashed; border-color: var(--series-aa); color: var(--series-aa); }
+  .ds-fig .bx { fill: var(--surface-1); stroke: var(--baseline); }
+  .ds-fig .bx.key { fill: color-mix(in srgb, var(--series-cp) 12%, var(--surface-1)); stroke: var(--series-cp); }
+  .ds-fig .bx.ok { fill: color-mix(in srgb, var(--series-ipod) 13%, var(--surface-1)); stroke: var(--series-ipod); }
+  .ds-fig .bx.bad { fill: color-mix(in srgb, var(--critical) 9%, var(--surface-1)); stroke: var(--critical); }
+  .ds-fig .bx.tbd { stroke: var(--series-aa); stroke-dasharray: 5 4; }
+  .ds-fig .bx.q { fill: var(--surface-1); stroke: var(--series-cp); }
+  .ds-fig .bx.start { fill: var(--grid); stroke: var(--baseline); }
+  .ds-fig text { fill: var(--text-primary); font-size: 13px; }
+  .ds-fig text.lb { font-size: 12px; fill: var(--text-secondary); }
+  .ds-fig text.lb.bad { fill: var(--critical); }
+  .ds-fig .lbg { fill: var(--page); }
+  .ds-fig .ln { fill: none; stroke: var(--text-secondary); stroke-width: 1.3; }
+  .ds-fig .ln.ret { stroke-dasharray: 5 4; }
+  .ds-fig .ln.bad { stroke: var(--critical); stroke-dasharray: 6 4; }
+  .ds-fig .life { stroke: var(--baseline); stroke-dasharray: 3 4; }
+  .ds-fig .ah { fill: var(--text-secondary); }
+  .ds-fig .ah.bad { fill: var(--critical); }
+  .ds-tbl { font-size: 13px; }
+  .ds-tbl td { vertical-align: top; }
+  .ds-tbl a, .ds-reqs a, .ds-ck a { color: var(--series-cp); }
+  .ds-tbl td.k { white-space: nowrap; }
+  .ds-tbl td .ds-lk { text-align: left; }
+  .ds-tbl th.w, .ds-tbl td.w { min-width: 170px; }
+  .ds-kind-r { background: transparent; border: 1px solid var(--baseline); color: var(--text-secondary); }
+  .ds-wrap { overflow-x: auto; }
+  .ds-reqs { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  .ds-reqs li { padding: 3px 0; }
+  .ds-reqs b { margin-right: 8px; }
+  .ds-ck { list-style: none; margin: 0; padding: 0; }
+  .ds-ck > li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; padding: 9px 0; border-bottom: 1px solid var(--grid); font-size: 13.5px; }
+  .ds-ck input[type=checkbox] { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--series-cp); cursor: pointer; }
+  .ds-ck .txt { line-height: 1.5; cursor: pointer; }
+  .ds-ck li.done .txt { color: var(--text-secondary); }
+  .ds-ck .mt { font-size: 12px; color: var(--text-secondary); margin-top: 3px; display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: center; }
+  .ds-ck .cc { font-size: 13px; margin-top: 5px; padding: 5px 9px; border-radius: 6px; background: var(--page); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ds-lk { font: inherit; font-size: 12px; background: none; border: 0; padding: 0; color: var(--series-cp); cursor: pointer; }
+  .ds-lk:hover { text-decoration: underline; }
+  .ds-edit { display: flex; gap: 6px; margin-top: 6px; align-items: flex-start; flex-wrap: wrap; }
+  .ds-edit textarea, .ds-add input { flex: 1 1 260px; font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--border);
+    border-radius: 6px; background: var(--surface-1); color: var(--text-primary); }
+  .ds-add { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .ds-status { font-size: 12px; color: var(--text-secondary); min-height: 1.2em; }
+  .ds-gap { margin-top: 18px; }
   .vt-lead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
   .vt-risk { border-left: 4px solid var(--critical); background: color-mix(in srgb, var(--critical) 8%, transparent);
              padding: 8px 12px; border-radius: 6px; margin: 4px 0 12px; font-size: 13.5px; }
@@ -1909,6 +1983,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <button data-tab="QnA" data-i18n-tab="qna">Q&amp;A</button>
   <button data-tab="Compare" data-i18n-tab="compare">Compare</button>
   <button data-tab="Knowledge" data-i18n-tab="knowledge">Knowledge</button>
+  <button data-tab="Design" data-i18n-tab="design">Architecture</button>
 </nav>
 <main>
 
@@ -2001,6 +2076,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <div class="panel" id="panel-QnA"></div>
   <div class="panel" id="panel-Compare"></div>
   <div class="panel" id="panel-Knowledge"></div>
+  <div class="panel" id="panel-Design"></div>
 
 </main>
 
@@ -2346,6 +2422,69 @@ const STRINGS = {
   headerUpdatedAt: { zh: d => `最後更新日期:${d}`, en: d => `Last updated: ${d}` },
   tab_overview: { zh: '總覽', en: 'Overview' },
   tab_knowledge: { zh: '知識庫', en: 'Knowledge' },
+  tab_design: { zh: '架構設計', en: 'Architecture' },
+  ds_heading: { zh: 'Projection / CMS / DMS 架構設計', en: 'Projection / CMS / DMS architecture design' },
+  ds_caption: { zh: (scope, d) => `範圍:${scope} · 內容更新 ${d}`, en: (scope, d) => `Scope: ${scope} · content updated ${d}` },
+  ds_empty: { zh: '尚未建立 design_topics.json', en: 'design_topics.json has not been created yet' },
+  ds_v_topics: { zh: '主題與圖', en: 'Topics and diagrams' },
+  ds_v_checks: { zh: '討論 checklist', en: 'Discussion checklist' },
+  ds_v_issues: { zh: 'Issue 對照', en: 'Issues' },
+  ds_v_cases: { zh: 'Pretest 影響', en: 'Pretest impact' },
+  ds_t_checks: { zh: '已討論完', en: 'Discussed' },
+  ds_t_checks_sub: { zh: n => n ? `還有 ${n} 項待討論` : '全部討論完', en: n => n ? `${n} still open` : 'All discussed' },
+  ds_t_decided: { zh: '設計已定的 Issue', en: 'Issues with a settled design' },
+  ds_t_decided_sub: { zh: '相關 checklist 都已勾選', en: 'Every related checklist item is ticked' },
+  ds_t_solved: { zh: '已解決的 Issue', en: 'Issues resolved' },
+  ds_t_solved_sub: { zh: '依 Jira 狀態', en: 'From the Jira status' },
+  ds_t_cases: { zh: '受影響的 Pretest case', en: 'Pretest cases affected' },
+  ds_t_cases_sub: { zh: n => `${n} 個目前 Fail / Block · AA 有線、無線分開算`, en: n => `${n} Fail / Block now · AA wired and wireless counted separately` },
+  ds_m_checks: { zh: (a, b) => `討論 ${a}/${b}`, en: (a, b) => `Discussed ${a}/${b}` },
+  ds_m_issues: { zh: (a, b) => b ? `Issue 已解 ${a}/${b}` : '共同底圖', en: (a, b) => b ? `Resolved ${a}/${b}` : 'Shared base' },
+  ds_b_log: { zh: '依 log 整理', en: 'From logs' },
+  ds_b_spec: { zh: '依規格整理', en: 'From requirements' },
+  ds_b_draft: { zh: '提案,待討論', en: 'Proposal, to discuss' },
+  ds_h_checks: { zh: '討論 checklist', en: 'Discussion checklist' },
+  ds_h_issues: { zh: '相關 Issue', en: 'Related issues' },
+  ds_h_cases: { zh: '可能影響的 Pretest case', en: 'Pretest cases that may be affected' },
+  ds_h_reqs: { zh: '相關需求', en: 'Related requirements' },
+  ds_th_status: { zh: 'Jira 狀態', en: 'Jira status' },
+  ds_th_design: { zh: '設計', en: 'Design' },
+  ds_th_topic: { zh: '主題', en: 'Topic' },
+  ds_th_case: { zh: 'Case', en: 'Case' },
+  ds_th_result: { zh: '目前結果', en: 'Current result' },
+  ds_th_kind: { zh: '影響', en: 'Impact' },
+  ds_th_why: { zh: '原因', en: 'Reason' },
+  ds_kind_d: { zh: '直接', en: 'Direct' },
+  ds_kind_r: { zh: '回歸', en: 'Regression' },
+  ds_kind_hint: { zh: '直接:Issue 票上寫明的 case。回歸:行為相關,設計改動後建議重測;這部分是依 case 名稱、測試備註或類別推定。',
+                  en: 'Direct: named in the issue ticket. Regression: related behaviour, worth re-running after a design change; inferred from the case title, tester\'s note or section.' },
+  ds_sec_all: { zh: n => `整類 ${n} 個`, en: n => `whole section, ${n}` },
+  ds_no_case: { zh: '目前沒有對應的 Pretest case。', en: 'No Pretest case mapped.' },
+  ds_not_run: { zh: '這一輪沒有', en: 'Not in this round' },
+  ds_st_open: { zh: '待討論', en: 'To discuss' },
+  ds_st_part: { zh: (a, b) => `討論中 ${a}/${b}`, en: (a, b) => `In progress ${a}/${b}` },
+  ds_st_decided: { zh: '設計已定', en: 'Settled' },
+  ds_primary: { zh: '主要', en: 'Main' },
+  ds_related: { zh: '相關舊票', en: 'Earlier / linked' },
+  ds_excluded: { zh: '不屬於設計主題', en: 'Not a design topic' },
+  ds_unknown: { zh: '不在 Jira 匯出範圍', en: 'Outside the Jira export' },
+  ds_by: { zh: (who, d) => `${who} · ${d} 確認`, en: (who, d) => `Confirmed by ${who} · ${d}` },
+  ds_owner: { zh: w => `討論對象:${w}`, en: w => `With: ${w}` },
+  ds_add_note: { zh: '寫結論', en: 'Add conclusion' },
+  ds_edit_note: { zh: '改結論', en: 'Edit conclusion' },
+  ds_note_ph: { zh: '討論結論、決定了什麼', en: 'What was decided' },
+  ds_save: { zh: '儲存', en: 'Save' },
+  ds_cancel: { zh: '取消', en: 'Cancel' },
+  ds_add: { zh: '新增項目', en: 'Add item' },
+  ds_add_ph: { zh: '新增一個要討論的問題', en: 'Add a question to discuss' },
+  ds_del: { zh: '刪除', en: 'Delete' },
+  ds_del_confirm: { zh: '要刪除這個自訂項目嗎?', en: 'Delete this added item?' },
+  ds_saving: { zh: '儲存中…', en: 'Saving…' },
+  ds_saved: { zh: '已存到 GitHub', en: 'Saved to GitHub' },
+  ds_need_token: { zh: '要勾選或寫結論,需要先用右上角的 🔑 設定 GitHub token。', en: 'Set a GitHub token with the 🔑 button at the top right before ticking items or writing conclusions.' },
+  ds_f_open: { zh: '只看待討論', en: 'Open items only' },
+  ds_f_fail: { zh: '只看 Fail / Block', en: 'Fail / Block only' },
+  ds_open_topic: { zh: '看圖', en: 'Open topic' },
   tab_vehicle: { zh: '實車測試', en: 'Vehicle Test' },
   vt_heading: { zh: '實車測試現況', en: 'Vehicle test status' },
   vt_caption: { zh: d => `更新:${d} · 點各分項展開細節`, en: d => `Updated ${d} · open each group for details` },
@@ -13776,6 +13915,457 @@ function renderVehicleTestPanel() {
   }
 }
 
+// --- Architecture Design tab --------------------------------------------------------
+// Two files. design_topics.json is the content (topics, diagrams as data, checklist
+// questions, issue and test-case mapping) and is written by hand; design_notes.json is
+// what people tick and write on this tab, committed from the browser like the Q&A notes.
+// Both are baked in at build time and re-read from the repo at load, so editing either
+// one does not need a rebuild. Issue status and case results are looked up live from the
+// Jira export and the round workbooks — neither is stored in the content.
+const GITHUB_DS_PATH = 'design_notes.json';
+let DESIGN = RAW.design_topics || null;
+const DS_NOTES = Object.assign({ updated_at: null, updated_by: null, checks: {}, custom: {} }, RAW.design_notes || {});
+const DS_VIEWS = ['topics', 'checks', 'issues', 'cases'];
+const DS_UI = { view: 'topics', topic: 'A', open: false, fail: false, edit: null, msg: '' };
+try {
+  const p = JSON.parse(localStorage.getItem('cpaaDesignTab') || '{}');
+  if (DS_VIEWS.includes(p.view)) DS_UI.view = p.view;
+  if (p.topic) DS_UI.topic = p.topic;
+} catch (err) { /* private mode */ }
+
+function dsSubs() { return (DESIGN ? DESIGN.topics : []).flatMap(tp => tp.subs.map(sub => ({ tp, sub }))); }
+function dsChecks(sub) {
+  return sub.checks.concat((DS_NOTES.custom[sub.id] || []).map(c => ({ id: c.id, t: c.text, issues: [], who: '', custom: true })));
+}
+function dsState(id) { return DS_NOTES.checks[id] || {}; }
+function dsCount(items) { return items.filter(c => dsState(c.id).done).length; }
+function dsPrimary(tp) { return tp.subs.flatMap(sub => sub.issues); }
+function dsSolved(k) { const tk = ptTicket(k); return !!(tk && tk.done); }
+// Checklist items that mention an issue decide it, whichever subtopic they sit in.
+function dsIssueChecks(k) { return dsSubs().flatMap(x => x.sub.checks).filter(c => c.issues.includes(k)); }
+function dsDecided(k) { const cs = dsIssueChecks(k); return cs.length > 0 && cs.every(c => dsState(c.id).done); }
+function dsDesignBadge(k) {
+  const cs = dsIssueChecks(k);
+  if (!cs.length) return '—';
+  const n = dsCount(cs);
+  if (n === cs.length) return `<span class="badge done">${esc(t('ds_st_decided'))}</span>`;
+  return n ? `<span class="badge progress">${esc(t('ds_st_part', n, cs.length))}</span>` : `<span class="badge todo">${esc(t('ds_st_open'))}</span>`;
+}
+function dsJiraBadge(k) {
+  const tk = ptTicket(k);
+  return tk ? bugStatusBadge(tk) : `<span class="badge unknown" title="${esc(t('ds_unknown'))}">?</span>`;
+}
+
+// One mapping entry -> the case rows it stands for (an AA case runs wired and wireless).
+function dsCaseRows(ref) {
+  const plat = PRETEST_CASES && PRETEST_CASES.platforms && PRETEST_CASES.platforms[ref.p];
+  if (!plat) return [];
+  return plat.cases.filter(c => c.res !== 'N/A' && (ref.sec ? c.sec === ref.sec : c.id === ref.id));
+}
+function dsBadRes(c) { return c.res === 'Fail' || c.res === 'Block'; }
+function dsAllCases() {
+  const out = new Map();
+  dsSubs().forEach(({ tp, sub }) => sub.cases.forEach(ref => dsCaseRows(ref).forEach(c => {
+    const key = [ref.p, c.id, c.conn || ''].join('|');
+    const row = out.get(key) || { p: ref.p, c, k: 'r', refs: [] };
+    if (ref.k === 'd') row.k = 'd';
+    row.refs.push({ tp, sub, ref });
+    out.set(key, row);
+  })));
+  return [...out.values()].sort((a, b) => (a.k === b.k ? 0 : a.k === 'd' ? -1 : 1) || (dsBadRes(b.c) - dsBadRes(a.c)) ||
+    a.p.localeCompare(b.p) || a.c.id.localeCompare(b.c.id, undefined, { numeric: true }));
+}
+function dsResBadges(rows) {
+  if (!rows.length) return `<span class="badge unknown">${esc(t('ds_not_run'))}</span>`;
+  return rows.map(c => `${c.conn && rows.length > 1 ? `<span class="caption">${esc(c.conn)}</span> ` : ''}${ptcResBadge(c.res)}`).join(' ');
+}
+
+// ---- diagrams: drawn from data, so they follow the theme and the language ----------
+function dsTextW(str, px) {
+  let w = 0;
+  for (const ch of str) w += /[\u2e80-\uffef\u2460-\u24ff]/.test(ch) ? px : px * 0.56;
+  return w;
+}
+function dsWrapTo(part, max, px) {
+  const lines = [], toks = part.match(/[\u2e80-\uffef]|[^\s\u2e80-\uffef]+\s*|\s+/g) || [''];
+  let cur = '';
+  toks.forEach(tok => {
+    if (cur && dsTextW((cur + tok).trimEnd(), px) > max && !/^[\u3001\u3002\uff0c\uff1a\uff1b\uff09\uff1f\uff01,.:;)?!]/.test(tok)) { lines.push(cur.trimEnd()); cur = tok.trimStart(); }
+    else cur += tok;
+  });
+  return lines.concat(cur.trimEnd());
+}
+// Wrap, then even the lines out so the last one is not left with a single character.
+function dsWrap(str, max, px) {
+  return String(str).split('\n').flatMap(part => {
+    const first = dsWrapTo(part, max, px);
+    if (first.length < 2) return first;
+    for (let m = dsTextW(part, px) / first.length; m < max; m += 6) {
+      const got = dsWrapTo(part, m, px);
+      if (got.length === first.length && got.every(l => dsTextW(l, px) <= max + px)) return got;
+    }
+    return first;
+  });
+}
+function dsTextSvg(lines, x, y, lh, cls, anchor = 'middle') {
+  const y0 = y - (lines.length - 1) * lh / 2;
+  return `<text class="${cls}" text-anchor="${anchor}">` +
+    lines.map((l, i) => `<tspan x="${x}" y="${(y0 + i * lh).toFixed(1)}" dy=".35em">${esc(l)}</tspan>`).join('') + '</text>';
+}
+function dsHead(x, y, dir, cls) {
+  const p = { r: [[-8, -4.5], [-8, 4.5]], l: [[8, -4.5], [8, 4.5]], d: [[-4.5, -8], [4.5, -8]], u: [[-4.5, 8], [4.5, 8]] }[dir];
+  return `<path class="ah ${cls}" d="M${x} ${y} L${x + p[0][0]} ${y + p[0][1]} L${x + p[1][0]} ${y + p[1][1]} Z"/>`;
+}
+function dsLabel(lines, x, y, cls) {
+  if (!lines.length || !lines[0]) return '';
+  const w = Math.max(...lines.map(l => dsTextW(l, 12))) + 8, h = lines.length * 15 + 2;
+  return `<rect class="lbg" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}"/>` + dsTextSvg(lines, x, y, 15, 'lb ' + cls);
+}
+function dsSeqSvg(d) {
+  const nL = d.lanes.length, gap = nL >= 5 ? 205 : 235, pad = 95, W = pad * 2 + gap * (nL - 1), X = i => pad + i * gap;
+  let y = 62, body = '';
+  d.steps.forEach(st => {
+    const k = st.k || '';
+    if (st.n !== undefined) {
+      const lines = dsWrap(vtx(st.l), 158, 12.5), h = lines.length * 17 + 14;
+      body += `<rect class="bx ${k}" x="${X(st.n) - 88}" y="${y}" width="176" height="${h}" rx="5"/>` + dsTextSvg(lines, X(st.n), y + h / 2, 17, '');
+      y += h + 14;
+      return;
+    }
+    const a = X(st.f), b = X(st.t), right = b > a, lines = dsWrap(vtx(st.l), Math.abs(b - a) - 26, 12);
+    const ly = y + lines.length * 15 + 6;
+    // Beside the first lane gap, not across the middle, so a label never sits on a lifeline.
+    const mid = Math.abs(st.t - st.f) > 1 ? a + (right ? gap / 2 : -gap / 2) : (a + b) / 2;
+    const use = Math.abs(st.t - st.f) > 1 ? dsWrap(vtx(st.l), gap - 26, 12) : lines;
+    const yy = y + use.length * 15 + 6;
+    body += dsTextSvg(use, mid, y + use.length * 7.5, 15, 'lb ' + (k === 'bad' ? 'bad' : ''));
+    body += `<path class="ln ${k}" d="M${a} ${yy} L${b + (right ? -7 : 7)} ${yy}"/>` + dsHead(b, yy, right ? 'r' : 'l', k);
+    y = Math.max(yy, use === lines ? ly : yy) + 16;
+  });
+  const H = y + 6;
+  const heads = d.lanes.map((l, i) => {
+    const name = dsWrap(vtx(l), 140, 13);
+    return `<line class="life" x1="${X(i)}" y1="46" x2="${X(i)}" y2="${H}"/><rect class="bx key" x="${X(i) - 74}" y="6" width="148" height="40" rx="6"/>` +
+      dsTextSvg(name, X(i), 26, 16, '');
+  }).join('');
+  return { W, H, svg: heads + body };
+}
+function dsFlowSvg(d) {
+  const cw = d.cw || 210, bw = Math.min(cw - 58, 176), cols = Math.max(...d.nodes.map(x => x.c)) + 1, rows = Math.max(...d.nodes.map(x => x.r)) + 1;
+  const N = {};
+  d.nodes.forEach(x => { const lines = dsWrap(vtx(x.t), bw - 20, 13); N[x.id] = { x, lines, h: Math.max(x.h || 44, lines.length * 18 + 16), w: bw }; });
+  // Row height follows its tallest box, plus room for the edge labels between rows.
+  const rh = [], ry = [];
+  for (let r = 0; r < rows; r++) rh.push(Math.max(44, ...d.nodes.filter(x => x.r === r).map(x => N[x.id].h)));
+  let y = 12;
+  for (let r = 0; r < rows; r++) { ry.push(y + rh[r] / 2); y += rh[r] + 52; }
+  const W = cols * cw + 10, H = y - 52 + 14;
+  Object.values(N).forEach(m => { m.cx = m.x.c * cw + cw / 2 + 5; m.cy = ry[m.x.r]; });
+  let lines = '', labels = '';
+  d.edges.forEach(ed => {
+    if (ed.k === 'none') return;
+    const a = N[ed.f], b = N[ed.t], k = ed.k || '', o = ed.o || 0, txt = vtx(ed.l);
+    const lab = max => txt ? dsWrap(txt, max, 12) : [];
+    let p, dir, lx, ly, back, max;
+    if (a.x.r === b.x.r && a.x.c !== b.x.c) {
+      const rt = b.cx > a.cx, x1 = a.cx + (rt ? a.w / 2 : -a.w / 2), x2 = b.cx + (rt ? -b.w / 2 : b.w / 2), yy = a.cy + o;
+      p = [[x1, yy], [x2, yy]]; dir = rt ? 'r' : 'l'; back = rt ? 'l' : 'r';
+      lx = (x1 + x2) / 2; max = Math.abs(x2 - x1) - 8; const l = lab(max);
+      ly = l.length * 15 > 16 || dsTextW(txt, 12) > Math.abs(x2 - x1) - 26 ? yy - l.length * 7.5 - 6 : yy - 11;
+      labels += l.length ? dsTextSvg(l, lx, ly, 15, 'lb ' + k) : '';
+    } else if (a.x.c === b.x.c) {
+      const dn = b.cy > a.cy, y1 = a.cy + (dn ? a.h / 2 : -a.h / 2), y2 = b.cy + (dn ? -b.h / 2 : b.h / 2), xx = a.cx + o;
+      p = [[xx, y1], [xx, y2]]; dir = dn ? 'd' : 'u'; back = dn ? 'u' : 'd';
+      labels += dsLabel(lab(cw - 16), xx, (y1 + y2) / 2 - 2, k);
+    } else {
+      const rt = b.cx > a.cx, dn = b.cy > a.cy;
+      if (ed.m === 'h') {             // out of the side, into the top / bottom
+        const x1 = a.cx + (rt ? a.w / 2 : -a.w / 2), y2 = b.cy + (dn ? -b.h / 2 : b.h / 2);
+        p = [[x1, a.cy], [b.cx, a.cy], [b.cx, y2]]; dir = dn ? 'd' : 'u'; back = rt ? 'l' : 'r';
+        labels += dsLabel(lab(cw - 30), b.cx, (a.cy + y2) / 2, k);
+      } else if (ed.m === 's') {      // back along the other elbow: side of a, bottom / top of b
+        const x1 = a.cx + (rt ? a.w / 2 : -a.w / 2), y2 = b.cy + (dn ? -b.h / 2 : b.h / 2);
+        const xb = b.cx + (rt ? -1 : 1) * b.w / 4;
+        p = [[x1, a.cy], [xb, a.cy], [xb, y2]]; dir = dn ? 'd' : 'u'; back = rt ? 'l' : 'r';
+        labels += dsLabel(lab(cw), (x1 + xb) / 2, a.cy, k);
+      } else if (ed.m === 'v' && !d.edges.some(q => q.m === 's')) {   // down first, along the gap, then in
+        const y1 = a.cy + (dn ? a.h / 2 : -a.h / 2), y2 = b.cy + (dn ? -b.h / 2 : b.h / 2), my = (y1 + y2) / 2;
+        p = [[a.cx + o, y1], [a.cx + o, my], [b.cx, my], [b.cx, y2]]; dir = dn ? 'd' : 'u'; back = dn ? 'u' : 'd';
+        labels += dsLabel(lab(cw), (a.cx + b.cx) / 2, my, k);
+      } else if (ed.m === 'v') {      // side of a to the side of b, through the column gap
+        const x1 = a.cx + (rt ? a.w / 2 : -a.w / 2), x2 = b.cx + (rt ? -b.w / 2 : b.w / 2), mx = (x1 + x2) / 2;
+        p = [[x1, a.cy + (dn ? 8 : -8)], [mx, a.cy + (dn ? 8 : -8)], [mx, b.cy + (dn ? -9 : 9)], [x2, b.cy + (dn ? -9 : 9)]]; dir = rt ? 'r' : 'l'; back = rt ? 'l' : 'r';
+        labels += dsLabel(lab(cw), mx, (a.cy + b.cy) / 2, k);
+      } else {                        // between the rows: bottom of a to the top of b
+        const y1 = a.cy + (dn ? a.h / 2 : -a.h / 2), y2 = b.cy + (dn ? -b.h / 2 : b.h / 2), off = (rt ? 1 : -1) * 22;
+        const my = dn ? y2 - 26 : y2 + 26;
+        p = [[a.cx + off, y1], [a.cx + off, my], [b.cx - off, my], [b.cx - off, y2]]; dir = dn ? 'd' : 'u'; back = dn ? 'u' : 'd';
+        labels += dsLabel(lab(cw), (a.cx + b.cx) / 2, my, k);
+      }
+    }
+    const head = p[p.length - 1], tail = p[0];
+    lines += `<path class="ln ${k}" d="${p.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' ')}"/>` +
+      dsHead(head[0], head[1], dir, k) + (ed.both ? dsHead(tail[0], tail[1], back, k) : '');
+  });
+  const boxes = Object.values(N).map(m => {
+    const L = m.cx - m.w / 2, T = m.cy - m.h / 2, R = L + m.w, B = T + m.h;
+    const shape = m.x.k === 'q'
+      ? `<path class="bx q" d="M${L + 10} ${T} L${R - 10} ${T} L${R} ${m.cy} L${R - 10} ${B} L${L + 10} ${B} L${L} ${m.cy} Z"/>`
+      : `<rect class="bx ${m.x.k}" x="${L}" y="${T}" width="${m.w}" height="${m.h}" rx="${m.x.k === 'start' ? 20 : 6}"/>`;
+    return shape + dsTextSvg(m.lines, m.cx, m.cy, 18, '');
+  }).join('');
+  return { W, H, svg: lines + labels + boxes };
+}
+function dsFigHtml(d) {
+  const g = d.type === 'seq' ? dsSeqSvg(d) : dsFlowSvg(d);
+  return `<div class="ds-fig"><div class="cap"><span>${esc(vtx(d.title))}</span><span class="ds-basis ${esc(d.basis)}">${esc(t('ds_b_' + d.basis))}</span></div>
+    <div class="cv"><svg role="img" aria-label="${esc(vtx(d.title))}" viewBox="0 0 ${g.W} ${Math.ceil(g.H)}" width="${g.W}">${g.svg}</svg></div>
+    ${d.note ? `<p class="note">${vtText(vtx(d.note))}</p>` : ''}</div>`;
+}
+
+// ---- pieces shared by the views ----------------------------------------------------
+function dsCheckHtml(c, sub) {
+  const st = dsState(c.id), editing = DS_UI.edit === c.id;
+  const day = st.at ? new Date(new Date(st.at).getTime() + 8 * 3600000).toISOString().slice(0, 10) : '';
+  return `<li class="${st.done ? 'done' : ''}"><input type="checkbox" id="ds-ck-${esc(c.id)}" data-ds-check="${esc(c.id)}"${st.done ? ' checked' : ''}>
+    <div><label class="txt" for="ds-ck-${esc(c.id)}">${esc(vtx(c.t))}</label>
+      <div class="mt">${c.issues.map(k => `<span>${vtTicket(k)} ${dsJiraBadge(k)}</span>`).join('')}
+        ${c.who ? `<span>${esc(t('ds_owner', c.who))}</span>` : ''}
+        ${st.done ? `<span>✓ ${esc(t('ds_by', st.by || '?', day))}</span>` : ''}
+        ${editing ? '' : `<button type="button" class="ds-lk" data-ds-edit="${esc(c.id)}">${esc(t(st.note ? 'ds_edit_note' : 'ds_add_note'))}</button>`}
+        ${c.custom ? `<button type="button" class="ds-lk" data-ds-del="${esc(c.id)}" data-ds-sub="${esc(sub.id)}">${esc(t('ds_del'))}</button>` : ''}</div>
+      ${editing ? `<div class="ds-edit"><textarea rows="2" data-ds-note="${esc(c.id)}" aria-label="${esc(t('ds_note_ph'))}" placeholder="${esc(t('ds_note_ph'))}">${esc(st.note || '')}</textarea>
+          <button type="button" class="btn small primary" data-ds-note-save="${esc(c.id)}">${esc(t('ds_save'))}</button>
+          <button type="button" class="btn small" data-ds-note-cancel="1">${esc(t('ds_cancel'))}</button></div>`
+        : (st.note ? `<div class="cc">${vtText(st.note)}</div>` : '')}
+    </div></li>`;
+}
+function dsIssueRow(k, role, where) {
+  const tk = ptTicket(k);
+  return `<tr><td class="k">${vtTicket(k)}</td>${where === undefined ? `<td class="k">${esc(role)}</td>` : `<td class="w">${where}</td>`}
+    <td class="k">${dsJiraBadge(k)}</td><td class="k">${dsDesignBadge(k)}</td>
+    <td>${esc(tk ? tk.assignee : '')}</td><td>${esc(tk ? tk.summary : t('ds_unknown'))}</td></tr>`;
+}
+function dsIssueTable(rows, second) {
+  return `<div class="ds-wrap"><table class="ds-tbl"><thead><tr><th>Key</th><th>${esc(second)}</th><th>${esc(t('ds_th_status'))}</th>
+    <th>${esc(t('ds_th_design'))}</th><th>${esc(t('th_assignee'))}</th><th>${esc(t('th_summary'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function dsKindBadge(k) { return `<span class="badge ${k === 'd' ? 'todo' : 'ds-kind-r'}">${esc(t('ds_kind_' + k))}</span>`; }
+function dsSubCases(sub) {
+  if (!sub.cases.length) return `<p class="caption">${esc(t('ds_no_case'))}</p>`;
+  return `<div class="ds-wrap"><table class="ds-tbl"><thead><tr><th>${esc(t('ds_th_case'))}</th><th>${esc(t('ds_th_kind'))}</th><th>${esc(t('ds_th_result'))}</th>
+    <th>${esc(t('ds_th_why'))}</th></tr></thead><tbody>${sub.cases.map(ref => {
+      const rows = dsCaseRows(ref);
+      const res = ref.sec
+        ? ['Pass', 'Fail', 'Block', 'Not executed'].map(r => [r, rows.filter(c => c.res === r).length]).filter(x => x[1]).map(([r, n]) => `${ptcResBadge(r)} ${n}`).join(' ')
+        : dsResBadges(rows);
+      const title = rows.length && rows[0].title ? ' · ' + rows[0].title : '';
+      return `<tr><td><b>${ref.p} ${esc(ref.sec || ref.id)}</b>${esc(ref.sec ? ' · ' + t('ds_sec_all', rows.length) : title)}</td>
+        <td class="k">${dsKindBadge(ref.k)}</td><td class="k">${res}</td><td>${esc(vtx(ref.why))}</td></tr>`;
+    }).join('')}</tbody></table></div><p class="caption" style="margin:6px 0 0">${esc(t('ds_kind_hint'))}</p>`;
+}
+function dsSubHtml(sub) {
+  const cs = dsChecks(sub);
+  const issues = sub.issues.map(k => dsIssueRow(k, t('ds_primary'))).join('') + sub.related.map(k => dsIssueRow(k, t('ds_related'))).join('');
+  return `<section class="card ds-sub" id="ds-${esc(sub.id)}"><h2>${esc(sub.id)} ${esc(vtx(sub.name))}
+      <span class="badge ${cs.length && dsCount(cs) === cs.length ? 'done' : 'progress'}">${esc(t('ds_m_checks', dsCount(cs), cs.length))}</span></h2>
+    ${sub.diagrams.map(dsFigHtml).join('')}
+    <h3>${esc(t('ds_h_checks'))}</h3><ul class="ds-ck">${cs.map(c => dsCheckHtml(c, sub)).join('')}</ul>
+    <div class="ds-add"><input type="text" data-ds-add-input="${esc(sub.id)}" aria-label="${esc(t('ds_add_ph'))}" placeholder="${esc(t('ds_add_ph'))}">
+      <button type="button" class="btn small" data-ds-add="${esc(sub.id)}">${esc(t('ds_add'))}</button></div>
+    ${issues ? `<h3>${esc(t('ds_h_issues'))}</h3>${dsIssueTable(issues, t('ds_th_kind'))}` : ''}
+    <h3>${esc(t('ds_h_cases'))}</h3>${dsSubCases(sub)}
+    <h3>${esc(t('ds_h_reqs'))}</h3><ul class="ds-reqs">${sub.reqs.map(r => `<li><b>${vtText(r[0])}</b>${esc(vtx(r[1]))}</li>`).join('')}</ul>
+  </section>`;
+}
+function dsGo(tp, sub) { return `<button type="button" class="ds-lk" data-ds-go="${esc(tp.id)}|${esc(sub.id)}">${esc(sub.id)} ${esc(vtx(sub.name))}</button>`; }
+
+function dsViewTopics() {
+  const cur = DESIGN.topics.find(x => x.id === DS_UI.topic) || DESIGN.topics[0];
+  return `<div class="ds-topics">${DESIGN.topics.map(tp => {
+      const cs = tp.subs.flatMap(dsChecks), ks = dsPrimary(tp), n = dsCount(cs);
+      return `<button type="button" class="ds-topic${tp === cur ? ' on' : ''}" data-ds-topic="${esc(tp.id)}" aria-pressed="${tp === cur}"><b>${esc(tp.id)} ${esc(vtx(tp.name))}</b>
+        <div class="trace-meter"><div style="width:${cs.length ? n / cs.length * 100 : 0}%"></div></div>
+        <div class="m"><span>${esc(t('ds_m_checks', n, cs.length))}</span><span>${esc(t('ds_m_issues', ks.filter(dsSolved).length, ks.length))}</span></div></button>`;
+    }).join('')}</div>
+    <p class="ds-goal">${esc(vtx(cur.goal))}</p>${cur.subs.map(dsSubHtml).join('')}`;
+}
+function dsViewChecks() {
+  const body = dsSubs().map(({ tp, sub }) => {
+    const all = dsChecks(sub), cs = DS_UI.open ? all.filter(c => !dsState(c.id).done) : all;
+    return cs.length ? `<h3>${dsGo(tp, sub)} <span class="caption">${esc(t('ds_m_checks', dsCount(all), all.length))}</span></h3><ul class="ds-ck">${cs.map(c => dsCheckHtml(c, sub)).join('')}</ul>` : '';
+  }).join('');
+  return `<section class="card ds-sub"><h2>${esc(t('ds_v_checks'))}</h2>
+    <label class="caption"><input type="checkbox" data-ds-f="open"${DS_UI.open ? ' checked' : ''}> ${esc(t('ds_f_open'))}</label>${body}</section>`;
+}
+function dsViewIssues() {
+  const main = dsSubs().flatMap(({ tp, sub }) => sub.issues.map(k => dsIssueRow(k, '', dsGo(tp, sub)))).join('');
+  const rel = new Map();
+  dsSubs().forEach(({ tp, sub }) => sub.related.forEach(k => { if (!dsSubs().some(x => x.sub.issues.includes(k))) rel.set(k, (rel.get(k) || []).concat(dsGo(tp, sub))); }));
+  const ex = (DESIGN.excluded || []).map(x => `<li>${vtTicket(x.key)} ${dsJiraBadge(x.key)} ${esc(vtx(x.why))}</li>`).join('');
+  return `<section class="card ds-sub"><h2>${esc(t('ds_v_issues'))}</h2>${dsIssueTable(main, t('ds_th_topic'))}
+    <h3>${esc(t('ds_related'))}</h3>${dsIssueTable([...rel].map(([k, w]) => dsIssueRow(k, '', w.join('<br>'))).join(''), t('ds_th_topic'))}
+    ${ex ? `<h3>${esc(t('ds_excluded'))}</h3><ul class="ds-reqs">${ex}</ul>` : ''}</section>`;
+}
+function dsViewCases() {
+  const rows = dsAllCases().filter(r => !DS_UI.fail || dsBadRes(r.c));
+  return `<section class="card ds-sub"><h2>${esc(t('ds_v_cases'))}</h2><p class="caption" style="margin-bottom:8px">${esc(t('ds_kind_hint'))}</p>
+    <label class="caption"><input type="checkbox" data-ds-f="fail"${DS_UI.fail ? ' checked' : ''}> ${esc(t('ds_f_fail'))}</label>
+    <div class="ds-wrap"><table class="ds-tbl"><thead><tr><th>${esc(t('ds_th_case'))}</th><th>${esc(t('ds_th_kind'))}</th><th>${esc(t('ds_th_result'))}</th>
+      <th class="w">Bug</th><th class="w">${esc(t('ds_th_topic'))}</th></tr></thead><tbody>${rows.map(r => `<tr>
+        <td><b>${r.p} ${esc(r.c.id)}</b>${r.c.conn ? ` <span class="caption">${esc(r.c.conn)}</span>` : ''}${r.c.title ? ' · ' + esc(r.c.title) : ''}</td>
+        <td class="k">${dsKindBadge(r.k)}</td><td class="k">${ptcResBadge(r.c.res)}</td>
+        <td>${(r.c.bugs || []).filter(k => /^NR1L/.test(k)).map(ptBugRef).join(' ')}</td>
+        <td class="w">${[...new Set(r.refs.map(x => dsGo(x.tp, x.sub)))].join('<br>')}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+
+function renderDesignPanel() {
+  const panel = document.getElementById('panel-Design');
+  if (!panel) return;
+  if (!DESIGN) { panel.innerHTML = `<section class="card"><p class="caption">${esc(t('ds_empty'))}</p></section>`; return; }
+  const checks = dsSubs().flatMap(x => dsChecks(x.sub)), keys = DESIGN.topics.flatMap(dsPrimary), cases = dsAllCases();
+  const done = dsCount(checks);
+  const tile = (l, v, sub) => `<div class="stat-tile"><div class="label">${esc(l)}</div><div class="value">${esc(v)}</div><div class="sub">${esc(sub)}</div></div>`;
+  const draw = { topics: dsViewTopics, checks: dsViewChecks, issues: dsViewIssues, cases: dsViewCases }[DS_UI.view];
+  panel.innerHTML = `<div class="panel-lead"><h2>${esc(t('ds_heading'))}</h2><p>${esc(t('ds_caption', vtx(DESIGN.scope), DESIGN.updated || '—'))}</p></div>
+    <div class="stat-row">
+      ${tile(t('ds_t_checks'), `${done}/${checks.length}`, t('ds_t_checks_sub', checks.length - done))}
+      ${tile(t('ds_t_decided'), `${keys.filter(dsDecided).length}/${keys.length}`, t('ds_t_decided_sub'))}
+      ${tile(t('ds_t_solved'), `${keys.filter(dsSolved).length}/${keys.length}`, t('ds_t_solved_sub'))}
+      ${tile(t('ds_t_cases'), String(cases.length), t('ds_t_cases_sub', cases.filter(r => dsBadRes(r.c)).length))}
+    </div>
+    <div class="chip-row ds-views">${DS_VIEWS.map(v => `<button type="button" class="chip ds-chip${v === DS_UI.view ? ' active' : ''}" data-ds-view="${v}" aria-pressed="${v === DS_UI.view}">${esc(t('ds_v_' + v))}</button>`).join('')}
+      <span class="ds-status" id="dsStatus" role="status">${esc(DS_UI.msg)}</span></div>${draw()}`;
+  dsWire(panel);
+}
+function dsStatus(msg) { DS_UI.msg = msg; const el = document.getElementById('dsStatus'); if (el) el.textContent = msg; }
+
+// Text typed into the add box or an open conclusion survives a redraw caused by a save.
+function dsRedraw() {
+  const panel = document.getElementById('panel-Design');
+  const keep = [...panel.querySelectorAll('[data-ds-add-input], [data-ds-note]')].map(el => [el.dataset.dsAddInput ? 'dsAddInput' : 'dsNote', el.dataset.dsAddInput || el.dataset.dsNote, el.value]);
+  const act = document.activeElement && panel.contains(document.activeElement) ? document.activeElement.dataset.dsCheck : null;
+  renderDesignPanel();
+  keep.forEach(([a, id, v]) => {
+    const el = [...panel.querySelectorAll('[data-ds-add-input], [data-ds-note]')].find(x => x.dataset[a] === id);
+    if (el) el.value = v;
+  });
+  if (act) { const el = document.getElementById('ds-ck-' + act); if (el) el.focus({ preventScroll: true }); }
+}
+
+// ---- saving ------------------------------------------------------------------------
+// `apply` changes {checks, custom} as they stand on GitHub right now. Saves are queued so
+// two quick ticks do not race each other, and a 409 (someone else saved in between) is
+// retried on the fresh copy.
+let DS_QUEUE = Promise.resolve();
+function dsCommit(apply) {
+  const run = DS_QUEUE.then(() => dsCommitNow(apply));
+  DS_QUEUE = run.catch(() => false);
+  return run;
+}
+async function dsCommitNow(apply) {
+  const token = getGithubToken(false);
+  if (!token) { alert(t('ds_need_token')); return false; }
+  dsStatus(t('ds_saving'));
+  const api = `https://api.github.com/repos/${GITHUB_REPO}/contents/${GITHUB_DS_PATH}`;
+  try {
+    for (let attempt = 0; ; attempt++) {
+      const got = await fetch(api + '?ref=main&t=' + Date.now(), { headers: ghHeaders(token), cache: 'no-store' });
+      let sha, base = DS_NOTES;
+      if (got.ok) {
+        const meta = await got.json();
+        sha = meta.sha;
+        // An unreadable file must stop the save: writing over it would erase everyone's ticks.
+        base = JSON.parse(decodeURIComponent(escape(atob((meta.content || '').replace(/\n/g, '')))));
+      } else if (got.status !== 404) throw new Error(ghErr('GET', got.status));
+      const next = { checks: JSON.parse(JSON.stringify(base.checks || {})), custom: JSON.parse(JSON.stringify(base.custom || {})) };
+      apply(next);
+      const payload = Object.assign({ updated_at: new Date().toISOString(), updated_by: traceUserName(false) || t('notes_meta_unknown') }, next);
+      const put = await fetch(api, { method: 'PUT', headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders(token)),
+        body: JSON.stringify({ message: 'Update architecture design notes via dashboard', sha, branch: 'main',
+                               content: btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2)))) }) });
+      if ((put.status === 409 || put.status === 422) && attempt < 3) continue;
+      if (!put.ok) throw new Error(ghErr('PUT', put.status, (await put.text()).slice(0, 200)));
+      Object.assign(DS_NOTES, payload);
+      dsStatus(t('ds_saved'));
+      return true;
+    }
+  } catch (err) {
+    dsStatus('');
+    alert(t('trace_save_error', String((err && err.message) || err)));
+    return false;
+  }
+}
+async function refreshDesign() {
+  const get = async path => {
+    try {
+      const r = await fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/${path}?t=${Date.now()}`, { cache: 'no-store' });
+      return r.ok ? await r.json() : null;
+    } catch (err) { return null; }
+  };
+  const [topics, notes] = await Promise.all([get('design_topics.json'), get(GITHUB_DS_PATH)]);
+  let changed = false;
+  if (topics && Array.isArray(topics.topics) && (!DESIGN || String(topics.updated) >= String(DESIGN.updated)) &&
+      JSON.stringify(topics) !== JSON.stringify(DESIGN)) { DESIGN = topics; changed = true; }
+  // The raw copy can lag a save by a few minutes; never go back to an older one.
+  if (notes && notes.updated_at && (!DS_NOTES.updated_at || notes.updated_at > DS_NOTES.updated_at)) {
+    Object.assign(DS_NOTES, { checks: {}, custom: {} }, notes); changed = true;
+  }
+  return changed;
+}
+
+function dsWire(panel) {
+  if (panel.dataset.dsBound) return;
+  panel.dataset.dsBound = '1';
+  const prefs = () => { try { localStorage.setItem('cpaaDesignTab', JSON.stringify({ view: DS_UI.view, topic: DS_UI.topic })); } catch (err) { /* private mode */ } };
+  panel.addEventListener('click', async ev => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    const d = b.dataset;
+    if (d.dsView) { DS_UI.view = d.dsView; prefs(); renderDesignPanel(); }
+    else if (d.dsTopic) { DS_UI.topic = d.dsTopic; prefs(); renderDesignPanel(); }
+    else if (d.dsGo) {
+      const [tp, sub] = d.dsGo.split('|');
+      DS_UI.view = 'topics'; DS_UI.topic = tp; prefs(); renderDesignPanel();
+      document.getElementById('ds-' + sub).scrollIntoView({ block: 'start' });
+    }
+    else if (d.dsEdit) { DS_UI.edit = d.dsEdit; dsRedraw(); panel.querySelector('[data-ds-note]').focus(); }
+    else if (d.dsNoteCancel) { DS_UI.edit = null; dsRedraw(); }
+    else if (d.dsNoteSave) {
+      const id = d.dsNoteSave, text = panel.querySelector('[data-ds-note]').value.trim();
+      b.disabled = true;
+      const ok = await dsCommit(st => { st.checks[id] = Object.assign({}, st.checks[id], { note: text }); });
+      if (ok) { DS_UI.edit = null; dsRedraw(); } else b.disabled = false;
+    }
+    else if (d.dsAdd) {
+      const box = [...panel.querySelectorAll('[data-ds-add-input]')].find(x => x.dataset.dsAddInput === d.dsAdd), text = box.value.trim();
+      if (!text) { box.focus(); return; }
+      b.disabled = true;
+      const by = traceUserName(false), item = { id: d.dsAdd + '-u' + Date.now().toString(36), text, by, at: new Date().toISOString() };
+      const ok = await dsCommit(st => { st.custom[d.dsAdd] = (st.custom[d.dsAdd] || []).concat(item); });
+      if (ok) { box.value = ''; dsRedraw(); } else b.disabled = false;
+    }
+    else if (d.dsDel) {
+      if (!confirm(t('ds_del_confirm'))) return;
+      if (await dsCommit(st => { st.custom[d.dsSub] = (st.custom[d.dsSub] || []).filter(x => x.id !== d.dsDel); delete st.checks[d.dsDel]; })) dsRedraw();
+    }
+  });
+  panel.addEventListener('change', async ev => {
+    const el = ev.target;
+    if (el.dataset.dsF) { DS_UI[el.dataset.dsF] = el.checked; renderDesignPanel(); return; }
+    if (!el.dataset.dsCheck) return;
+    const id = el.dataset.dsCheck, on = el.checked, by = on ? traceUserName(false) : '';
+    el.disabled = true;
+    const ok = await dsCommit(st => {
+      const cur = Object.assign({}, st.checks[id], { done: on, by, at: new Date().toISOString() });
+      if (!on) { delete cur.by; delete cur.at; }
+      st.checks[id] = cur;
+    });
+    if (!ok) { el.checked = !on; el.disabled = false; return; }
+    dsRedraw();
+  });
+}
+
 function renderQnaPanel() {
   const panel = document.getElementById('panel-QnA');
   if (!panel) return;
@@ -15092,6 +15682,7 @@ document.getElementById('langToggle').addEventListener('click', () => {
   renderSchedulePanel();
   renderKnowledgePanel();
   renderVehicleTestPanel();
+  renderDesignPanel();
   renderPretestPanel();
   renderTraceabilityPanel();
 });
@@ -15127,10 +15718,14 @@ refreshAudioCats().then(changed => { if (changed) { renderAudioPanel(); renderSt
 // built, so pull qna_notes.json straight from the repo and redraw if it moved.
 refreshQnaNotes().then(changed => { if (changed) renderQnaPanel(); });
 renderKnowledgePanel();
+renderDesignPanel();
 renderVehicleTestPanel();
 renderPretestPanel();
 renderTraceabilityPanel();
 initTabs();
+
+// Ticks, conclusions or content saved since this page was built.
+refreshDesign().then(changed => { if (changed) dsRedraw(); });
 
 // A team correction saved from any browser should show up here on the next reload,
 // without waiting for the nightly rebuild to bake it in.

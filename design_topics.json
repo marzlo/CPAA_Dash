@@ -1,0 +1,4706 @@
+{
+ "updated": "2026-12-29",
+ "scope": {
+  "zh": "NR1LT 未完成 Bug，負責人 Shane 與 Weili（2026-12-29）",
+  "en": "Open NR1LT bugs assigned to Shane and Weili (2026-12-29)"
+ },
+ "excluded": [
+  {
+   "key": "NR1LT-8543",
+   "why": {
+    "zh": "缺 Uconnect 網站測試帳號，屬於測試卡關",
+    "en": "Blocked on a Uconnect web test account, not a design topic"
+   }
+  }
+ ],
+ "topics": [
+  {
+   "id": "A",
+   "name": {
+    "zh": "架構與模組職責",
+    "en": "Architecture and ownership"
+   },
+   "goal": {
+    "zh": "先定清楚誰決定、誰執行、誰更新狀態，其他主題都依這張圖。",
+    "en": "Settle who decides, who executes and who updates state. Every other topic builds on this."
+   },
+   "subs": [
+    {
+     "id": "A1",
+     "name": {
+      "zh": "模組架構與介面",
+      "en": "Modules and interfaces"
+     },
+     "issues": [],
+     "related": [],
+     "reqs": [
+      [
+       "NR1LT-5444",
+       {
+        "zh": "DMS 決定裝置與順序，CMS 執行傳輸，SP 處理協定",
+        "en": "DMS picks the device and order, CMS runs the transport, SP handles the protocol"
+       }
+      ],
+      [
+       "NR1LT-5458",
+       {
+        "zh": "CMS 不負責使用者確認或 Last Mode 決策",
+        "en": "CMS does not own user confirmation or last-mode decisions"
+       }
+      ],
+      [
+       "CFTS021 CONM-139",
+       {
+        "zh": "Device Manager 依 HMI Logic and Flow 操作",
+        "en": "Device Manager is accessed per the HMI Logic and Flow"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "flow",
+       "title": {
+        "zh": "模組架構圖",
+        "en": "Module architecture"
+       },
+       "basis": "log",
+       "nodes": [
+        {
+         "id": "ui",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "PhoneHMI\n畫面、彈窗",
+          "en": "PhoneHMI\nscreens, popups"
+         },
+         "k": "mod"
+        },
+        {
+         "id": "dms",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "DMS\n連線策略",
+          "en": "DMS\nconnection policy"
+         },
+         "k": "key"
+        },
+        {
+         "id": "cms",
+         "c": 1,
+         "r": 2,
+         "t": {
+          "zh": "CMS\n執行、裝置紀錄",
+          "en": "CMS\nexecution, device record"
+         },
+         "k": "key"
+        },
+        {
+         "id": "sp",
+         "c": 2,
+         "r": 2,
+         "t": {
+          "zh": "SP\nCP / AA 協定",
+          "en": "SP\nCP / AA protocol"
+         },
+         "k": "key"
+        },
+        {
+         "id": "ph",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "手機",
+          "en": "Phone"
+         },
+         "k": "ext"
+        },
+        {
+         "id": "bt",
+         "c": 0,
+         "r": 3,
+         "t": {
+          "zh": "藍牙協定堆疊",
+          "en": "Bluetooth stack"
+         },
+         "k": "mod"
+        },
+        {
+         "id": "wifi",
+         "c": 1,
+         "r": 3,
+         "t": {
+          "zh": "Wi-Fi AP",
+          "en": "Wi-Fi AP"
+         },
+         "k": "mod"
+        },
+        {
+         "id": "usb",
+         "c": 2,
+         "r": 3,
+         "t": {
+          "zh": "USB Host / Hub",
+          "en": "USB host / hub"
+         },
+         "k": "mod"
+        }
+       ],
+       "edges": [
+        {
+         "f": "ui",
+         "t": "dms",
+         "l": {
+          "zh": "操作 / 狀態",
+          "en": "actions / state"
+         },
+         "both": 1
+        },
+        {
+         "f": "dms",
+         "t": "cms",
+         "l": {
+          "zh": "requestProjection\n能力、狀態通知",
+          "en": "requestProjection\ncapability, state"
+         },
+         "both": 1
+        },
+        {
+         "f": "cms",
+         "t": "sp",
+         "l": {
+          "zh": "connect /\nsetCapability",
+          "en": "connect /\nsetCapability"
+         },
+         "both": 1
+        },
+        {
+         "f": "sp",
+         "t": "ph",
+         "l": {
+          "zh": "iAP2、AAP",
+          "en": "iAP2, AAP"
+         },
+         "both": 1
+        },
+        {
+         "f": "cms",
+         "t": "bt",
+         "l": {
+          "zh": "",
+          "en": ""
+         },
+         "m": "v",
+         "o": -30
+        },
+        {
+         "f": "cms",
+         "t": "wifi",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "cms",
+         "t": "usb",
+         "l": {
+          "zh": "",
+          "en": ""
+         },
+         "m": "v",
+         "o": 30
+        },
+        {
+         "f": "dms",
+         "t": "bt",
+         "l": {
+          "zh": "HFP 連線、cancelBond",
+          "en": "HFP connect, cancelBond"
+         },
+         "k": "bad",
+         "m": "h"
+        }
+       ],
+       "note": {
+        "zh": "紅色虛線：log 顯示 DMS 也會直接呼叫藍牙（NR1LT-8442、8202），和「CMS 執行」的分工重疊，要先決定保留或收回。",
+        "en": "Red dashed: logs show DMS also calls Bluetooth directly (NR1LT-8442, 8202), overlapping with \"CMS executes\". Decide whether to keep it."
+       },
+       "cw": 275
+      }
+     ],
+     "checks": [
+      {
+       "id": "A1-1",
+       "t": {
+        "zh": "確認 DMS / CMS / SP / PhoneHMI 的職責表",
+        "en": "Agree the DMS / CMS / SP / PhoneHMI ownership table"
+       },
+       "issues": [],
+       "who": "DMS, CMS, SP, HMI"
+      },
+      {
+       "id": "A1-2",
+       "t": {
+        "zh": "決定 DMS 能不能直接呼叫藍牙 API，或一律經過 CMS",
+        "en": "Decide whether DMS may call Bluetooth APIs directly or must go through CMS"
+       },
+       "issues": [
+        "NR1LT-8202",
+        "NR1LT-8442"
+       ],
+       "who": "DMS, CMS"
+      },
+      {
+       "id": "A1-3",
+       "t": {
+        "zh": "每支跨模組 API 寫明呼叫者、回應時限、失敗時怎麼回",
+        "en": "For every cross-module API: caller, response time, failure reply"
+       },
+       "issues": [],
+       "who": "DMS, CMS, SP"
+      }
+     ],
+     "cases": []
+    },
+    {
+     "id": "A2",
+     "name": {
+      "zh": "一次連線的標準流程",
+      "en": "Standard connection path"
+     },
+     "issues": [],
+     "related": [],
+     "reqs": [
+      [
+       "PDM10.3",
+       {
+        "zh": "按下圖示後至少顯示 Connecting 2 秒",
+        "en": "Show \"Connecting\" for at least 2 s after an icon press"
+       }
+      ],
+      [
+       "PDM12",
+       {
+        "zh": "按 Available 圖示會連線並切換來源",
+        "en": "Pressing an Available icon connects and switches source"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "seq",
+       "title": {
+        "zh": "使用者點 CP / AA 圖示",
+        "en": "User taps the CP / AA icon"
+       },
+       "basis": "log",
+       "lanes": [
+        "PhoneHMI",
+        "DMS",
+        "CMS",
+        "SP",
+        {
+         "zh": "手機",
+         "en": "Phone"
+        }
+       ],
+       "steps": [
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "點 CP / AA 圖示",
+          "en": "tap CP / AA icon"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "requestProjection",
+          "en": "requestProjection"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 3,
+         "l": {
+          "zh": "DeviceMirrorManager\n.connect(device, mode)",
+          "en": "DeviceMirrorManager\n.connect(device, mode)"
+         },
+         "k": ""
+        },
+        {
+         "f": 3,
+         "t": 4,
+         "l": {
+          "zh": "建立 CP / AA session",
+          "en": "set up CP / AA session"
+         },
+         "k": ""
+        },
+        {
+         "f": 4,
+         "t": 3,
+         "l": {
+          "zh": "session 就緒",
+          "en": "session ready"
+         },
+         "k": "ret"
+        },
+        {
+         "f": 3,
+         "t": 2,
+         "l": {
+          "zh": "LINK_STATUS_ACTIVATED",
+          "en": "LINK_STATUS_ACTIVATED"
+         },
+         "k": "ret"
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "狀態變更",
+          "en": "state changed"
+         },
+         "k": "ret"
+        },
+        {
+         "f": 1,
+         "t": 0,
+         "l": {
+          "zh": "顯示 Connected",
+          "en": "show Connected"
+         },
+         "k": "ret"
+        }
+       ]
+      }
+     ],
+     "checks": [
+      {
+       "id": "A2-1",
+       "t": {
+        "zh": "確認這是唯一的投影啟動路徑，自動與手動都走它",
+        "en": "Agree this is the only launch path, for both automatic and manual connects"
+       },
+       "issues": [
+        "NR1LT-8634"
+       ],
+       "who": "DMS, CMS, SP"
+      },
+      {
+       "id": "A2-2",
+       "t": {
+        "zh": "定義每一段的逾時與失敗回報",
+        "en": "Define a timeout and failure report for each hop"
+       },
+       "issues": [],
+       "who": "DMS, CMS, SP"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "C1B6E",
+       "k": "r",
+       "why": {
+        "zh": "無線 CP 基本連線",
+        "en": "Basic wireless CP connection"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "7C600",
+       "k": "r",
+       "why": {
+        "zh": "有線 CP 基本連線",
+        "en": "Basic USB CP connection"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "5321F",
+       "k": "r",
+       "why": {
+        "zh": "連上後必須啟動 session",
+        "en": "Session must start on connection"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "name": {
+    "zh": "裝置紀錄與能力",
+    "en": "Device record and capability"
+   },
+   "goal": {
+    "zh": "統一「這支手機現在能做什麼、目前連著什麼」由誰寫、誰讀。",
+    "en": "One definition of what a phone can do and what it is connected for: who writes it, who reads it."
+   },
+   "subs": [
+    {
+     "id": "B1",
+     "name": {
+      "zh": "CP 能力更新與通知",
+      "en": "CP capability updates"
+     },
+     "issues": [
+      "NR1LT-7826",
+      "NR1LT-8220"
+     ],
+     "related": [
+      "NR1LT-8163",
+      "NR1LT-4712"
+     ],
+     "reqs": [
+      [
+       "PDL05",
+       {
+        "zh": "手機關閉 CP 後改連 HFP/BTSA；重新開啟後必須連回 CP",
+        "en": "CP disabled on the phone: reconnect as HFP/BTSA. Enabled again: reconnect as CP"
+       }
+      ],
+      [
+       "CFTS026 TEL-271",
+       {
+        "zh": "不支援無線投影時改連 HFP，並更新 Device Manager 設定",
+        "en": "Not capable of wireless projection: reconnect HFP and update the Device Manager setting"
+       }
+      ],
+      [
+       "PDM10",
+       {
+        "zh": "圖示即時反映功能狀態",
+        "en": "Icons reflect function status in real time"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "seq",
+       "title": {
+        "zh": "現況：手機關閉再開啟 CP（8220）",
+        "en": "Today: CP turned off then on (8220)"
+       },
+       "basis": "log",
+       "lanes": [
+        {
+         "zh": "手機",
+         "en": "Phone"
+        },
+        "SP",
+        "CMS",
+        "DMS"
+       ],
+       "steps": [
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "關閉 CP",
+          "en": "CP off"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "setCapabilityState\n(wifi_CP, 0)",
+          "en": "setCapabilityState\n(wifi_CP, 0)"
+         },
+         "k": ""
+        },
+        {
+         "n": 2,
+         "l": {
+          "zh": "wifi_CP 仍留在能力清單",
+          "en": "wifi_CP stays in the capability list"
+         },
+         "k": "bad"
+        },
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "開啟 CP",
+          "en": "CP on"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "setCapability\n(wifi_CP, true)",
+          "en": "setCapability\n(wifi_CP, true)"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 3,
+         "l": {
+          "zh": "沒有能力變更通知",
+          "en": "no change notification"
+         },
+         "k": "bad"
+        },
+        {
+         "n": 3,
+         "l": {
+          "zh": "不會自動重連",
+          "en": "no auto-reconnect"
+         },
+         "k": "bad"
+        }
+       ]
+      },
+      {
+       "type": "flow",
+       "title": {
+        "zh": "提案：能力更新規則",
+        "en": "Proposal: capability rule"
+       },
+       "basis": "draft",
+       "nodes": [
+        {
+         "id": "a",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "SP 收到 CP 可用狀態",
+          "en": "SP gets CP availability"
+         },
+         "k": "start"
+        },
+        {
+         "id": "q",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "可用？",
+          "en": "Available?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "off",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "SP 移除 wifi_CP",
+          "en": "SP unsets wifi_CP"
+         },
+         "k": "step"
+        },
+        {
+         "id": "on",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "SP 加回 wifi_CP",
+          "en": "SP sets wifi_CP"
+         },
+         "k": "step"
+        },
+        {
+         "id": "nt",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "CMS 通知 DMS\n能力已變更",
+          "en": "CMS notifies DMS\nof the change"
+         },
+         "k": "step"
+        },
+        {
+         "id": "fb",
+         "c": 1,
+         "r": 2,
+         "t": {
+          "zh": "DMS 補回 HFP / A2DP",
+          "en": "DMS restores HFP / A2DP"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "re",
+         "c": 2,
+         "r": 2,
+         "t": {
+          "zh": "DMS 要求無線 CP",
+          "en": "DMS requests wireless CP"
+         },
+         "k": "ok"
+        }
+       ],
+       "edges": [
+        {
+         "f": "a",
+         "t": "q",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q",
+         "t": "on",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q",
+         "t": "off",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "on",
+         "t": "nt",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "off",
+         "t": "nt",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "nt",
+         "t": "re",
+         "l": {
+          "zh": "可用",
+          "en": "available"
+         }
+        },
+        {
+         "f": "nt",
+         "t": "fb",
+         "l": {
+          "zh": "不可用",
+          "en": "unavailable"
+         },
+         "m": "d"
+        }
+       ],
+       "note": {
+        "zh": "有線 carplay 能力要搭配 CONN_USB 判斷，否則會像 7826 一樣停在 CONNECTING。",
+        "en": "Wired carplay capability must be read together with CONN_USB; otherwise the state sticks at CONNECTING, as in 7826."
+       }
+      }
+     ],
+     "checks": [
+      {
+       "id": "B1-1",
+       "t": {
+        "zh": "決定 wifi_CP 由 SP 用 set / unset 更新，或由 CMS 代為轉換",
+        "en": "Decide whether SP sets/unsets wifi_CP or CMS translates the state"
+       },
+       "issues": [
+        "NR1LT-8220"
+       ],
+       "who": "SP, CMS"
+      },
+      {
+       "id": "B1-2",
+       "t": {
+        "zh": "決定 DMS 判斷可投影時，有線能力是否必須同時有 CONN_USB",
+        "en": "Decide whether DMS must require CONN_USB for wired capability"
+       },
+       "issues": [
+        "NR1LT-7826"
+       ],
+       "who": "DMS, CMS"
+      },
+      {
+       "id": "B1-3",
+       "t": {
+        "zh": "能力變更後的自動重連由 DMS 觸發，並寫明觸發條件",
+        "en": "DMS triggers the reconnect after a capability change; write down the condition"
+       },
+       "issues": [
+        "NR1LT-8220"
+       ],
+       "who": "DMS"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "4B10B",
+       "k": "d",
+       "why": {
+        "zh": "8220 的測試案例",
+        "en": "Test case of 8220"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "9BB0C",
+       "k": "d",
+       "why": {
+        "zh": "7826 的測試案例",
+        "en": "Test case of 7826"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "42898",
+       "k": "r",
+       "why": {
+        "zh": "未收到 CarPlayAvailability 時改配一般藍牙",
+        "en": "Classic pairing when CarPlayAvailability is not received"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "AFA45",
+       "k": "r",
+       "why": {
+        "zh": "CP 關閉時清單不可提供 CP",
+        "en": "List must not offer CP when it is off"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "8082E",
+       "k": "r",
+       "why": {
+        "zh": "手機端斷線後的重連判斷",
+        "en": "Reconnect decision after the phone drops"
+       }
+      }
+     ]
+    },
+    {
+     "id": "B2",
+     "name": {
+      "zh": "裝置紀錄生命週期",
+      "en": "Device record life cycle"
+     },
+     "issues": [
+      "NR1LT-8068",
+      "NR1LT-8627"
+     ],
+     "related": [
+      "NR1LT-8219",
+      "NR1LT-8221"
+     ],
+     "reqs": [
+      [
+       "TD1.7",
+       {
+        "zh": "暫時裝置拔除後從清單移除",
+        "en": "Temporary devices leave the list when unplugged"
+       }
+      ],
+      [
+       "TD1.75",
+       {
+        "zh": "同一支手機不可重複列出",
+        "en": "The same phone must not be listed twice"
+       }
+      ],
+      [
+       "CFTS026 TEL-290",
+       {
+        "zh": "讀不到藍牙名稱時用預設名稱",
+        "en": "Use a default name when no friendly name is returned"
+       }
+      ],
+      [
+       "CFTS026 TEL-291",
+       {
+        "zh": "用 BT MAC 比對 USB 與藍牙是否同一支",
+        "en": "Match USB and Bluetooth by BT MAC"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "flow",
+       "title": {
+        "zh": "提案：建立、合併、移除",
+        "en": "Proposal: create, merge, remove"
+       },
+       "basis": "draft",
+       "nodes": [
+        {
+         "id": "u",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "USB 插入或藍牙配對",
+          "en": "USB attach or BT pairing"
+         },
+         "k": "start"
+        },
+        {
+         "id": "q1",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "已有同 MAC 紀錄？",
+          "en": "Record with same MAC?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "m",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "合併並更新名稱",
+          "en": "Merge, update name"
+         },
+         "k": "step"
+        },
+        {
+         "id": "q2",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "有名稱？",
+          "en": "Has a name?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "c",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "建立紀錄",
+          "en": "Create record"
+         },
+         "k": "step"
+        },
+        {
+         "id": "w",
+         "c": 0,
+         "r": 1,
+         "t": {
+          "zh": "等名稱，不建空名條目",
+          "en": "Wait; no empty-name entry"
+         },
+         "k": "step"
+        },
+        {
+         "id": "d",
+         "c": 2,
+         "r": 2,
+         "t": {
+          "zh": "USB 拔除",
+          "en": "USB detach"
+         },
+         "k": "start"
+        },
+        {
+         "id": "q3",
+         "c": 1,
+         "r": 2,
+         "t": {
+          "zh": "已配對？",
+          "en": "Paired?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "k",
+         "c": 0,
+         "r": 2,
+         "t": {
+          "zh": "保留在清單",
+          "en": "Keep in list"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "r",
+         "c": 1,
+         "r": 3,
+         "t": {
+          "zh": "從 HMI 清單移除\n保留 CMS 紀錄",
+          "en": "Remove from HMI list\nkeep CMS record"
+         },
+         "k": "ok"
+        }
+       ],
+       "edges": [
+        {
+         "f": "u",
+         "t": "q1",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q1",
+         "t": "m",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q1",
+         "t": "q2",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "c",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "w",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "m",
+         "t": "c",
+         "l": {
+          "zh": "",
+          "en": ""
+         },
+         "k": "none"
+        },
+        {
+         "f": "c",
+         "t": "d",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "d",
+         "t": "q3",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q3",
+         "t": "k",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q3",
+         "t": "r",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        }
+       ],
+       "note": {
+        "zh": "8068 是 DMS 在名稱為 null 時建了空名條目；8627 疑似 iPod 連線沿用了先前 CP 的紀錄，待 DMS 確認。",
+        "en": "8068: DMS created an entry while the name was null. 8627: an iPod connection seems to reuse the earlier CP record; DMS to confirm."
+       },
+       "cw": 220
+      }
+     ],
+     "checks": [
+      {
+       "id": "B2-1",
+       "t": {
+        "zh": "名稱為 null 時不建立條目，確認由 DMS 或 CMS 把關",
+        "en": "No entry while the name is null; agree whether DMS or CMS enforces it"
+       },
+       "issues": [
+        "NR1LT-8068"
+       ],
+       "who": "DMS, CMS"
+      },
+      {
+       "id": "B2-2",
+       "t": {
+        "zh": "同一支手機以 iPod 模式連線時，不顯示為手機裝置",
+        "en": "A phone connected in iPod mode is not shown as a phone device"
+       },
+       "issues": [
+        "NR1LT-8627"
+       ],
+       "who": "DMS, SP"
+      },
+      {
+       "id": "B2-3",
+       "t": {
+        "zh": "未配對裝置拔除後只從 HMI 移除，CMS 紀錄保留多久",
+        "en": "Unpaired device removed from the HMI only: how long does CMS keep the record?"
+       },
+       "issues": [],
+       "who": "DMS, CMS, SP"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "54E94",
+       "k": "r",
+       "why": {
+        "zh": "統一裝置清單",
+        "en": "Unified device list"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "FE649",
+       "k": "r",
+       "why": {
+        "zh": "從清單刪除裝置後要結束 session",
+        "en": "Session ends after deleting the device"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "872B3",
+       "k": "r",
+       "why": {
+        "zh": "相關舊票 8219 的案例，重連要讀到舊紀錄",
+        "en": "Case of earlier ticket 8219; reconnect needs the old record"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "3C2AD",
+       "k": "r",
+       "why": {
+        "zh": "相關舊票 8221 的案例",
+        "en": "Case of earlier ticket 8221"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "name": {
+    "zh": "配對流程",
+    "en": "Pairing"
+   },
+   "goal": {
+    "zh": "收到配對請求時，用「誰發起、在哪個流程」決定接受、轉交或拒絕。",
+    "en": "On a pairing request, decide accept / forward / reject from who started it and in which flow."
+   },
+   "subs": [
+    {
+     "id": "C1",
+     "name": {
+      "zh": "AA 初次配對",
+      "en": "AA first-time pairing"
+     },
+     "issues": [
+      "NR1LT-8202",
+      "NR1LT-8638"
+     ],
+     "related": [],
+     "reqs": [
+      [
+       "R06-050",
+       {
+        "zh": "1 秒內回 BluetoothPairingResponse",
+        "en": "Send BluetoothPairingResponse within 1 s"
+       }
+      ],
+      [
+       "R06-060",
+       {
+        "zh": "同一連線要能處理多次配對請求",
+        "en": "Handle several pairing requests in one connection"
+       }
+      ],
+      [
+       "R06-110",
+       {
+        "zh": "5 秒內送出 BluetoothAuthenticationData",
+        "en": "Send BluetoothAuthenticationData within 5 s"
+       }
+      ],
+      [
+       "CFTS026 TEL-248",
+       {
+        "zh": "HU 要支援 SSP",
+        "en": "HU supports SSP"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "seq",
+       "title": {
+        "zh": "正常流程與兩個斷點",
+        "en": "Normal flow and the two break points"
+       },
+       "basis": "log",
+       "lanes": [
+        {
+         "zh": "手機",
+         "en": "Phone"
+        },
+        "SP",
+        "CMS",
+        {
+         "zh": "藍牙堆疊",
+         "en": "BT stack"
+        },
+        "DMS"
+       ],
+       "steps": [
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "BluetoothPairingRequest",
+          "en": "BluetoothPairingRequest"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "setBtVisibleForPair\nAndConnect",
+          "en": "setBtVisibleForPair\nAndConnect"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "notifyBtVisibleStatus",
+          "en": "notifyBtVisibleStatus"
+         },
+         "k": "ret"
+        },
+        {
+         "f": 1,
+         "t": 0,
+         "l": {
+          "zh": "ReadyForPairing",
+          "en": "ReadyForPairing"
+         },
+         "k": "ret"
+        },
+        {
+         "f": 0,
+         "t": 3,
+         "l": {
+          "zh": "發起 SSP 配對",
+          "en": "start SSP pairing"
+         },
+         "k": ""
+        },
+        {
+         "f": 4,
+         "t": 3,
+         "l": {
+          "zh": "8202：cancelBondProcess",
+          "en": "8202: cancelBondProcess"
+         },
+         "k": "bad"
+        },
+        {
+         "f": 3,
+         "t": 2,
+         "l": {
+          "zh": "配對碼",
+          "en": "passkey"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "8638：第二次沒有回調\nnotifyBluetoothPairingRequest",
+          "en": "8638: missing 2nd time\nnotifyBluetoothPairingRequest"
+         },
+         "k": "bad"
+        },
+        {
+         "f": 1,
+         "t": 0,
+         "l": {
+          "zh": "AuthenticationData",
+          "en": "AuthenticationData"
+         },
+         "k": ""
+        },
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "AuthenticationResult",
+          "en": "AuthenticationResult"
+         },
+         "k": "ret"
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "acceptBluetooth\nPairingRequest",
+          "en": "acceptBluetooth\nPairingRequest"
+         },
+         "k": ""
+        }
+       ]
+      }
+     ],
+     "checks": [
+      {
+       "id": "C1-1",
+       "t": {
+        "zh": "DMS 不再用 projection == true 判斷，改看 SP 是否已要求可配對",
+        "en": "DMS stops testing projection == true and checks whether SP asked to be pairable"
+       },
+       "issues": [
+        "NR1LT-8202"
+       ],
+       "who": "DMS, CMS"
+      },
+      {
+       "id": "C1-2",
+       "t": {
+        "zh": "第二次配對時，CMS 必須再次回調配對碼",
+        "en": "CMS must deliver the passkey callback again on a second pairing"
+       },
+       "issues": [
+        "NR1LT-8638"
+       ],
+       "who": "CMS"
+      },
+      {
+       "id": "C1-3",
+       "t": {
+        "zh": "兩張票放在同一個修正，並一起回歸 B7～B10",
+        "en": "Fix both together and regress B7 to B10 as one set"
+       },
+       "issues": [
+        "NR1LT-8202",
+        "NR1LT-8638"
+       ],
+       "who": "DMS, CMS"
+      }
+     ],
+     "cases": [
+      {
+       "p": "AA",
+       "id": "B10",
+       "k": "d",
+       "why": {
+        "zh": "8202 的測試案例",
+        "en": "Test case of 8202"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "B7",
+       "k": "d",
+       "why": {
+        "zh": "8638 的測試案例",
+        "en": "Test case of 8638"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "B8",
+       "k": "d",
+       "why": {
+        "zh": "8638 的測試案例",
+        "en": "Test case of 8638"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "B9",
+       "k": "r",
+       "why": {
+        "zh": "8202 票內註明有相同現象",
+        "en": "8202 notes the same symptom"
+       }
+      },
+      {
+       "p": "AA",
+       "sec": "BluetoothTests",
+       "k": "r",
+       "why": {
+        "zh": "同一套配對與連線流程",
+        "en": "Same pairing and connection flow"
+       }
+      }
+     ]
+    },
+    {
+     "id": "C2",
+     "name": {
+      "zh": "一般配對與雙邊刪除",
+      "en": "General pairing and re-pairing"
+     },
+     "issues": [
+      "NR1LT-8578",
+      "NR1LT-8440"
+     ],
+     "related": [
+      "NR1LT-8212"
+     ],
+     "reqs": [
+      [
+       "CFTS021 CONM-155",
+       {
+        "zh": "按 Add Device 開始配對並顯示 PIN",
+        "en": "Add Device starts pairing and shows the PIN"
+       }
+      ],
+      [
+       "CFTS021 CONM-107",
+       {
+        "zh": "支援簡易配對時顯示手機送來的碼",
+        "en": "Show the key sent by the phone with simple pairing"
+       }
+      ],
+      [
+       "PU0051",
+       {
+        "zh": "SSP 配對碼確認彈窗",
+        "en": "SSP passkey confirmation popup"
+       }
+      ],
+      [
+       "PU0723 / PU0724",
+       {
+        "zh": "藍牙搜尋中 / 找到裝置",
+        "en": "Searching / devices found"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "flow",
+       "title": {
+        "zh": "提案：收到配對請求時的判斷",
+        "en": "Proposal: handling a pairing request"
+       },
+       "basis": "draft",
+       "nodes": [
+        {
+         "id": "a",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "收到 SSP 配對請求",
+          "en": "SSP request received"
+         },
+         "k": "start"
+        },
+        {
+         "id": "q1",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "SP 正在等配對？",
+          "en": "SP waiting to pair?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "f",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "轉交 SP（C1 流程）",
+          "en": "Forward to SP (C1)"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "q2",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "在配對畫面，或由 HU 發起？",
+          "en": "On pairing screen, or HU started it?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "p",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "顯示配對碼 PU0051",
+          "en": "Show passkey PU0051"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "q3",
+         "c": 1,
+         "r": 2,
+         "t": {
+          "zh": "在 Devices Found 畫面？",
+          "en": "On Devices Found?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "x",
+         "c": 2,
+         "r": 2,
+         "t": {
+          "zh": "拒絕（同舊專案）",
+          "en": "Reject (as before)"
+         },
+         "k": "bad"
+        },
+        {
+         "id": "o",
+         "c": 0,
+         "r": 2,
+         "t": {
+          "zh": "待定",
+          "en": "Undecided"
+         },
+         "k": "tbd"
+        }
+       ],
+       "edges": [
+        {
+         "f": "a",
+         "t": "q1",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q1",
+         "t": "f",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q1",
+         "t": "q2",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "p",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "q3",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "q3",
+         "t": "x",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q3",
+         "t": "o",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        }
+       ],
+       "note": {
+        "zh": "8578（雙邊刪除後配對失敗）還在等重抓 log，8440（搜尋畫面 crash）尚未分析，兩張的根因都未明。",
+        "en": "8578 (pairing fails after both sides delete) is waiting for new logs and 8440 (search screen crash) is not analysed yet. Neither root cause is known."
+       },
+       "cw": 230
+      }
+     ],
+     "checks": [
+      {
+       "id": "C2-1",
+       "t": {
+        "zh": "確認「誰發起、在哪個畫面」的配對決策表",
+        "en": "Agree the pairing decision table (who started it, on which screen)"
+       },
+       "issues": [],
+       "who": "DMS, HMI"
+      },
+      {
+       "id": "C2-2",
+       "t": {
+        "zh": "刪除裝置時要清掉哪些資料：bond、DMS 清單、CMS 紀錄、SP 紀錄",
+        "en": "What is cleared on delete: bond, DMS list, CMS record, SP record"
+       },
+       "issues": [
+        "NR1LT-8578"
+       ],
+       "who": "DMS, CMS, SP"
+      },
+      {
+       "id": "C2-3",
+       "t": {
+        "zh": "8440 取得 crash stack 後，再決定是否影響設計",
+        "en": "Get the 8440 crash stack, then decide whether the design is affected"
+       },
+       "issues": [
+        "NR1LT-8440"
+       ],
+       "who": "DMS"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "3416D",
+       "k": "d",
+       "why": {
+        "zh": "8440 的測試案例（OOB 配對）",
+        "en": "Test case of 8440 (OOB pairing)"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "A86BD",
+       "k": "r",
+       "why": {
+        "zh": "OOB 配對資料",
+        "en": "OOB pairing data"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "42898",
+       "k": "r",
+       "why": {
+        "zh": "相關舊票 8212 的案例",
+        "en": "Case of earlier ticket 8212"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "DADC2",
+       "k": "r",
+       "why": {
+        "zh": "由手機發起配對",
+        "en": "Pairing started on the phone"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "14862",
+       "k": "r",
+       "why": {
+        "zh": "由 HU 發起配對",
+        "en": "Pairing started on the HU"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "C737F",
+       "k": "r",
+       "why": {
+        "zh": "從統一清單配對",
+        "en": "Pairing from the unified list"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "55A17",
+       "k": "r",
+       "why": {
+        "zh": "長按 Siri 鍵配對",
+        "en": "Pairing by long-pressing Siri"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D",
+   "name": {
+    "zh": "開機喚醒重連",
+    "en": "Start-up and wake reconnect"
+   },
+   "goal": {
+    "zh": "開機或喚醒後，依固定順序把 Wi-Fi、藍牙、投影帶起來，並符合時間要求。",
+    "en": "After boot or wake, bring up Wi-Fi, Bluetooth and projection in a fixed order and within the time limits."
+   },
+   "subs": [
+    {
+     "id": "D1",
+     "name": {
+      "zh": "開機順序與時間",
+      "en": "Start-up order and timing"
+     },
+     "issues": [
+      "NR1LT-8075",
+      "NR1LT-8077"
+     ],
+     "related": [
+      "NR1LT-8091",
+      "NR1LT-8155",
+      "NR1LT-8050",
+      "NR1LT-8530",
+      "NR1LT-8531",
+      "NR1LT-8534"
+     ],
+     "reqs": [
+      [
+       "NR1LT-4991",
+       {
+        "zh": "點火到第一個藍牙封包 2 秒內（特定情況 7 秒），藍牙到 CP 3 秒內",
+        "en": "First Bluetooth packet within 2 s of ignition (7 s in listed cases); CP within 3 s after that"
+       }
+      ],
+      [
+       "R05-045",
+       {
+        "zh": "先開 Wi-Fi AP，再開始藍牙 paging",
+        "en": "Bring up the Wi-Fi AP first, then start Bluetooth paging"
+       }
+      ],
+      [
+       "CFTS026 TEL-262",
+       {
+        "zh": "持續依序 page 已配對裝置",
+        "en": "Keep paging paired devices in turn"
+       }
+      ],
+      [
+       "PDS14",
+       {
+        "zh": "恢復上次的投影畫面",
+        "en": "Restore the last projection screen"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "seq",
+       "title": {
+        "zh": "提案：目標順序",
+        "en": "Proposal: target order"
+       },
+       "basis": "draft",
+       "lanes": [
+        "DMS",
+        "CMS",
+        "SP",
+        {
+         "zh": "手機",
+         "en": "Phone"
+        }
+       ],
+       "steps": [
+        {
+         "n": 1,
+         "l": {
+          "zh": "① Wi-Fi AP 開啟",
+          "en": "① Wi-Fi AP up"
+         }
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "② registerListener",
+          "en": "② registerListener"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "立即回報 AP 狀態",
+          "en": "report AP state at once"
+         },
+         "k": "ret"
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "③ ready",
+          "en": "③ ready"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 0,
+         "l": {
+          "zh": "SP ready",
+          "en": "SP ready"
+         },
+         "k": "ret"
+        },
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "④ 重連 last device",
+          "en": "④ reconnect last device"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 3,
+         "l": {
+          "zh": "⑤ 先連 RFCOMM",
+          "en": "⑤ RFCOMM first"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 3,
+         "l": {
+          "zh": "⑥ iAP2 認證、CarPlayStartSession",
+          "en": "⑥ iAP2 auth, CarPlayStartSession"
+         },
+         "k": ""
+        },
+        {
+         "f": 3,
+         "t": 2,
+         "l": {
+          "zh": "⑦ CP 畫面",
+          "en": "⑦ CP screen"
+         },
+         "k": "ret"
+        }
+       ],
+       "note": {
+        "zh": "時間限制：點火到 ⑤ 熱啟動 2 秒、冷啟動 7 秒；⑤ 到 ⑦ 3 秒。8075 實測約 10 秒與 3.3 秒，8077 約 33.8 秒與 10.6 秒。HFP 要排在 RFCOMM 之後。",
+        "en": "Limits: ignition to ⑤ 2 s warm, 7 s cold; ⑤ to ⑦ 3 s. Measured: 8075 about 10 s and 3.3 s, 8077 about 33.8 s and 10.6 s. HFP must come after RFCOMM."
+       }
+      }
+     ],
+     "checks": [
+      {
+       "id": "D1-1",
+       "t": {
+        "zh": "重連順序固定為 RFCOMM → iAP2 → HFP / A2DP",
+        "en": "Fix the reconnect order: RFCOMM, iAP2, then HFP / A2DP"
+       },
+       "issues": [
+        "NR1LT-8075",
+        "NR1LT-8077"
+       ],
+       "who": "DMS"
+      },
+      {
+       "id": "D1-2",
+       "t": {
+        "zh": "把 2 秒 / 7 秒 / 3 秒拆成每個模組的時間預算",
+        "en": "Split the 2 s / 7 s / 3 s limits into a budget per module"
+       },
+       "issues": [
+        "NR1LT-8075",
+        "NR1LT-8077"
+       ],
+       "who": "DMS, CMS, SP"
+      },
+      {
+       "id": "D1-3",
+       "t": {
+        "zh": "SP 未 ready 時，DMS 重試的間隔與上限",
+        "en": "Retry interval and limit for DMS while SP is not ready"
+       },
+       "issues": [],
+       "who": "DMS, CMS"
+      },
+      {
+       "id": "D1-4",
+       "t": {
+        "zh": "若冷啟動無法達標，決定是否申請豁免",
+        "en": "If cold start cannot meet the limit, decide whether to request a waiver"
+       },
+       "issues": [
+        "NR1LT-8077"
+       ],
+       "who": "PM, System"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "754E6",
+       "k": "d",
+       "why": {
+        "zh": "8075 / 8077 的測試案例",
+        "en": "Test case of 8075 / 8077"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "4D982",
+       "k": "r",
+       "why": {
+        "zh": "重連藍牙前 Wi-Fi 必須完全可用",
+        "en": "Wi-Fi fully operational before Bluetooth reconnects"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "58772",
+       "k": "r",
+       "why": {
+        "zh": "多次點火循環",
+        "en": "Multiple ignition cycles"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "0560C",
+       "k": "r",
+       "why": {
+        "zh": "連線行為一致",
+        "en": "Consistent connection behaviour"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "98D6F",
+       "k": "r",
+       "why": {
+        "zh": "重連上次使用的裝置",
+        "en": "Reconnect to the last active device"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "WPC62",
+       "k": "r",
+       "why": {
+        "zh": "點火循環後的無線連線",
+        "en": "Wireless after an ignition cycle"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "WPC65",
+       "k": "r",
+       "why": {
+        "zh": "點火循環後的無線連線",
+        "en": "Wireless after an ignition cycle"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "WPC105",
+       "k": "r",
+       "why": {
+        "zh": "點火循環後的無線連線",
+        "en": "Wireless after an ignition cycle"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "WPC116",
+       "k": "r",
+       "why": {
+        "zh": "點火循環後的無線連線",
+        "en": "Wireless after an ignition cycle"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "CR6",
+       "k": "r",
+       "why": {
+        "zh": "關閉車機後的重連",
+        "en": "Reconnect after the head unit is turned off"
+       }
+      }
+     ]
+    },
+    {
+     "id": "D2",
+     "name": {
+      "zh": "STR 喚醒後的 USB 與藍牙",
+      "en": "USB and Bluetooth after STR"
+     },
+     "issues": [
+      "NR1LT-8596"
+     ],
+     "related": [
+      "NR1LT-7899"
+     ],
+     "reqs": [
+      [
+       "R05-045",
+       {
+        "zh": "喚醒後同樣先 Wi-Fi AP 再藍牙",
+        "en": "Same order after wake: Wi-Fi AP, then Bluetooth"
+       }
+      ],
+      [
+       "NR1LT-5961",
+       {
+        "zh": "插著手機開機時要立即啟動 AA",
+        "en": "Start AA at once when powered on with the phone plugged in"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "seq",
+       "title": {
+        "zh": "現況：8596 的兩個斷點",
+        "en": "Today: the two break points of 8596"
+       },
+       "basis": "log",
+       "lanes": [
+        "Harman BSP",
+        "CMS",
+        "SP",
+        "DMS"
+       ],
+       "steps": [
+        {
+         "n": 1,
+         "l": {
+          "zh": "喚醒：只開 Wi-Fi AP，沒開藍牙",
+          "en": "Resume: Wi-Fi AP only, no Bluetooth"
+         },
+         "k": "bad"
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "查詢 USB 裝置",
+          "en": "query USB devices"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "數量 0",
+          "en": "0 devices"
+         },
+         "k": "ret"
+        },
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "第一次：沒有 USB attach 事件",
+          "en": "1st: no USB attach event"
+         },
+         "k": "bad"
+        },
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "第二次：USB attach",
+          "en": "2nd: USB attach"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "onUsbDeviceAttach",
+          "en": "onUsbDeviceAttach"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "changeCapability(carplay)",
+          "en": "changeCapability(carplay)"
+         },
+         "k": ""
+        },
+        {
+         "f": 3,
+         "t": 1,
+         "l": {
+          "zh": "沒有發出有線連線要求",
+          "en": "no wired connect request"
+         },
+         "k": "bad"
+        }
+       ]
+      }
+     ],
+     "checks": [
+      {
+       "id": "D2-1",
+       "t": {
+        "zh": "CMS 喚醒時補開藍牙，並驗證",
+        "en": "CMS also turns Bluetooth on at resume; verify it"
+       },
+       "issues": [
+        "NR1LT-8596"
+       ],
+       "who": "CMS"
+      },
+      {
+       "id": "D2-2",
+       "t": {
+        "zh": "確認第一次沒有 attach 是否為 Harman USB 仍在 suspend",
+        "en": "Confirm whether the missing first attach is Harman USB still suspended"
+       },
+       "issues": [
+        "NR1LT-8596"
+       ],
+       "who": "CMS, Harman"
+      },
+      {
+       "id": "D2-3",
+       "t": {
+        "zh": "喚醒後 DMS 要主動檢查已插著的 USB 裝置",
+        "en": "After resume DMS checks devices that are already plugged in"
+       },
+       "issues": [
+        "NR1LT-8596"
+       ],
+       "who": "DMS"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "81B22",
+       "k": "d",
+       "why": {
+        "zh": "8596 的測試案例",
+        "en": "Test case of 8596"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "USB5",
+       "k": "d",
+       "why": {
+        "zh": "8596 的測試案例",
+        "en": "Test case of 8596"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "872B3",
+       "k": "r",
+       "why": {
+        "zh": "有線 Last User Mode",
+        "en": "Wired last user mode"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "4CFCF",
+       "k": "r",
+       "why": {
+        "zh": "有線 Last User Mode",
+        "en": "Wired last user mode"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "A86BD",
+       "k": "r",
+       "why": {
+        "zh": "熱啟動後的有線連線",
+        "en": "Wired connection after a warm start"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "IBTVF01",
+       "k": "r",
+       "why": {
+        "zh": "熄火後重新上電",
+        "en": "Power cycle"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "IBTVF03",
+       "k": "r",
+       "why": {
+        "zh": "熄火後重新上電",
+        "en": "Power cycle"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "E",
+   "name": {
+    "zh": "連線仲裁與切換",
+    "en": "Arbitration and switching"
+   },
+   "goal": {
+    "zh": "同時只處理一個連線要求，並定義新要求進來時誰優先。",
+    "en": "Handle one connection request at a time and define which one wins when a new one arrives."
+   },
+   "subs": [
+    {
+     "id": "E1",
+     "name": {
+      "zh": "連線要求仲裁",
+      "en": "Connection request arbitration"
+     },
+     "issues": [
+      "NR1LT-8634"
+     ],
+     "related": [
+      "NR1LT-8049",
+      "NR1LT-4934"
+     ],
+     "reqs": [
+      [
+       "PDL05.1",
+       {
+        "zh": "插上有線 CP 必須啟動，HU 設定不得阻擋",
+        "en": "Wired CP must launch; HU settings must not block it"
+       }
+      ],
+      [
+       "R05-360",
+       {
+        "zh": "任何手機在無線投影時，不得切換手機到 AOA",
+        "en": "Do not switch a phone to AOA while any phone projects wirelessly"
+       }
+      ],
+      [
+       "R05-385",
+       {
+        "zh": "再次以 USB 連上時自動啟動有線 AA",
+        "en": "Start wired AA automatically on later USB connections"
+       }
+      ],
+      [
+       "CFTS026 TEL-280",
+       {
+        "zh": "從 favorite 裝置開始 page",
+        "en": "Start paging with the favourite device"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "flow",
+       "title": {
+        "zh": "提案：DMS 單一仲裁者",
+        "en": "Proposal: DMS as the single arbiter"
+       },
+       "basis": "draft",
+       "nodes": [
+        {
+         "id": "a",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "新要求\n使用者 / USB / 重連",
+          "en": "New request\nuser / USB / reconnect"
+         },
+         "k": "start"
+        },
+        {
+         "id": "q1",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "已有投影中？",
+          "en": "Projection active?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "pop",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "第二台：問使用者\nPU0252 / PU0978",
+          "en": "2nd phone: ask user\nPU0252 / PU0978"
+         },
+         "k": "step"
+        },
+        {
+         "id": "q2",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "有要求處理中？",
+          "en": "Request in flight?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "q3",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "新要求優先？\n使用者 > 有線 > 無線",
+          "en": "New one wins?\nuser > wired > wireless"
+         },
+         "k": "q"
+        },
+        {
+         "id": "go",
+         "c": 1,
+         "r": 2,
+         "t": {
+          "zh": "送 CMS 連線",
+          "en": "Send to CMS"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "cx",
+         "c": 2,
+         "r": 2,
+         "t": {
+          "zh": "取消舊的，等完成",
+          "en": "Cancel old one, wait"
+         },
+         "k": "step"
+        },
+        {
+         "id": "wq",
+         "c": 3,
+         "r": 1,
+         "t": {
+          "zh": "排隊",
+          "en": "Queue"
+         },
+         "k": "step"
+        }
+       ],
+       "edges": [
+        {
+         "f": "a",
+         "t": "q1",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q1",
+         "t": "pop",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q1",
+         "t": "q2",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "q3",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "go",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "q3",
+         "t": "cx",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q3",
+         "t": "wq",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "cx",
+         "t": "go",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        }
+       ],
+       "note": {
+        "zh": "8634：SP 已回報 AA 能力，但沒收到 connect()。要求可能在仲裁中被略過，待 DMS 確認。",
+        "en": "8634: SP reported AA capability but connect() never came. The request may have been dropped here; DMS to confirm."
+       },
+       "cw": 205
+      }
+     ],
+     "checks": [
+      {
+       "id": "E1-1",
+       "t": {
+        "zh": "確認優先順序：使用者操作 > 有線 > 無線重連",
+        "en": "Agree the priority: user action, wired, wireless reconnect"
+       },
+       "issues": [
+        "NR1LT-8634"
+       ],
+       "who": "DMS"
+      },
+      {
+       "id": "E1-2",
+       "t": {
+        "zh": "被略過的要求必須留下 log 與原因",
+        "en": "Every dropped request must log a reason"
+       },
+       "issues": [
+        "NR1LT-8634"
+       ],
+       "who": "DMS"
+      },
+      {
+       "id": "E1-3",
+       "t": {
+        "zh": "開機時 last device 與 favorite 誰先（PCTS IBTSL13 期待 favorite）",
+        "en": "At start-up, last device or favourite first? (PCTS IBTSL13 expects favourite)"
+       },
+       "issues": [],
+       "who": "DMS, HMI"
+      }
+     ],
+     "cases": [
+      {
+       "p": "AA",
+       "id": "A117",
+       "k": "d",
+       "why": {
+        "zh": "8634 的測試案例",
+        "en": "Test case of 8634"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "IBTSL13",
+       "k": "r",
+       "why": {
+        "zh": "測試備註：重開後連到 last device，不是 favorite",
+        "en": "Tester's note: connects to the last device, not the favourite"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "29772",
+       "k": "r",
+       "why": {
+        "zh": "沒有無線 CP 時由 USB 啟動",
+        "en": "Start over USB when no wireless CP is active"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "3D9FD",
+       "k": "r",
+       "why": {
+        "zh": "無線 CP 中插入第二台",
+        "en": "Second device over USB during wireless CP"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "B5232",
+       "k": "r",
+       "why": {
+        "zh": "重連 favorite 裝置",
+        "en": "Reconnect to the favourite device"
+       }
+      },
+      {
+       "p": "AA",
+       "sec": "UsbConnectivityTests",
+       "k": "r",
+       "why": {
+        "zh": "有線連線的觸發條件",
+        "en": "Triggers for a wired connection"
+       }
+      }
+     ]
+    },
+    {
+     "id": "E2",
+     "name": {
+      "zh": "A 換到 B 的切換順序",
+      "en": "Switching from phone A to B"
+     },
+     "issues": [
+      "NR1LT-8222"
+     ],
+     "related": [],
+     "reqs": [
+      [
+       "PDM19.1",
+       {
+        "zh": "會中斷現有投影時先詢問（PU0979）",
+        "en": "Ask first when it ends the current session (PU0979)"
+       }
+      ],
+      [
+       "PDNP04.1",
+       {
+        "zh": "第二台投影裝置連上時顯示 PU0252",
+        "en": "Show PU0252 when another projection device connects"
+       }
+      ],
+      [
+       "PDNP06",
+       {
+        "zh": "切換時不顯示中間畫面",
+        "en": "No intermediate screen while switching"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "seq",
+       "title": {
+        "zh": "現況（8222）",
+        "en": "Today (8222)"
+       },
+       "basis": "log",
+       "lanes": [
+        {
+         "zh": "手機 B",
+         "en": "Phone B"
+        },
+        "DMS",
+        "CMS / SP",
+        {
+         "zh": "手機 A",
+         "en": "Phone A"
+        }
+       ],
+       "steps": [
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "30:20 配對請求",
+          "en": "30:20 pairing request"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "30:31、30:33 查 B 的能力",
+          "en": "30:31, 30:33 query B"
+         },
+         "k": ""
+        },
+        {
+         "n": 2,
+         "l": {
+          "zh": "A 的 session 還在，略過查詢",
+          "en": "A's session still up, query skipped"
+         },
+         "k": "bad"
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "30:47 停止 A",
+          "en": "30:47 stop A"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 3,
+         "l": {
+          "zh": "結束 session",
+          "en": "end session"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "30:56 再查 B",
+          "en": "30:56 query B again"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "31:00 顯示 CP 彈窗",
+          "en": "31:00 CP popup shown"
+         },
+         "k": "ret"
+        }
+       ]
+      },
+      {
+       "type": "seq",
+       "title": {
+        "zh": "提案：先停 A 再配 B（同 FCA）",
+        "en": "Proposal: stop A before pairing B (as FCA)"
+       },
+       "basis": "draft",
+       "lanes": [
+        {
+         "zh": "手機 B",
+         "en": "Phone B"
+        },
+        "DMS",
+        "CMS / SP",
+        {
+         "zh": "手機 A",
+         "en": "Phone A"
+        }
+       ],
+       "steps": [
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "配對請求",
+          "en": "pairing request"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "stopActiveProjection()",
+          "en": "stopActiveProjection()"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 3,
+         "l": {
+          "zh": "結束 session",
+          "en": "end session"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "已停止",
+          "en": "stopped"
+         },
+         "k": "ret"
+        },
+        {
+         "f": 1,
+         "t": 0,
+         "l": {
+          "zh": "pairDevice()",
+          "en": "pairDevice()"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "查 B 的能力",
+          "en": "query B"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "支援無線 CP",
+          "en": "wireless CP supported"
+         },
+         "k": "ret"
+        }
+       ]
+      }
+     ],
+     "checks": [
+      {
+       "id": "E2-1",
+       "t": {
+        "zh": "收到 B 的配對請求就先停 A，不等使用者選擇 CP",
+        "en": "Stop A as soon as B asks to pair, without waiting for the CP choice"
+       },
+       "issues": [
+        "NR1LT-8222"
+       ],
+       "who": "DMS"
+      },
+      {
+       "id": "E2-2",
+       "t": {
+        "zh": "若 B 配對失敗，要不要恢復 A",
+        "en": "If pairing B fails, should A be restored?"
+       },
+       "issues": [
+        "NR1LT-8222"
+       ],
+       "who": "DMS, HMI"
+      },
+      {
+       "id": "E2-3",
+       "t": {
+        "zh": "停 A 前是否一定要先問使用者（PU0979）",
+        "en": "Must the user always be asked before A stops (PU0979)?"
+       },
+       "issues": [],
+       "who": "HMI"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "0DC20",
+       "k": "d",
+       "why": {
+        "zh": "8222 的測試案例",
+        "en": "Test case of 8222"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "56CD7",
+       "k": "r",
+       "why": {
+        "zh": "單一裝置切換藍牙 / 無線 / 有線",
+        "en": "One device: Bluetooth / wireless / wired"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "71B90",
+       "k": "r",
+       "why": {
+        "zh": "多台已配對裝置的重連",
+        "en": "Reconnect with several paired devices"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "B4C42",
+       "k": "r",
+       "why": {
+        "zh": "非使用者操作造成的結束",
+        "en": "Termination without a user action on the HU"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "F",
+   "name": {
+    "zh": "斷線與恢復",
+    "en": "Disconnect and recovery"
+   },
+   "goal": {
+    "zh": "依斷線原因決定要不要重連，以及 HFP / A2DP 要補回哪些。",
+    "en": "Decide from the disconnect reason whether to reconnect, and which HFP / A2DP links to restore."
+   },
+   "subs": [
+    {
+     "id": "F1",
+     "name": {
+      "zh": "斷線原因與重連",
+      "en": "Disconnect reason and reconnect"
+     },
+     "issues": [
+      "NR1LT-8557"
+     ],
+     "related": [
+      "NR1LT-8220",
+      "NR1LT-4712",
+      "NR1LT-8217"
+     ],
+     "reqs": [
+      [
+       "CFTS026 TEL-268",
+       {
+        "zh": "使用者主動斷開：本次點火週期不再 page；其他原因則繼續",
+        "en": "User disconnects: stop paging it this ignition cycle; other reasons: keep paging"
+       }
+      ],
+      [
+       "NR1LT-5199",
+       {
+        "zh": "收到 disassociation：結束並不自動重連，下次點火再連",
+        "en": "On disassociation: end, no auto-reconnect until the next ignition cycle"
+       }
+      ],
+      [
+       "R06-033 / 054",
+       {
+        "zh": "超出範圍要持續 page；手機端主動斷線不得 page",
+        "en": "Out of range: keep paging. Phone-side disconnect: must not page"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "flow",
+       "title": {
+        "zh": "提案：斷線原因 → 是否重連",
+        "en": "Proposal: reason to reconnect decision"
+       },
+       "basis": "draft",
+       "nodes": [
+        {
+         "id": "a",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "投影結束",
+          "en": "Projection ended"
+         },
+         "k": "start"
+        },
+        {
+         "id": "q1",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "使用者在 HU 斷開？",
+          "en": "User disconnected on HU?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "no",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "本次點火不自動重連",
+          "en": "No auto-reconnect this cycle"
+         },
+         "k": "bad"
+        },
+        {
+         "id": "q2",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "手機主動離開？\ndisassociation / 0x13",
+          "en": "Phone left on purpose?\ndisassociation / 0x13"
+         },
+         "k": "q"
+        },
+        {
+         "id": "no2",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "等手機或下次點火",
+          "en": "Wait for phone or next ignition"
+         },
+         "k": "bad"
+        },
+        {
+         "id": "q3",
+         "c": 1,
+         "r": 2,
+         "t": {
+          "zh": "USB 重新列舉？\n10 秒內同一支",
+          "en": "USB re-enumeration?\nsame phone within 10 s"
+         },
+         "k": "q"
+        },
+        {
+         "id": "ig",
+         "c": 2,
+         "r": 2,
+         "t": {
+          "zh": "待定：沿用斷線前的決定",
+          "en": "Undecided: keep the earlier decision"
+         },
+         "k": "tbd"
+        },
+        {
+         "id": "re",
+         "c": 1,
+         "r": 3,
+         "t": {
+          "zh": "異常斷線：自動重連（E1）",
+          "en": "Unexpected: auto-reconnect (E1)"
+         },
+         "k": "ok"
+        }
+       ],
+       "edges": [
+        {
+         "f": "a",
+         "t": "q1",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q1",
+         "t": "no",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q1",
+         "t": "q2",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "no2",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "q3",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "q3",
+         "t": "ig",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q3",
+         "t": "re",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        }
+       ],
+       "note": {
+        "zh": "8557 可能是 Pixel 斷開後自行重新列舉 USB，被當成新插入。10 秒是票內觀察到的時間，不是規格值；手機行為仍待驗證。",
+        "en": "8557 may be a Pixel re-enumerating USB after the disconnect and being taken as a new plug-in. 10 s is the time seen in the ticket, not a spec value, and the phone behaviour still needs checking."
+       },
+       "cw": 240
+      }
+     ],
+     "checks": [
+      {
+       "id": "F1-1",
+       "t": {
+        "zh": "用非 Pixel 或重置後的手機驗證 8557 是否為手機行為",
+        "en": "Check 8557 with a non-Pixel or factory-reset phone"
+       },
+       "issues": [
+        "NR1LT-8557"
+       ],
+       "who": "CMS, Test"
+      },
+      {
+       "id": "F1-2",
+       "t": {
+        "zh": "決定如何分辨「重新列舉」與「使用者重新插線」",
+        "en": "Decide how to tell re-enumeration from a real re-plug"
+       },
+       "issues": [
+        "NR1LT-8557"
+       ],
+       "who": "CMS, DMS"
+      },
+      {
+       "id": "F1-3",
+       "t": {
+        "zh": "收到 disassociation 後又重新開啟 CP，要不要當次重連（PDL05 與 Apple 規格）",
+        "en": "CP turned back on after a disassociation: reconnect in the same cycle? (PDL05 vs Apple)"
+       },
+       "issues": [
+        "NR1LT-8220"
+       ],
+       "who": "DMS, SP"
+      },
+      {
+       "id": "F1-4",
+       "t": {
+        "zh": "斷線原因由誰判定並傳給 DMS",
+        "en": "Who determines the disconnect reason and passes it to DMS"
+       },
+       "issues": [],
+       "who": "SP, CMS, DMS"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "8082E",
+       "k": "r",
+       "why": {
+        "zh": "手機關閉 Wi-Fi 後的重連",
+        "en": "Reconnect after Wi-Fi is turned off on the phone"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "2814B",
+       "k": "r",
+       "why": {
+        "zh": "手機超出範圍",
+        "en": "Phone out of range"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "B4C42",
+       "k": "r",
+       "why": {
+        "zh": "非使用者操作造成的結束",
+        "en": "Termination without a user action on the HU"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "92446",
+       "k": "r",
+       "why": {
+        "zh": "session 結束",
+        "en": "Session termination"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "F4B8A",
+       "k": "r",
+       "why": {
+        "zh": "CP 裝置重連",
+        "en": "Reconnection of a CP device"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "4B10B",
+       "k": "r",
+       "why": {
+        "zh": "CP 重新開啟後的重連",
+        "en": "Reconnect after CP is re-enabled"
+       }
+      },
+      {
+       "p": "AA",
+       "sec": "ConnectivityReliabilityTests",
+       "k": "r",
+       "why": {
+        "zh": "斷線與重連可靠度",
+        "en": "Disconnect and reconnect reliability"
+       }
+      }
+     ]
+    },
+    {
+     "id": "F2",
+     "name": {
+      "zh": "藍牙 profile 並存與恢復",
+      "en": "Bluetooth profile coexistence"
+     },
+     "issues": [
+      "NR1LT-4925",
+      "NR1LT-7930",
+      "NR1LT-7929",
+      "NR1LT-7958"
+     ],
+     "related": [
+      "NR1LT-8210",
+      "NR1LT-7931",
+      "NR1LT-6767",
+      "NR1LB-367"
+     ],
+     "reqs": [
+      [
+       "CFTS021 CONM-152",
+       {
+        "zh": "投影時停用 HFP 與 BTSA",
+        "en": "HFP and BTSA are disabled during projection"
+       }
+      ],
+      [
+       "R06-166 / 210",
+       {
+        "zh": "無線 AA 要建立 HFP；AA 開始時斷開 A2DP",
+        "en": "Wireless AA needs HFP; drop A2DP when AA starts"
+       }
+      ],
+      [
+       "NR1LT-5444",
+       {
+        "zh": "無線 CP 建立後斷開所有 profile，不可用時補回",
+        "en": "Drop all profiles once wireless CP is up; restore them when it is gone"
+       }
+      ],
+      [
+       "CFTS021 CONM-115",
+       {
+        "zh": "電話與音樂各自有重連順序",
+        "en": "Phone and music each have their own reconnect order"
+       }
+      ],
+      [
+       "CFTS026 TEL-267",
+       {
+        "zh": "每台 page 不超過 5.12 秒",
+        "en": "Paging one device takes at most 5.12 s"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "flow",
+       "title": {
+        "zh": "同一支手機：投影與 profile",
+        "en": "Same phone: projection and profiles"
+       },
+       "basis": "spec",
+       "nodes": [
+        {
+         "id": "cl",
+         "c": 0,
+         "r": 1,
+         "t": {
+          "zh": "藍牙：HFP + A2DP\n（依設定）",
+          "en": "Bluetooth: HFP + A2DP\n(per settings)"
+         },
+         "k": "key"
+        },
+        {
+         "id": "cp",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "無線 CP\nHFP 關、A2DP 關",
+          "en": "Wireless CP\nHFP off, A2DP off"
+         },
+         "k": "key"
+        },
+        {
+         "id": "aa",
+         "c": 2,
+         "r": 2,
+         "t": {
+          "zh": "無線 AA\nHFP 開、A2DP 關",
+          "en": "Wireless AA\nHFP on, A2DP off"
+         },
+         "k": "key"
+        }
+       ],
+       "edges": [
+        {
+         "f": "cl",
+         "t": "cp",
+         "l": {
+          "zh": "CP 開始",
+          "en": "CP starts"
+         },
+         "m": "v"
+        },
+        {
+         "f": "cp",
+         "t": "cl",
+         "l": {
+          "zh": "CP 結束：補回兩者",
+          "en": "CP ends: restore both"
+         },
+         "m": "s"
+        },
+        {
+         "f": "cl",
+         "t": "aa",
+         "l": {
+          "zh": "AA 開始",
+          "en": "AA starts"
+         },
+         "m": "v"
+        },
+        {
+         "f": "aa",
+         "t": "cl",
+         "l": {
+          "zh": "AA 結束：補回 A2DP",
+          "en": "AA ends: restore A2DP"
+         },
+         "m": "s"
+        }
+       ],
+       "note": {
+        "zh": "CONM-152 要求投影時停用 HFP，與 Google R06-166 不一致。圖依 Apple / Google 需求畫，CP 與 AA 分開。",
+        "en": "CONM-152 disables HFP during projection, which conflicts with Google R06-166. The diagram follows the Apple / Google requirements and keeps CP and AA apart."
+       },
+       "cw": 210
+      },
+      {
+       "type": "flow",
+       "title": {
+        "zh": "提案：A 的投影結束後補連（7930）",
+        "en": "Proposal: restoring links after A ends (7930)"
+       },
+       "basis": "draft",
+       "nodes": [
+        {
+         "id": "a",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "A 的投影與 HFP 都結束",
+          "en": "A's projection and HFP ended"
+         },
+         "k": "start"
+        },
+        {
+         "id": "h",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "電話：依電話順序找\n→ B（favorite）",
+          "en": "Phone: by phone order\n→ B (favourite)"
+         },
+         "k": "step"
+        },
+        {
+         "id": "m",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "音樂：依音樂順序找\n→ C（原本的 BTSA）",
+          "en": "Music: by music order\n→ C (earlier BTSA)"
+         },
+         "k": "step"
+        },
+        {
+         "id": "ok",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "B：HFP",
+          "en": "B: HFP"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "ok2",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "C：A2DP",
+          "en": "C: A2DP"
+         },
+         "k": "ok"
+        }
+       ],
+       "edges": [
+        {
+         "f": "a",
+         "t": "h",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "a",
+         "t": "m",
+         "l": {
+          "zh": "",
+          "en": ""
+         },
+         "m": "v"
+        },
+        {
+         "f": "h",
+         "t": "ok",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "m",
+         "t": "ok2",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        }
+       ],
+       "note": {
+        "zh": "期望結果取自 7930：B 連 HFP、C 連 A2DP；現況是兩者都連到 B。",
+        "en": "Expected result from 7930: HFP to B, A2DP to C. Today both go to B."
+       },
+       "cw": 230
+      }
+     ],
+     "checks": [
+      {
+       "id": "F2-1",
+       "t": {
+        "zh": "CP 與 AA 各自的 profile 規則定案（含 CONM-152 衝突）",
+        "en": "Settle the profile rules for CP and AA (including the CONM-152 conflict)"
+       },
+       "issues": [
+        "NR1LT-4925"
+       ],
+       "who": "DMS, CMS"
+      },
+      {
+       "id": "F2-2",
+       "t": {
+        "zh": "電話與音樂分開排重連順序",
+        "en": "Separate reconnect order for phone and music"
+       },
+       "issues": [
+        "NR1LT-7930"
+       ],
+       "who": "DMS"
+      },
+      {
+       "id": "F2-3",
+       "t": {
+        "zh": "詳情頁開關與實際連線的對應規則（按開關是否立即連線）",
+        "en": "Rule linking the detail-page toggles to real links (does a toggle connect at once?)"
+       },
+       "issues": [
+        "NR1LT-4925"
+       ],
+       "who": "DMS, HMI"
+      },
+      {
+       "id": "F2-4",
+       "t": {
+        "zh": "Page timeout：TEL-267 的 5.12 秒與 Google 的 30 秒如何並存",
+        "en": "Page timeout: reconcile 5.12 s (TEL-267) with Google's 30 s"
+       },
+       "issues": [
+        "NR1LT-7929",
+        "NR1LT-7958"
+       ],
+       "who": "BT, CMS"
+      },
+      {
+       "id": "F2-5",
+       "t": {
+        "zh": "等 Harman 回覆 NR1LB-367 後確認是否仍需改設計",
+        "en": "After Harman answers NR1LB-367, confirm whether a design change is still needed"
+       },
+       "issues": [
+        "NR1LT-7929",
+        "NR1LT-7958"
+       ],
+       "who": "CMS, Harman"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "9BB0C",
+       "k": "r",
+       "why": {
+        "zh": "CP 關閉後補回一般藍牙 profile",
+        "en": "Restore classic profiles when CP is off"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "5F70D",
+       "k": "r",
+       "why": {
+        "zh": "無線 CP 時斷開該手機藍牙",
+        "en": "Disconnect Bluetooth to the CP phone"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "BFA4E",
+       "k": "r",
+       "why": {
+        "zh": "CP 連線時的 A2DP",
+        "en": "A2DP when CP connects"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "F4B8A",
+       "k": "r",
+       "why": {
+        "zh": "相關舊票 8210：斷開後藍牙不重連",
+        "en": "Earlier ticket 8210: Bluetooth not restored"
+       }
+      },
+      {
+       "p": "AA",
+       "sec": "BluetoothTests",
+       "k": "r",
+       "why": {
+        "zh": "HFP / A2DP 與 AA 並存",
+        "en": "HFP / A2DP alongside AA"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "G",
+   "name": {
+    "zh": "彈窗與狀態顯示",
+    "en": "Popups and status"
+   },
+   "goal": {
+    "zh": "定義彈窗的優先序與觸發條件，自動恢復不要打擾使用者。",
+    "en": "Define popup priority and triggers, and keep automatic recovery quiet."
+   },
+   "subs": [
+    {
+     "id": "G1",
+     "name": {
+      "zh": "首次連線彈窗",
+      "en": "First-connection popups"
+     },
+     "issues": [
+      "NR1LT-8487",
+      "NR1LT-8499",
+      "NR1LT-8550"
+     ],
+     "related": [
+      "NR1LT-8218",
+      "NR1LT-6272"
+     ],
+     "reqs": [
+      [
+       "R04-375",
+       {
+        "zh": "連線建立前最多一個原生提示",
+        "en": "At most one native prompt until the connection is up"
+       }
+      ],
+      [
+       "R04-377",
+       {
+        "zh": "超過 500 ms 要顯示 Starting Android Auto",
+        "en": "Over 500 ms, show \"Starting Android Auto\""
+       }
+      ],
+      [
+       "PU0473",
+       {
+        "zh": "是否連接 CP / AA",
+        "en": "Connect CP / AA?"
+       }
+      ],
+      [
+       "PU0250",
+       {
+        "zh": "投影畫面延遲時的載入提示",
+        "en": "Loading message when projection is delayed"
+       }
+      ],
+      [
+       "PU0055 / PU0632",
+       {
+        "zh": "配對成功 / 已連為第二支電話",
+        "en": "Pairing successful / Connected as second phone"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "flow",
+       "title": {
+        "zh": "提案：配對完成後先等能力",
+        "en": "Proposal: wait for capability after pairing"
+       },
+       "basis": "draft",
+       "nodes": [
+        {
+         "id": "a",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "藍牙配對完成",
+          "en": "Bluetooth paired"
+         },
+         "k": "start"
+        },
+        {
+         "id": "w",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "等 SP 回報能力\n（上限待定）",
+          "en": "Wait for SP capability\n(limit TBD)"
+         },
+         "k": "step"
+        },
+        {
+         "id": "q",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "支援 CP / AA？",
+          "en": "CP / AA supported?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "p",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "只顯示 PU0473",
+          "en": "Show PU0473 only"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "b",
+         "c": 3,
+         "r": 0,
+         "t": {
+          "zh": "一般配對彈窗\nPU0055 / PU0632",
+          "en": "Normal pairing popups\nPU0055 / PU0632"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "c",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "使用者按 OK",
+          "en": "User taps OK"
+         },
+         "k": "step"
+        },
+        {
+         "id": "q2",
+         "c": 0,
+         "r": 1,
+         "t": {
+          "zh": "超過 500 ms？",
+          "en": "Over 500 ms?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "s",
+         "c": 0,
+         "r": 2,
+         "t": {
+          "zh": "Starting Android Auto",
+          "en": "Starting Android Auto"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "d",
+         "c": 1,
+         "r": 2,
+         "t": {
+          "zh": "投影畫面",
+          "en": "Projection screen"
+         },
+         "k": "ok"
+        }
+       ],
+       "edges": [
+        {
+         "f": "a",
+         "t": "w",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "w",
+         "t": "q",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q",
+         "t": "p",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q",
+         "t": "b",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "p",
+         "t": "c",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "c",
+         "t": "q2",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q2",
+         "t": "s",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "d",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         },
+         "m": "d"
+        },
+        {
+         "f": "s",
+         "t": "d",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        }
+       ],
+       "note": {
+        "zh": "8550：PhoneHMI 在 SP 回報 wifi_CP 前約 0.4 秒就進入一般配對彈窗，之後不再跳 CP 彈窗。",
+        "en": "8550: PhoneHMI entered the normal pairing popup about 0.4 s before SP reported wifi_CP, and the CP popup never came."
+       },
+       "cw": 205
+      }
+     ],
+     "checks": [
+      {
+       "id": "G1-1",
+       "t": {
+        "zh": "配對後最多等多久再決定顯示哪個彈窗",
+        "en": "How long to wait after pairing before choosing the popup"
+       },
+       "issues": [
+        "NR1LT-8550",
+        "NR1LT-8487"
+       ],
+       "who": "HMI, DMS"
+      },
+      {
+       "id": "G1-2",
+       "t": {
+        "zh": "CP / AA 流程中不顯示 PU0055、PU0632、Siri Ready",
+        "en": "No PU0055, PU0632 or Siri Ready during a CP / AA flow"
+       },
+       "issues": [
+        "NR1LT-8487"
+       ],
+       "who": "HMI, DMS"
+      },
+      {
+       "id": "G1-3",
+       "t": {
+        "zh": "Starting Android Auto 的文字、計時起點與關閉條件（PU0250 文字不同）",
+        "en": "\"Starting Android Auto\": wording, timer start and dismissal (PU0250 differs)"
+       },
+       "issues": [
+        "NR1LT-8499"
+       ],
+       "who": "HMI, DMS"
+      },
+      {
+       "id": "G1-4",
+       "t": {
+        "zh": "與 PDNP06「不顯示中間畫面」的適用範圍",
+        "en": "Scope against PDNP06 \"no intermediate screen\""
+       },
+       "issues": [
+        "NR1LT-8499"
+       ],
+       "who": "HMI"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "B0793",
+       "k": "r",
+       "why": {
+        "zh": "相關舊票 8218：配對時多跳彈窗",
+        "en": "Earlier ticket 8218: extra popups while pairing"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "CB95B",
+       "k": "r",
+       "why": {
+        "zh": "使用者同意後才能送 CarPlayStartSession",
+        "en": "CarPlayStartSession only after the user accepts"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "8CBC9",
+       "k": "r",
+       "why": {
+        "zh": "連線、命名與狀態變化的設計指引",
+        "en": "Design guidelines: connection, naming, state"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "7C1E6",
+       "k": "r",
+       "why": {
+        "zh": "首次連線顯示 CP",
+        "en": "First connection shows CP"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "A0CF7",
+       "k": "r",
+       "why": {
+        "zh": "暫時性彈窗",
+        "en": "Temporary popups"
+       }
+      }
+     ]
+    },
+    {
+     "id": "G2",
+     "name": {
+      "zh": "自動恢復時的提示",
+      "en": "Prompts during auto-recovery"
+     },
+     "issues": [
+      "NR1LT-8442"
+     ],
+     "related": [
+      "NR1LT-8439",
+      "NR1LT-7948",
+      "NR1LT-8108",
+      "NR1LT-7959"
+     ],
+     "reqs": [
+      [
+       "PU0167",
+       {
+        "zh": "電話斷線後自動連到其他裝置時顯示",
+        "en": "Shown when a lost phone is replaced by another device automatically"
+       }
+      ],
+      [
+       "PU0064",
+       {
+        "zh": "清單已滿時詢問是否刪除",
+        "en": "Ask before deleting when the list is full"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "flow",
+       "title": {
+        "zh": "提案：PU0167 觸發條件",
+        "en": "Proposal: when to show PU0167"
+       },
+       "basis": "draft",
+       "nodes": [
+        {
+         "id": "a",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "自動連上 B 的 HFP",
+          "en": "B's HFP auto-connected"
+         },
+         "k": "start"
+        },
+        {
+         "id": "q1",
+         "c": 1,
+         "r": 0,
+         "t": {
+          "zh": "A 的 HFP 是被投影\n主動斷開？",
+          "en": "A's HFP dropped by\nprojection on purpose?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "no",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "不顯示",
+          "en": "No popup"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "q2",
+         "c": 1,
+         "r": 1,
+         "t": {
+          "zh": "A 真的失去電話連線？",
+          "en": "A really lost its phone link?"
+         },
+         "k": "q"
+        },
+        {
+         "id": "y",
+         "c": 2,
+         "r": 1,
+         "t": {
+          "zh": "顯示 PU0167",
+          "en": "Show PU0167"
+         },
+         "k": "ok"
+        },
+        {
+         "id": "no2",
+         "c": 1,
+         "r": 2,
+         "t": {
+          "zh": "不顯示",
+          "en": "No popup"
+         },
+         "k": "ok"
+        }
+       ],
+       "edges": [
+        {
+         "f": "a",
+         "t": "q1",
+         "l": {
+          "zh": "",
+          "en": ""
+         }
+        },
+        {
+         "f": "q1",
+         "t": "no",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q1",
+         "t": "q2",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "y",
+         "l": {
+          "zh": "是",
+          "en": "yes"
+         }
+        },
+        {
+         "f": "q2",
+         "t": "no2",
+         "l": {
+          "zh": "否",
+          "en": "no"
+         }
+        }
+       ],
+       "note": {
+        "zh": "8442 初步懷疑：DMS 把有線 CP 主動釋放的 HFP 當成電話斷線，根因仍待確認。",
+        "en": "8442, early suspicion: DMS treats the HFP released on purpose by wired CP as a lost phone. Root cause not confirmed."
+       },
+       "cw": 230
+      }
+     ],
+     "checks": [
+      {
+       "id": "G2-1",
+       "t": {
+        "zh": "投影主動釋放的 HFP 不算「電話斷線」",
+        "en": "HFP released by projection does not count as a lost phone"
+       },
+       "issues": [
+        "NR1LT-8442"
+       ],
+       "who": "DMS"
+      },
+      {
+       "id": "G2-2",
+       "t": {
+        "zh": "mLastDisconnectedHfpData 的寫入與清除時機",
+        "en": "When mLastDisconnectedHfpData is written and cleared"
+       },
+       "issues": [
+        "NR1LT-8442"
+       ],
+       "who": "DMS"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "3416D",
+       "k": "d",
+       "why": {
+        "zh": "8442 的測試案例",
+        "en": "Test case of 8442"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "F4B8A",
+       "k": "r",
+       "why": {
+        "zh": "斷線後的藍牙恢復",
+        "en": "Bluetooth recovery after a disconnect"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "8CBC9",
+       "k": "r",
+       "why": {
+        "zh": "狀態變化的顯示",
+        "en": "Display of state changes"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "H",
+   "name": {
+    "zh": "畫面與音訊",
+    "en": "Screen and audio"
+   },
+   "goal": {
+    "zh": "畫面焦點與音訊焦點分開判斷，並定義切換、交接與延遲。",
+    "en": "Treat screen focus and audio focus separately, and define switching, hand-over and latency."
+   },
+   "subs": [
+    {
+     "id": "H1",
+     "name": {
+      "zh": "畫面焦點",
+      "en": "Screen focus"
+     },
+     "issues": [
+      "NR1LT-8525"
+     ],
+     "related": [],
+     "reqs": [
+      [
+       "R07-431",
+       {
+        "zh": "除非使用者選擇或安全理由，不得拿走 AA 畫面",
+        "en": "Never take the screen from AA except by user choice or for safety"
+       }
+      ],
+      [
+       "R04-456 / 458",
+       {
+        "zh": "重連後恢復投影畫面，並接受手機的畫面請求",
+        "en": "Restore the projection screen on reconnect and honour the phone's request"
+       }
+      ],
+      [
+       "PDEE03",
+       {
+        "zh": "Last User Mode 依 CP / AA 規格",
+        "en": "Last user mode follows the CP / AA rules"
+       }
+      ],
+      [
+       "PDL05.2",
+       {
+        "zh": "CP 要回到最近的非 Phone 原生畫面",
+        "en": "With CP, fall back to the last non-Phone native screen"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "flow",
+       "title": {
+        "zh": "畫面焦點狀態",
+        "en": "Screen focus states"
+       },
+       "basis": "spec",
+       "nodes": [
+        {
+         "id": "p",
+         "c": 0,
+         "r": 0,
+         "t": {
+          "zh": "投影畫面",
+          "en": "Projection"
+         },
+         "k": "key",
+         "h": 110
+        },
+        {
+         "id": "na",
+         "c": 2,
+         "r": 0,
+         "t": {
+          "zh": "原生畫面",
+          "en": "Native screen"
+         },
+         "k": "key",
+         "h": 110
+        },
+        {
+         "id": "r",
+         "c": 0,
+         "r": 2,
+         "t": {
+          "zh": "倒車影像等\n安全畫面",
+          "en": "Reverse camera,\nsafety views"
+         },
+         "k": "key"
+        }
+       ],
+       "edges": [
+        {
+         "f": "na",
+         "t": "p",
+         "l": {
+          "zh": "手機請求、點圖示、重連恢復",
+          "en": "phone request, icon, reconnect"
+         },
+         "o": -30
+        },
+        {
+         "f": "p",
+         "t": "na",
+         "l": {
+          "zh": "使用者選原生功能",
+          "en": "user picks a native feature"
+         }
+        },
+        {
+         "f": "p",
+         "t": "na",
+         "l": {
+          "zh": "8525：PhoneMainActivity 自行啟動",
+          "en": "8525: PhoneMainActivity starts itself"
+         },
+         "k": "bad",
+         "o": 36
+        },
+        {
+         "f": "p",
+         "t": "r",
+         "l": {
+          "zh": "R 檔，結束後恢復",
+          "en": "reverse gear; restored after"
+         },
+         "both": 1
+        }
+       ],
+       "note": {
+        "zh": "8525 不是 crash：AA 首幀後約 379 ms，PhoneHMI 把 PhoneMainActivity 拉到前景。觸發來源待查。",
+        "en": "8525 is not a crash: about 379 ms after the first AA frame, PhoneHMI brought PhoneMainActivity to the front. The trigger is still to be found."
+       },
+       "cw": 230
+      },
+      {
+       "type": "seq",
+       "title": {
+        "zh": "8525 時序",
+        "en": "8525 sequence"
+       },
+       "basis": "log",
+       "lanes": [
+        {
+         "zh": "手機",
+         "en": "Phone"
+        },
+        "SP",
+        {
+         "zh": "系統",
+         "en": "System"
+        },
+        "PhoneHMI"
+       ],
+       "steps": [
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "15.056 無線 AA 重連成功",
+          "en": "15.056 wireless AA reconnected"
+         },
+         "k": ""
+        },
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "15.344 要求畫面，已同意",
+          "en": "15.344 video focus granted"
+         },
+         "k": ""
+        },
+        {
+         "n": 1,
+         "l": {
+          "zh": "15.656 首幀顯示",
+          "en": "15.656 first frame shown"
+         }
+        },
+        {
+         "f": 3,
+         "t": 2,
+         "l": {
+          "zh": "16.035 啟動 PhoneMainActivity",
+          "en": "16.035 start PhoneMainActivity"
+         },
+         "k": "bad"
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "16.087 onPause",
+          "en": "16.087 onPause"
+         },
+         "k": ""
+        },
+        {
+         "n": 1,
+         "l": {
+          "zh": "16.689 投影畫面隱藏",
+          "en": "16.689 projection hidden"
+         },
+         "k": "bad"
+        }
+       ]
+      }
+     ],
+     "checks": [
+      {
+       "id": "H1-1",
+       "t": {
+        "zh": "查出 PhoneMainActivity 的啟動來源，必要時轉 PhoneHMI",
+        "en": "Find what starts PhoneMainActivity; reassign to PhoneHMI if needed"
+       },
+       "issues": [
+        "NR1LT-8525"
+       ],
+       "who": "DMS, HMI"
+      },
+      {
+       "id": "H1-2",
+       "t": {
+        "zh": "重連期間，原生 App 不得自行拉到前景",
+        "en": "Native apps must not come to the front by themselves during a reconnect"
+       },
+       "issues": [
+        "NR1LT-8525"
+       ],
+       "who": "HMI, SP"
+      },
+      {
+       "id": "H1-3",
+       "t": {
+        "zh": "投影中可否進入原生電話畫面（PDA08 與 Google R07-462）",
+        "en": "Is the native phone screen reachable during projection? (PDA08 vs R07-462)"
+       },
+       "issues": [],
+       "who": "HMI"
+      }
+     ],
+     "cases": [
+      {
+       "p": "AA",
+       "id": "CR5",
+       "k": "d",
+       "why": {
+        "zh": "8525 的測試案例",
+        "en": "Test case of 8525"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "V63",
+       "k": "r",
+       "why": {
+        "zh": "重新上電後的畫面焦點",
+        "en": "Video focus after a power cycle"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "V64",
+       "k": "r",
+       "why": {
+        "zh": "畫面焦點通知，目前 Fail",
+        "en": "Video focus notification, failing now"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "V65",
+       "k": "r",
+       "why": {
+        "zh": "重新上電後的畫面焦點",
+        "en": "Video focus after a power cycle"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "V66",
+       "k": "r",
+       "why": {
+        "zh": "畫面焦點通知，目前 Fail",
+        "en": "Video focus notification, failing now"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "IBTVF02",
+       "k": "r",
+       "why": {
+        "zh": "熄火後的畫面恢復",
+        "en": "Screen restore after ignition off"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "DF22B",
+       "k": "r",
+       "why": {
+        "zh": "無線 Last User Mode（CP 畫面）",
+        "en": "Wireless last user mode (CP UI)"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "E8879",
+       "k": "r",
+       "why": {
+        "zh": "無線 Last User Mode（原生畫面）",
+        "en": "Wireless last user mode (native UI)"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "C6157",
+       "k": "r",
+       "why": {
+        "zh": "倒車影像",
+        "en": "Backup camera"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "31FE6",
+       "k": "r",
+       "why": {
+        "zh": "回到原生畫面",
+        "en": "Transition to the built-in UI"
+       }
+      }
+     ]
+    },
+    {
+     "id": "H2",
+     "name": {
+      "zh": "通話交接與音訊焦點",
+      "en": "Call hand-over and audio focus"
+     },
+     "issues": [
+      "NR1LT-8561"
+     ],
+     "related": [
+      "NR1LT-8562"
+     ],
+     "reqs": [
+      [
+       "PDH1～PDH3",
+       {
+        "zh": "藍牙通話中插入 CP / AA 的處理（PU0347）",
+        "en": "CP / AA plugged in during a Bluetooth call (PU0347)"
+       }
+      ],
+      [
+       "PDA13",
+       {
+        "zh": "通話中投影斷線視為通話結束",
+        "en": "Projection lost during a call counts as call ended"
+       }
+      ],
+      [
+       "CFTS019",
+       {
+        "zh": "音訊優先序以此為準（本次未附）",
+        "en": "Audio priority is defined here (document not provided)"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "seq",
+       "title": {
+        "zh": "現況：藍牙通話轉有線 CP（8561 第二段）",
+        "en": "Today: Bluetooth call to wired CP (8561, second part)"
+       },
+       "basis": "log",
+       "lanes": [
+        "iPhone",
+        "SP",
+        "Telecom",
+        "AMM"
+       ],
+       "steps": [
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "56.676 disableBluetooth",
+          "en": "56.676 disableBluetooth"
+         },
+         "k": ""
+        },
+        {
+         "n": 2,
+         "l": {
+          "zh": "57.117 HFP 已斷線",
+          "en": "57.117 HFP down"
+         }
+        },
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "57.704 Telephony SETUP",
+          "en": "57.704 Telephony SETUP"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 3,
+         "l": {
+          "zh": "57.709 要通話焦點",
+          "en": "57.709 request call focus"
+         },
+         "k": ""
+        },
+        {
+         "f": 3,
+         "t": 1,
+         "l": {
+          "zh": "57.775 被拒絕",
+          "en": "57.775 refused"
+         },
+         "k": "bad"
+        },
+        {
+         "f": 2,
+         "t": 3,
+         "l": {
+          "zh": "57.866 才釋放焦點",
+          "en": "57.866 focus released"
+         },
+         "k": ""
+        }
+       ],
+       "note": {
+        "zh": "修正方式：音訊模式回到 NORMAL 後，AMM 忽略 Telecom 殘留的焦點（NR1LT-8562，eng build）。8561 的純藍牙通話段是另一個問題，根因未明。",
+        "en": "Fix: once the audio mode is NORMAL, AMM ignores Telecom's leftover focus (NR1LT-8562, eng build). The Bluetooth-only part of 8561 is a separate issue with no root cause yet."
+       }
+      }
+     ],
+     "checks": [
+      {
+       "id": "H2-1",
+       "t": {
+        "zh": "「忽略殘留焦點」是正式規則還是暫時解法",
+        "en": "Is ignoring the leftover focus the rule or a workaround?"
+       },
+       "issues": [
+        "NR1LT-8561"
+       ],
+       "who": "Audio FW, SP"
+      },
+      {
+       "id": "H2-2",
+       "t": {
+        "zh": "用失敗當次的音訊 dump 判斷純藍牙通話段歸 Harman 或 BT",
+        "en": "Use a dump from a failing call to assign the Bluetooth-only part to Harman or BT"
+       },
+       "issues": [
+        "NR1LT-8561"
+       ],
+       "who": "CMS, Audio, Test"
+      },
+      {
+       "id": "H2-3",
+       "t": {
+        "zh": "取得 CFTS019，補上通話、導航、媒體的優先序表",
+        "en": "Get CFTS019 and add the call / navigation / media priority table"
+       },
+       "issues": [],
+       "who": "System"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "2FCC8",
+       "k": "d",
+       "why": {
+        "zh": "8561 / 8562 的測試案例",
+        "en": "Test case of 8561 / 8562"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "9B743",
+       "k": "r",
+       "why": {
+        "zh": "連線時轉移通話",
+        "en": "Call transferred on connect"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "789AA",
+       "k": "r",
+       "why": {
+        "zh": "通話中的重連",
+        "en": "Reconnect during a call"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "IBTMI04",
+       "k": "r",
+       "why": {
+        "zh": "測試備註：偶發聽不到對方",
+        "en": "Tester's note: other party sometimes not heard"
+       }
+      },
+      {
+       "p": "AA",
+       "id": "IBTMI05",
+       "k": "r",
+       "why": {
+        "zh": "測試備註：偶發聽不到對方",
+        "en": "Tester's note: other party sometimes not heard"
+       }
+      },
+      {
+       "p": "AA",
+       "sec": "PhoneCallTests",
+       "k": "r",
+       "why": {
+        "zh": "通話與投影並存",
+        "en": "Calls alongside projection"
+       }
+      }
+     ]
+    },
+    {
+     "id": "H3",
+     "name": {
+      "zh": "CP 畫面 500 ms",
+      "en": "CP screen within 500 ms"
+     },
+     "issues": [
+      "NR1LT-7419"
+     ],
+     "related": [
+      "NR1LB-255"
+     ],
+     "reqs": [
+      [
+       "NR1LT-5207",
+       {
+        "zh": "收到 screen stream setup 後 500 ms 內顯示 CP",
+        "en": "Show CP within 500 ms of receiving the screen stream setup"
+       }
+      ],
+      [
+       "R07-470",
+       {
+        "zh": "AA 的 video setup latency 低於 500 ms",
+        "en": "AA video setup latency under 500 ms"
+       }
+      ]
+     ],
+     "diagrams": [
+      {
+       "type": "seq",
+       "title": {
+        "zh": "從抬手到首幀",
+        "en": "From finger lift to first frame"
+       },
+       "basis": "log",
+       "lanes": [
+        {
+         "zh": "觸控 / 系統",
+         "en": "Touch / system"
+        },
+        "SP",
+        "iPhone",
+        {
+         "zh": "解碼 / 顯示",
+         "en": "Decoder / display"
+        }
+       ],
+       "steps": [
+        {
+         "f": 0,
+         "t": 1,
+         "l": {
+          "zh": "① 抬手、② touch 事件",
+          "en": "① lift, ② touch event"
+         },
+         "k": ""
+        },
+        {
+         "f": 1,
+         "t": 2,
+         "l": {
+          "zh": "③ RequestUI",
+          "en": "③ RequestUI"
+         },
+         "k": ""
+        },
+        {
+         "f": 2,
+         "t": 1,
+         "l": {
+          "zh": "④ Screen Setup（120～159 ms）",
+          "en": "④ Screen Setup (120 to 159 ms)"
+         },
+         "k": "ret"
+        },
+        {
+         "n": 1,
+         "l": {
+          "zh": "Apple 需求從這裡起算",
+          "en": "Apple's 500 ms starts here"
+         },
+         "k": "ok"
+        },
+        {
+         "f": 1,
+         "t": 3,
+         "l": {
+          "zh": "⑤ H.264 格式、⑥ MediaCodec 設定",
+          "en": "⑤ H.264 format, ⑥ MediaCodec setup"
+         },
+         "k": ""
+        },
+        {
+         "n": 3,
+         "l": {
+          "zh": "⑦ 解碼、⑧ 首幀",
+          "en": "⑦ decode, ⑧ first frame"
+         }
+        }
+       ],
+       "note": {
+        "zh": "目前測試從抬手起算。12/21 與 12/24 超時的 5 輪扣掉 ④ 後約 354～489 ms；這是錄影減 log 的估算。",
+        "en": "The test measures from finger lift. Without ④, the five runs over the limit on 12/21 and 12/24 come to about 354 to 489 ms (video time minus log time, an estimate)."
+       }
+      }
+     ],
+     "checks": [
+      {
+       "id": "H3-1",
+       "t": {
+        "zh": "查 Facets-3F560 原文，確認 500 ms 的起算點",
+        "en": "Check the Facets-3F560 text for where the 500 ms starts"
+       },
+       "issues": [
+        "NR1LT-7419"
+       ],
+       "who": "SP, Test"
+      },
+      {
+       "id": "H3-2",
+       "t": {
+        "zh": "8 個分段各自的時間預算與負責模組",
+        "en": "Time budget and owner for each of the 8 steps"
+       },
+       "issues": [
+        "NR1LT-7419"
+       ],
+       "who": "SP, CMS, System"
+      },
+      {
+       "id": "H3-3",
+       "t": {
+        "zh": "依起算點決定是否繼續請 Harman 分析空口封包",
+        "en": "From that, decide whether Harman should keep analysing the air trace"
+       },
+       "issues": [
+        "NR1LT-7419"
+       ],
+       "who": "CMS, Harman"
+      }
+     ],
+     "cases": [
+      {
+       "p": "CP",
+       "id": "3F560",
+       "k": "d",
+       "why": {
+        "zh": "7419 的測試案例",
+        "en": "Test case of 7419"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "23B30",
+       "k": "r",
+       "why": {
+        "zh": "H.264 解碼器設定",
+        "en": "H.264 decoder set-up"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "25BC7",
+       "k": "r",
+       "why": {
+        "zh": "影像不得緩衝",
+        "en": "Video frames not buffered"
+       }
+      },
+      {
+       "p": "CP",
+       "id": "31261",
+       "k": "r",
+       "why": {
+        "zh": "實體鍵 requestUI",
+        "en": "requestUI from hard keys"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
