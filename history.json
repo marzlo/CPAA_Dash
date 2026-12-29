@@ -12725,11 +12725,11 @@
   },
   "bugs_by_rca": {
    "empty": {
-    "done": 218,
+    "done": 219,
     "total": 315
    },
    "filled": {
-    "done": 365,
+    "done": 364,
     "total": 395
    }
   },
@@ -12739,8 +12739,8 @@
     "total": 56
    },
    "Done": {
-    "done": 523,
-    "total": 523
+    "done": 524,
+    "total": 524
    },
    "Eng build": {
     "done": 10,
@@ -12755,16 +12755,16 @@
     "total": 3
    },
    "Non-issue": {
-    "done": 26,
-    "total": 26
+    "done": 27,
+    "total": 27
    },
    "Ready for integration": {
     "done": 0,
     "total": 5
    },
    "Ready for test": {
-    "done": 24,
-    "total": 24
+    "done": 22,
+    "total": 22
    },
    "Reopen": {
     "done": 0,
@@ -12802,7 +12802,7 @@
    },
    "TS_FW": {
     "done": 43,
-    "total": 48
+    "total": 47
    },
    "Unassigned": {
     "done": 0,
@@ -12810,7 +12810,7 @@
    },
    "Unknown": {
     "done": 5,
-    "total": 7
+    "total": 8
    }
   },
   "date": "2026-12-29",
@@ -12826,10 +12826,10 @@
     "unknown": 3
    },
    "CP": {
-    "open": 37,
+    "open": 36,
     "open_by_status": {
      "Blocked": 23,
-     "In Progress": 5,
+     "In Progress": 4,
      "Need info": 1,
      "Reopen": 3,
      "To Do": 5
@@ -12838,10 +12838,10 @@
     "unknown": 3
    },
    "all": {
-    "open": 54,
+    "open": 53,
     "open_by_status": {
      "Blocked": 30,
-     "In Progress": 12,
+     "In Progress": 11,
      "Need info": 1,
      "Reopen": 3,
      "To Do": 8
