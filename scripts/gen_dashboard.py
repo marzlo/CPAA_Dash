@@ -1225,6 +1225,17 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .ds-ck li.done .txt { color: var(--text-secondary); }
   .ds-ck .mt { font-size: 12px; color: var(--text-secondary); margin-top: 3px; display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: center; }
   .ds-ck .cc { font-size: 13px; margin-top: 5px; padding: 5px 9px; border-radius: 6px; background: var(--page); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ds-rq { margin-top: 6px; font-size: 13px; }
+  .ds-rq > summary, .ds-ver > summary { cursor: pointer; color: var(--series-cp); }
+  .ds-rq .ds-wrap { margin-top: 6px; }
+  .ds-ver { font-size: 12px; color: var(--text-secondary); margin-top: 4px; overflow-wrap: anywhere; }
+  .ds-miss { font-size: 12px; margin-top: 3px; color: var(--critical); }
+  .ds-hint { margin: 0 0 6px; }
+  .ds-rqt th:nth-child(4), .ds-rqt td:nth-child(4) { width: 260px; }
+  .ds-rqt th:nth-child(1) { width: 96px; } .ds-rqt th:nth-child(2) { width: 112px; }
+  .badge.ds-own { background: color-mix(in srgb, var(--series-cp) 16%, transparent); color: var(--text-primary); }
+  .badge.ds-own.DMS { background: color-mix(in srgb, #e8710a 20%, transparent); }
+  .badge.ds-own.Shared { background: color-mix(in srgb, #9334e6 18%, transparent); }
   .ds-lk { font: inherit; font-size: 12px; background: none; border: 0; padding: 0; color: var(--series-cp); cursor: pointer; }
   .ds-lk:hover { text-decoration: underline; }
   .ds-edit { display: flex; gap: 6px; margin-top: 6px; align-items: flex-start; flex-wrap: wrap; }
@@ -2469,6 +2480,23 @@ const STRINGS = {
   ds_f_hot: { zh: '只看優先討論', en: 'Discuss first only' },
   ds_v_checks: { zh: '討論 checklist', en: 'Discussion checklist' },
   ds_v_issues: { zh: 'Issue 對照', en: 'Issues' },
+  ds_v_reqs: { zh: (h, n) => `需求對照 (未對到 ${n})`, en: (h, n) => `Requirements (${n} not drawn)` },
+  ds_rq_fig: { zh: (n, p) => `對應需求 ${n} 條${p ? `,其中 ${p} 條只畫到一部分` : ''}`, en: (n, p) => `${n} requirements${p ? `, ${p} only partly drawn` : ''}` },
+  ds_rq_owner: { zh: '負責', en: 'Owner' },
+  ds_rq_step: { zh: '對到圖上哪一步', en: 'Step in the diagram' },
+  ds_rq_text: { zh: '需求', en: 'Requirement' },
+  ds_rq_nostep: { zh: '圖上沒有這一步', en: 'Not a step in the diagram' },
+  ds_rq_hint: { zh: '建議:', en: 'Suggestion: ' },
+  ds_rq_code: { zh: '代碼位置(R1L-Gen5)', en: 'Code reference (R1L-Gen5)' },
+  ds_rq_none: { zh: '未對到', en: 'Not drawn' },
+  ds_rq_caption: { zh: (s, n) => `來源:${s},去重後 ${n} 條。圖上有畫出那一步才算對到;只畫到一部分的會寫出缺什麼。代碼位置取自 R1L-Gen5 量產代碼,不是 NR1L。`,
+                   en: (s, n) => `Source: ${s}, ${n} requirements after removing duplicates. A requirement counts only when a diagram draws the step; partly drawn ones say what is missing. Code references are from R1L-Gen5 production code, not NR1L. Requirement text is in Chinese as in the source.` },
+  ds_rq_s_none: { zh: n => `未對到 (${n})`, en: n => `Not drawn (${n})` },
+  ds_rq_s_part: { zh: n => `部分對到 (${n})`, en: n => `Partly drawn (${n})` },
+  ds_rq_s_full: { zh: n => `已對到 (${n})`, en: n => `Drawn (${n})` },
+  ds_rq_s_all: { zh: n => `全部 (${n})`, en: n => `All (${n})` },
+  ds_rq_allown: { zh: '全部負責模組', en: 'All owners' },
+  ds_rq_empty: { zh: '沒有符合的需求。', en: 'No matching requirements.' },
   ds_v_cases: { zh: 'Pretest 影響', en: 'Pretest impact' },
   ds_t_checks: { zh: '已討論完', en: 'Discussed' },
   ds_t_checks_sub: { zh: n => n ? `還有 ${n} 項待討論` : '全部討論完', en: n => n ? `${n} still open` : 'All discussed' },
@@ -14017,8 +14045,9 @@ function renderVehicleTestPanel() {
 const GITHUB_DS_PATH = 'design_notes.json';
 let DESIGN = RAW.design_topics || null;
 const DS_NOTES = Object.assign({ updated_at: null, updated_by: null, checks: {}, custom: {} }, RAW.design_notes || {});
-const DS_VIEWS = ['topics', 'hot', 'checks', 'issues', 'cases'];
-const DS_UI = { view: 'topics', topic: 'A', open: false, hot: false, fail: false, edit: null, msg: '' };
+const DS_VIEWS = ['topics', 'hot', 'checks', 'issues', 'cases', 'reqs'];
+const DS_RQ_OPEN = new Set();   // requirement lists left open under the diagrams
+const DS_UI = { rs: 'none', ro: '', view: 'topics', topic: 'A', open: false, hot: false, fail: false, edit: null, msg: '' };
 try {
   const p = JSON.parse(localStorage.getItem('cpaaDesignTab') || '{}');
   if (DS_VIEWS.includes(p.view)) DS_UI.view = p.view;
@@ -14261,13 +14290,32 @@ function dsPplHtml(d) {
   return `<div class="ds-ppl" title="${esc(t('ds_ppl_tip'))}"><span class="h">👥 ${esc(t('ds_ppl'))}</span>${dsPeople(d.who)}` +
     ((d.opt || []).length ? `<span class="h opt">${esc(t('ds_ppl_opt'))}</span><span class="opt">${dsPeople(d.opt)}</span>` : '') + '</div>';
 }
-function dsFigHtml(d) {
+// Requirements (DESIGN.reqs): each item lists where it is drawn, m: [{s: subtopic, f: diagram,
+// at: step or node, miss: what the diagram leaves out}]. No m means no diagram covers it yet.
+function dsReqItems() { return (DESIGN.reqs || {}).items || []; }
+function dsReqState(r) { return !(r.m || []).length ? 'none' : r.m.some(e => !e.miss) ? 'full' : 'part'; }
+function dsReqOwner(r) { return `<span class="badge ds-own ${esc(r.o)}">${esc(r.o === 'Shared' ? 'CMS + DMS' : r.o)}</span>`; }
+function dsStepText(d, at) {
+  if (at == null) return '';
+  const x = d.type === 'seq' ? d.steps[at] : d.nodes.find(n => n.id === at);
+  return x ? vtx(d.type === 'seq' ? x.l : x.t).replace(/\n/g, ' ') : '';
+}
+function dsFigReqs(sub, i) {
+  const rows = dsReqItems().flatMap(r => (r.m || []).filter(e => e.s === sub.id && e.f === i).map(e => ({ r, e })));
+  if (!rows.length) return '';
+  const part = rows.filter(x => x.e.miss).length, key = sub.id + '|' + i;
+  return `<details class="ds-rq" data-ds-rq="${esc(key)}"${DS_RQ_OPEN.has(key) ? ' open' : ''}><summary>${esc(t('ds_rq_fig', rows.length, part))}</summary>
+    <div class="ds-wrap"><table class="ds-tbl"><thead><tr><th>ID</th><th>${esc(t('ds_rq_owner'))}</th><th class="w">${esc(t('ds_rq_step'))}</th><th>${esc(t('ds_rq_text'))}</th></tr></thead><tbody>${rows.map(({ r, e }) => `<tr>
+      <td class="k"><b>${esc(r.id)}</b><br><span class="caption">${esc(DESIGN.reqs.groups[r.g].doc)}</span></td><td class="k">${dsReqOwner(r)}</td>
+      <td class="w">${esc(dsStepText(sub.diagrams[i], e.at) || t('ds_rq_nostep'))}${e.miss ? `<div class="ds-miss">⚠ ${esc(vtx(e.miss))}</div>` : ''}</td><td>${esc(r.t)}</td></tr>`).join('')}</tbody></table></div></details>`;
+}
+function dsFigHtml(d, sub, i) {
   const g = d.type === 'seq' ? dsSeqSvg(d) : dsFlowSvg(d);
   const hot = dsFigKeys(d).filter(dsHot);
   return `<div class="ds-fig${hot.length ? ' hot' : ''}"><div class="cap"><span>${esc(vtx(d.title))}</span><span class="ds-basis ${esc(d.basis)}">${esc(t('ds_b_' + d.basis))}</span>
       ${hot.length ? `<span class="badge ds-hot">${esc(t('ds_hot'))}</span>` + hot.map(k => `<span class="caption">${vtTicket(k)} ${esc(dsHotWhy(k).join(' + '))}</span>`).join('') : ''}</div>${dsPplHtml(d)}
     <div class="cv"><svg role="img" aria-label="${esc(vtx(d.title))}" viewBox="0 0 ${g.W} ${Math.ceil(g.H)}" width="${g.W}">${g.svg}</svg></div>
-    ${d.note ? `<p class="note">${vtText(vtx(d.note))}</p>` : ''}</div>`;
+    ${d.note ? `<p class="note">${vtText(vtx(d.note))}</p>` : ''}${sub ? dsFigReqs(sub, i) : ''}</div>`;
 }
 
 // ---- pieces shared by the views ----------------------------------------------------
@@ -14316,7 +14364,7 @@ function dsSubHtml(sub) {
   const issues = sub.issues.map(k => dsIssueRow(k, t('ds_primary'))).join('') + sub.related.map(k => dsIssueRow(k, t('ds_related'))).join('');
   return `<section class="card ds-sub" id="ds-${esc(sub.id)}"><h2>${esc(sub.id)} ${esc(vtx(sub.name))}
       <span class="badge ${cs.length && dsCount(cs) === cs.length ? 'done' : 'progress'}">${esc(t('ds_m_checks', dsCount(cs), cs.length))}</span></h2>
-    ${sub.diagrams.map(dsFigHtml).join('')}
+    ${sub.diagrams.map((d, i) => dsFigHtml(d, sub, i)).join('')}
     <h3>${esc(t('ds_h_checks'))}</h3><ul class="ds-ck">${cs.map(c => dsCheckHtml(c, sub)).join('')}</ul>
     <div class="ds-add"><input type="text" data-ds-add-input="${esc(sub.id)}" aria-label="${esc(t('ds_add_ph'))}" placeholder="${esc(t('ds_add_ph'))}">
       <button type="button" class="btn small" data-ds-add="${esc(sub.id)}">${esc(t('ds_add'))}</button></div>
@@ -14377,6 +14425,28 @@ function dsViewIssues() {
     <h3>${esc(t('ds_related'))}</h3>${dsIssueTable([...rel].map(([k, w]) => dsIssueRow(k, '', w.join('<br>'))).join(''), t('ds_th_topic'))}
     ${ex ? `<h3>${esc(t('ds_excluded'))}</h3><ul class="ds-reqs">${ex}</ul>` : ''}</section>`;
 }
+function dsViewReqs() {
+  const all = dsReqItems(), n = s => all.filter(r => dsReqState(r) === s).length;
+  const shown = all.filter(r => (DS_UI.rs === 'all' || dsReqState(r) === DS_UI.rs) && (!DS_UI.ro || r.o === DS_UI.ro));
+  const chip = (k, v, label, on) => `<button type="button" class="chip ds-chip${on ? ' active' : ''}" data-ds-r="${k}|${v}" aria-pressed="${on}">${esc(label)}</button>`;
+  const where = r => (r.m || []).map(e => {
+    const x = dsSubs().find(q => q.sub.id === e.s); if (!x) return '';
+    const d = x.sub.diagrams[e.f], step = dsStepText(d, e.at);
+    return `<div><button type="button" class="ds-lk" data-ds-go="${esc(x.tp.id)}|${esc(e.s)}|${e.f}">${esc(e.s)} ${esc(vtx(d.title))}</button>${step ? `<br><span class="caption">${esc(step)}</span>` : ''}${e.miss ? `<div class="ds-miss">⚠ ${esc(vtx(e.miss))}</div>` : ''}</div>`;
+  }).join('');
+  const body = (DESIGN.reqs || { groups: [] }).groups.map((gr, i) => {
+    const rows = shown.filter(r => r.g === i); if (!rows.length) return '';
+    const un = rows.some(r => dsReqState(r) === 'none');
+    return `<h3>${esc(gr.doc)} · ${esc(vtx(gr.name))} <span class="caption">(${rows.length})</span></h3>${un && gr.hint ? `<p class="caption ds-hint">💡 ${esc(t('ds_rq_hint'))}${esc(vtx(gr.hint))}</p>` : ''}
+      <div class="ds-wrap"><table class="ds-tbl ds-rqt"><thead><tr><th>ID</th><th>${esc(t('ds_rq_owner'))}</th><th>${esc(t('ds_rq_text'))}</th><th class="w">${esc(t('ds_th_fig'))}</th></tr></thead><tbody>${rows.map(r => `<tr>
+        <td class="k"><b>${esc(r.id)}</b></td><td class="k">${dsReqOwner(r)}</td><td>${esc(r.t)}${r.v ? `<details class="ds-ver"><summary>${esc(t('ds_rq_code'))}</summary>${esc(r.v)}</details>` : ''}</td>
+        <td class="w">${where(r) || `<span class="badge todo">${esc(t('ds_rq_none'))}</span>`}</td></tr>`).join('')}</tbody></table></div>`;
+  }).join('');
+  return `<section class="card ds-sub"><h2>${esc(t('ds_v_reqs', 0, n('none')))}</h2><p class="caption" style="margin-bottom:8px">${esc(t('ds_rq_caption', (DESIGN.reqs || {}).source || '', all.length))}</p>
+    <div class="chip-row">${['none', 'part', 'full', 'all'].map(s => chip('rs', s, t('ds_rq_s_' + s, s === 'all' ? all.length : n(s)), DS_UI.rs === s)).join('')}</div>
+    <div class="chip-row">${['', 'DMS', 'CMS', 'Shared'].map(o => chip('ro', o, o === '' ? t('ds_rq_allown') : o === 'Shared' ? 'CMS + DMS' : o, DS_UI.ro === o)).join('')}</div>
+    ${body || `<p>${esc(t('ds_rq_empty'))}</p>`}</section>`;
+}
 function dsViewCases() {
   const rows = dsAllCases().filter(r => !DS_UI.fail || dsBadRes(r.c));
   return `<section class="card ds-sub"><h2>${esc(t('ds_v_cases'))}</h2><p class="caption" style="margin-bottom:8px">${esc(t('ds_kind_hint'))}</p>
@@ -14394,9 +14464,9 @@ function renderDesignPanel() {
   if (!panel) return;
   if (!DESIGN) { panel.innerHTML = `<section class="card"><p class="caption">${esc(t('ds_empty'))}</p></section>`; return; }
   const checks = dsSubs().flatMap(x => dsChecks(x.sub)), keys = DESIGN.topics.flatMap(dsPrimary), cases = dsAllCases();
-  const done = dsCount(checks), hotN = keys.filter(dsHot).length;
+  const done = dsCount(checks), hotN = keys.filter(dsHot).length, reqN = dsReqItems().filter(r => dsReqState(r) === 'none').length;
   const tile = (l, v, sub) => `<div class="stat-tile"><div class="label">${esc(l)}</div><div class="value">${esc(v)}</div><div class="sub">${esc(sub)}</div></div>`;
-  const draw = { topics: dsViewTopics, hot: dsViewHot, checks: dsViewChecks, issues: dsViewIssues, cases: dsViewCases }[DS_UI.view];
+  const draw = { topics: dsViewTopics, hot: dsViewHot, checks: dsViewChecks, issues: dsViewIssues, cases: dsViewCases, reqs: dsViewReqs }[DS_UI.view];
   panel.innerHTML = `<div class="panel-lead"><h2>${esc(t('ds_heading'))}</h2><p>${esc(t('ds_caption', vtx(DESIGN.scope), DESIGN.updated || '—'))}</p></div>
     <div class="stat-row">
       ${tile(t('ds_t_checks'), `${done}/${checks.length}`, t('ds_t_checks_sub', checks.length - done))}
@@ -14404,7 +14474,7 @@ function renderDesignPanel() {
       ${tile(t('ds_t_solved'), `${keys.filter(dsSolved).length}/${keys.length}`, t('ds_t_solved_sub'))}
       ${tile(t('ds_t_cases'), String(cases.length), t('ds_t_cases_sub', cases.filter(r => dsBadRes(r.c)).length))}
     </div>
-    <div class="chip-row ds-views">${DS_VIEWS.map(v => `<button type="button" class="chip ds-chip${v === DS_UI.view ? ' active' : ''}" data-ds-view="${v}" aria-pressed="${v === DS_UI.view}">${esc(t('ds_v_' + v, hotN))}</button>`).join('')}
+    <div class="chip-row ds-views">${DS_VIEWS.map(v => `<button type="button" class="chip ds-chip${v === DS_UI.view ? ' active' : ''}" data-ds-view="${v}" aria-pressed="${v === DS_UI.view}">${esc(t('ds_v_' + v, hotN, reqN))}</button>`).join('')}
       <span class="ds-status" id="dsStatus" role="status">${esc(DS_UI.msg)}</span></div>${draw()}`;
   dsWire(panel);
 }
@@ -14492,7 +14562,8 @@ function dsWire(panel) {
     const b = ev.target.closest('button');
     if (!b) return;
     const d = b.dataset;
-    if (d.dsView) { DS_UI.view = d.dsView; prefs(); renderDesignPanel(); }
+    if (d.dsR !== undefined) { const [k, v] = d.dsR.split('|'); DS_UI[k] = v; renderDesignPanel(); }
+    else if (d.dsView) { DS_UI.view = d.dsView; prefs(); renderDesignPanel(); }
     else if (d.dsTopic) { DS_UI.topic = d.dsTopic; prefs(); renderDesignPanel(); }
     else if (d.dsGo) {
       const [tp, sub, fig] = d.dsGo.split('|');
@@ -14521,6 +14592,10 @@ function dsWire(panel) {
       if (await dsCommit(st => { st.custom[d.dsSub] = (st.custom[d.dsSub] || []).filter(x => x.id !== d.dsDel); delete st.checks[d.dsDel]; })) dsRedraw();
     }
   });
+  panel.addEventListener('toggle', ev => {
+    const k = ev.target.dataset.dsRq; if (!k || !ev.target.isConnected) return;
+    if (ev.target.open) DS_RQ_OPEN.add(k); else DS_RQ_OPEN.delete(k);
+  }, true);
   panel.addEventListener('change', async ev => {
     const el = ev.target;
     if (el.dataset.dsF) { DS_UI[el.dataset.dsF] = el.checked; renderDesignPanel(); return; }

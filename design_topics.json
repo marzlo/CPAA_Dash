@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "scope": {
   "zh": "NR1LT 未完成 Bug，負責人 Shane、Weili、Vincent 與 Jesse，加上 8077 的子票（2026-12-29）",
   "en": "Open NR1LT bugs assigned to Shane, Weili, Vincent and Jesse, plus the subtasks of 8077 (2026-12-29)"
@@ -244,8 +244,8 @@
         }
        ],
        "note": {
-        "zh": "紅色虛線：log 顯示 DMS 也會直接呼叫藍牙（NR1LT-8442、8202），和「CMS 執行」的分工重疊，要先決定保留或收回。",
-        "en": "Red dashed: logs show DMS also calls Bluetooth directly (NR1LT-8442, 8202), overlapping with \"CMS executes\". Decide whether to keep it."
+        "zh": "紅色虛線：log 顯示 DMS 也會直接呼叫藍牙（NR1LT-8442、8202），和「CMS 執行」的分工重疊，要先決定保留或收回。12/30 的需求分配表依 R1L-Gen5 量產代碼，把 HFP / A2DP 重連歸 DMS 直接執行；NR1L 是否照做仍待 A1-2 決定。",
+        "en": "Red dashed: logs show DMS also calls Bluetooth directly (NR1LT-8442, 8202), overlapping with \"CMS executes\". Decide whether to keep it. The 12/30 allocation table, based on R1L-Gen5 production code, has DMS run HFP / A2DP reconnects directly; whether NR1L does the same is still for A1-2."
        },
        "cw": 275,
        "who": [
@@ -6988,5 +6988,1743 @@
     "en": "Test"
    }
   }
+ },
+ "reqs": {
+  "source": "CMS_vs_DMS_需求分配表.html",
+  "date": "2026-12-30",
+  "groups": [
+   {
+    "doc": "CFTS021",
+    "name": {
+     "zh": "WiFi AP 安全機制",
+     "en": "Wi-Fi AP security"
+    },
+    "hint": {
+     "zh": "屬於設定值，寫進需求即可，不需要畫圖",
+     "en": "A setting; no diagram needed"
+    }
+   },
+   {
+    "doc": "CFTS021",
+    "name": {
+     "zh": "Connection Method / Service Lifecycle",
+     "en": "Connections and service lifecycle"
+    },
+    "hint": {
+     "zh": "點火模式可加進 D1",
+     "en": "Ignition modes can go into D1"
+    }
+   },
+   {
+    "doc": "CFTS021",
+    "name": {
+     "zh": "Device Manager SR20+ HMI",
+     "en": "Device Manager HMI"
+    },
+    "hint": {
+     "zh": "圖示顯示規則可加進 B1",
+     "en": "Icon rules can go into B1"
+    }
+   },
+   {
+    "doc": "CFTS021",
+    "name": {
+     "zh": "BT 配對與裝置管理",
+     "en": "Bluetooth pairing and devices"
+    },
+    "hint": {
+     "zh": "可加進 C2 與 B2",
+     "en": "Can go into C2 and B2"
+    }
+   },
+   {
+    "doc": "CFTS021",
+    "name": {
+     "zh": "裝置優先級、Auto-reconnect 與 Paging",
+     "en": "Priority, auto-reconnect and paging"
+    },
+    "hint": {
+     "zh": "併入「Paging 迴圈」圖",
+     "en": "Fold into the paging-loop diagram"
+    }
+   },
+   {
+    "doc": "CFTS021",
+    "name": {
+     "zh": "功能開關與 Projection/Profile 互斥規則",
+     "en": "Function switches and exclusion rules"
+    }
+   },
+   {
+    "doc": "CFTS026",
+    "name": {
+     "zh": "BT Paging Algorithm",
+     "en": "BT paging algorithm"
+    },
+    "hint": {
+     "zh": "新增一張「Paging 迴圈」圖：順序、5.12 秒、停止條件與重來",
+     "en": "Add a paging-loop diagram: order, 5.12 s limit, stop conditions and restart"
+    }
+   },
+   {
+    "doc": "CFTS026",
+    "name": {
+     "zh": "Connecting a Device",
+     "en": "Connecting a device"
+    },
+    "hint": {
+     "zh": "併入「Paging 迴圈」圖的停止條件",
+     "en": "Fold into the stop conditions of the paging-loop diagram"
+    }
+   },
+   {
+    "doc": "CFTS026",
+    "name": {
+     "zh": "BT 配對",
+     "en": "Bluetooth pairing"
+    },
+    "hint": {
+     "zh": "車速限制可加進 C2",
+     "en": "The speed limit can go into C2"
+    }
+   },
+   {
+    "doc": "CFTS026",
+    "name": {
+     "zh": "裝置選擇與 Disconnect",
+     "en": "Device selection and disconnect"
+    },
+    "hint": {
+     "zh": "雙電話管理可加進 F2",
+     "en": "Two-phone handling can go into F2"
+    }
+   },
+   {
+    "doc": "CFTS026",
+    "name": {
+     "zh": "裝置識別與 Same Device Detection",
+     "en": "Same-device detection"
+    }
+   },
+   {
+    "doc": "CFTS026",
+    "name": {
+     "zh": "Phone Book / Call Logs",
+     "en": "Phonebook and call logs"
+    },
+    "hint": {
+     "zh": "在 I2 新增「電話簿下載」圖",
+     "en": "Add a phonebook-download diagram under I2"
+    }
+   },
+   {
+    "doc": "CFTS026",
+    "name": {
+     "zh": "Phone Status Indicators",
+     "en": "Phone status indicators"
+    },
+    "hint": {
+     "zh": "可併入 I1，作為狀態列的資料來源",
+     "en": "Fits I1, as data behind the status bar"
+    }
+   },
+   {
+    "doc": "CFTS026",
+    "name": {
+     "zh": "BT Disconnect Counter / Privacy Mode",
+     "en": "Disconnect counter and privacy mode"
+    },
+    "hint": {
+     "zh": "私密模式轉換可併入 H2",
+     "en": "Privacy-mode transfer fits H2"
+    }
+   },
+   {
+    "doc": "CFTS026",
+    "name": {
+     "zh": "BTSA 連線管理",
+     "en": "BTSA connection"
+    },
+    "hint": {
+     "zh": "在 H 新增「BTSA 音源切換」圖",
+     "en": "Add a BTSA source-switch diagram under H"
+    }
+   },
+   {
+    "doc": "CFTS026",
+    "name": {
+     "zh": "PROXI / BT Protocol",
+     "en": "PROXI and BT protocol"
+    },
+    "hint": {
+     "zh": "多為常數與版本，不需要畫圖",
+     "en": "Mostly constants and versions; no diagram needed"
+    }
+   },
+   {
+    "doc": "CFTS085",
+    "name": {
+     "zh": "Wireless Projection 配對流程",
+     "en": "Wireless projection pairing"
+    }
+   },
+   {
+    "doc": "CFTS085",
+    "name": {
+     "zh": "Wireless Projection 連線/斷線",
+     "en": "Wireless projection connect / disconnect"
+    },
+    "hint": {
+     "zh": "2.4 GHz 停用藍牙可加進 F2",
+     "en": "Turning Bluetooth off at 2.4 GHz can go into F2"
+    }
+   },
+   {
+    "doc": "CFTS085",
+    "name": {
+     "zh": "Android Auto Disconnect 後 HFP 行為",
+     "en": "HFP after an AA disconnect"
+    }
+   },
+   {
+    "doc": "CFTS085",
+    "name": {
+     "zh": "Projection Device Settings",
+     "en": "Projection device settings"
+    },
+    "hint": {
+     "zh": "在 E1 加上裝置設定與後排 USB 的判斷",
+     "en": "Add device settings and rear USB checks to E1"
+    }
+   },
+   {
+    "doc": "CFTS085",
+    "name": {
+     "zh": "USB/Multi-device 管理",
+     "en": "USB and multiple devices"
+    },
+    "hint": {
+     "zh": "在 E 新增「USB 多裝置」圖",
+     "en": "Add a USB multi-device diagram under E"
+    }
+   },
+   {
+    "doc": "CFTS085",
+    "name": {
+     "zh": "Projection 期間 Media 裝置 Charge-Only",
+     "en": "Charge-only during projection"
+    },
+    "hint": {
+     "zh": "併入 E 的「USB 多裝置」圖",
+     "en": "Fold into the USB multi-device diagram"
+    }
+   }
+  ],
+  "items": [
+   {
+    "id": "NRL-2375",
+    "g": 0,
+    "o": "CMS",
+    "t": "HU 應使用 WPA2 作為安全機制。",
+    "v": "CmsUtils.java 設定 KeyMgmt.SAE + PairwiseCipher.CCMP（AP mode）；STA mode 由 WifiClientSettings 處理"
+   },
+   {
+    "id": "NRL-2387",
+    "g": 0,
+    "o": "CMS",
+    "t": "WPA2 應為 WiFi 的安全機制。",
+    "v": "同上"
+   },
+   {
+    "id": "NRL-2319",
+    "g": 1,
+    "o": "CMS",
+    "t": "Connection Manager 應允許同時連線至：- 多個透過行動應用程式（USB 或 BT）運行的連線，以及其他使用嵌入式行動網路的應用程式 - Mirrorlink* 使用 WiFi/iPod out 使用 USB、透過 USB 的行動應用程式、多個使用嵌入式行動網路連線的應用程式 - 多個使用 WiFi（hotspot*、Mirrorlink*..）的連線、多個使用嵌入式行動網路連線的應用程式、多個透過行動應用程式的連線。附件中包含參考用的 Connection Manager 架構圖。供應商應提供詳細的 Connection Manager 架構規格書。*R1 Radio 不支援 Via Mobile、WiFi Hotspot 或 Mirrorlink 功能。",
+    "v": "DeviceInformationManager 維護 LinkedList<DeviceInformation> 支援多裝置並行；CMS 狀態機管理多連線狀態",
+    "m": [
+     {
+      "s": "A1",
+      "f": 0,
+      "at": "cms",
+      "miss": {
+       "zh": "圖上沒有多裝置同時連線的規則",
+       "en": "No rule for several devices at once"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2468",
+    "g": 1,
+    "o": "CMS",
+    "t": "Connection Manager Service 應在所有點火模式下可用，Key OFF 與 Key OFF sleep mode 除外。* *注意：Connection Manager 可在 Key OFF 期間維持 WiFi 連線，以完成 CFTS057 中定義的 WiFi FOTA 下載。",
+    "v": "ConnectionManagementService.java（android:persistent=true）+ VehiclePowerServiceManager.subscribeFWService()；VehiclePowerListenerImpl.onAppStart/Stop 控制生命週期"
+   },
+   {
+    "id": "NRL-2469",
+    "g": 1,
+    "o": "CMS",
+    "t": "表格 [{CFTS021-812}: Connection Manager Service Connection Manager Service Engine On | Key-on Engine Off | Delayed Accessory | Key Off | Key Off Sleep Mode Moving | Park | Stopped x | x | x | x | x | N/A | N/A 注意：Connection Manager 可在 Key Off 期間維持 WiFi 連線，以完成 CFTS057 中定義的 WiFi FOTA 下載。",
+    "v": "VehiclePowerListenerImpl 生命週期回呼實現各 ignition 狀態的 service availability；cmsd.rc 透過 vendor.vpstart=start 啟動 daemon"
+   },
+   {
+    "id": "NRL-2322",
+    "g": 2,
+    "o": "DMS",
+    "t": "Device Manager 應依據 Device Manager HMI Logic and Flow 進行存取。",
+    "v": "DeviceManagerServiceImpl.launchDeviceManager() → ConnectionPolicyManager.launchDeviceManager() → EventProducer.broadCastMenuBarHighlight() 觸發 PhoneHMI 導航至 Device Manager 畫面",
+    "m": [
+     {
+      "s": "A1",
+      "f": 0,
+      "at": "ui"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2324",
+    "g": 2,
+    "o": "DMS",
+    "t": "Device Manager 應顯示所有先前已配對的裝置，最多數量由 HMI 定義。",
+    "v": "ConnectionPolicyManager 維護 mMaxDeviceCount（CONST_MAX_DEVICE_LIST_COUNT_TWENTY）；DeviceListManager.getSortedDeviceList() → DeviceInfoDbHandler SQL 查詢；超過上限時 checkIfMaxPaired() 觸發 popup",
+    "m": [
+     {
+      "s": "B2",
+      "f": 0,
+      "at": "k",
+      "miss": {
+       "zh": "清單上限沒有畫",
+       "en": "The list limit is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2326",
+    "g": 2,
+    "o": "DMS",
+    "t": "HU 應能決定是否顯示該功能或裝置的圖示。",
+    "v": "DeviceManagerServiceImpl.isAnyProjectionActiveForMenuBarIconStatus() → ConnectionPolicyManager；profile 圖示狀態透過 changeProfileConnectionState() → DeviceManagerAsyncCallImpl 通知 HMI"
+   },
+   {
+    "id": "NRL-2327",
+    "g": 2,
+    "o": "DMS",
+    "t": "按下裝置名稱及／或裝置名稱的可觸控區域時，應顯示以下四個選項：➢ 若手機已斷線則顯示「連線手機」，若手機已連線則顯示「斷線手機」 ➢ 設為最愛 ➢ 刪除手機 ➢ 編輯設定 注意：請參閱 HMI",
+    "v": "DeviceManagerServiceImpl 提供後端 API：changeDeviceConnectionStatus()（Connect/Disconnect）、setDeviceFavorite()（Favorite → DeviceListManager）、unPairDevice()（Delete → ConnectionPolicyManager → BluetoothProxy）",
+    "m": [
+     {
+      "s": "A2",
+      "f": 0,
+      "at": 0,
+      "miss": {
+       "zh": "只畫了連線；最愛、刪除、編輯設定沒有畫",
+       "en": "Only connecting is drawn; favorite, delete and edit are not"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2329",
+    "g": 2,
+    "o": "Shared",
+    "t": "按下新增裝置按鈕即啟動配對流程。HU 應顯示一個彈出視窗，顯示儲存於 HU 中的 PIN 碼，以及在設為可被發現模式期間從手持裝置掃描的操作說明。請參閱 HMI",
+    "v": "DMS：與 NRL-2291/2292 相同流程：DMS 管理 Device Manager 畫面的配對 UI 和 PIN 傳遞；CMS：與 NRL-2291/2292 相同：CMS 負責 BT adapter scan mode 和 acceptPairingRequest",
+    "m": [
+     {
+      "s": "C2",
+      "f": 0,
+      "at": "p"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2291",
+    "g": 3,
+    "o": "Shared",
+    "t": "按下新增裝置按鈕即啟動配對流程。",
+    "v": "DMS：DeviceManagerServiceImpl.setScanMode(true) → ConnectionPolicyManager.setScanMode() 停止 auto-connection 並設定 discoverable；CMS：CMS BtManagerImpl.setBtVisibleForPairAndConnect(mac, isActive) 設定掃描過濾與 discoverability（CMS 獨有 API，DMS 不直接呼叫此方法）",
+    "m": [
+     {
+      "s": "C2",
+      "f": 0,
+      "at": "q2"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2292",
+    "g": 3,
+    "o": "Shared",
+    "t": "HU 應顯示一個彈出視窗，顯示儲存於 HU 中的 PIN 碼，以及在設為可被發現模式期間從手持裝置掃描的操作說明。",
+    "v": "DMS：ConnectionPolicyManager.pairDevice() 提取 EXTRA_PAIRING_KEY → EventProducer.notifyPairRequest() 通知 HMI 顯示 PIN popup；CMS：ConnectionManagementServiceImpl.acceptBluetoothPairingRequest(mac) 處理使用者確認後的配對接受",
+    "m": [
+     {
+      "s": "C2",
+      "f": 0,
+      "at": "p"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2293",
+    "g": 3,
+    "o": "DMS",
+    "t": "若支援 SSP，HU 應顯示手持裝置傳送的金鑰。",
+    "v": "BluetoothProxy.cancelLegacyPairing() 檢查 EXTRA_PAIRING_VARIANT：PIN 型取消配對；SSP 型由 pairDevice() 讀取 EXTRA_PAIRING_KEY 並透過 notifyPairRequest() 傳送至 HMI 顯示",
+    "m": [
+     {
+      "s": "C2",
+      "f": 0,
+      "at": "p"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2294",
+    "g": 3,
+    "o": "DMS",
+    "t": "HU 應返回與啟動新增裝置的分頁相關聯的畫面，並更新三個分頁的連線狀態。",
+    "v": "ConnectionPolicyManager.notifyPairingSuccessStatus() → EventProducer.notifyPairingStatus(SUCCESS)，接著 startAutoConnection() 佇列 HFP/A2DP/PBAP 連線；各 profile 連線狀態變更透過 onPhoneProfileStatusChanged() 通知 HMI 更新三個 tab"
+   },
+   {
+    "id": "NRL-2296",
+    "g": 3,
+    "o": "DMS",
+    "t": "BT 裝置名稱應以 Uconnect-XXXXXX 格式顯示，其中 XXXXXX 代表 HU 序號的末六碼。",
+    "v": "BluetoothProxy.setHeadUnitName() 取 ECU 序號末六碼組合為 <name>-XXXXXX → BluetoothAdapter.setName()；透過 EventProducer.notifyHeadUnitName() 通知 HMI"
+   },
+   {
+    "id": "NRL-2299",
+    "g": 3,
+    "o": "DMS",
+    "t": "使用者可使用「設為最愛」按鈕將指定裝置置於清單頂部位置「1」。",
+    "v": "DeviceListManager.setDeviceFavorite() 寫入 favorites DB table → favoriteDeviceListChanged() → updateSortedDeviceArrayList()；SQL LEFT JOIN favorites table 並依 UNIQUE_ID DESC 排序，確保 favorite 裝置在列表頂部"
+   },
+   {
+    "id": "NRL-2325",
+    "g": 4,
+    "o": "DMS",
+    "t": "清單中的第一個項目為 Body On 時重新連線搜尋的第一個項目。",
+    "v": "ConnectionPolicyManager.autoConnectBtDevices() 從 getSortedDeviceList() 複製到 mReconnectionList 並從 index 0 開始迭代；mIsAutoConnectBtDeviceNeedToStart=true 在所有 BT proxy 就緒後觸發（即 Body On）",
+    "m": [
+     {
+      "s": "D1",
+      "f": 0,
+      "at": 5,
+      "miss": {
+       "zh": "需求從清單第一個開始，圖上從上次裝置開始",
+       "en": "The requirement starts from the first in the list; the diagram from the last device"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2300",
+    "g": 4,
+    "o": "DMS",
+    "t": "若未找到位置 1 的裝置，HU 應移至下一個位置，依此類推。",
+    "v": "連線失敗時 mReconnectionList.remove(deviceId)；startAutoConnectionTimer() 以 7 秒週期重新呼叫 autoConnectBtDevices() 迭代剩餘裝置；BtProfileQueueHandler.validateAndStartAutoConnect() 驅動下一次嘗試"
+   },
+   {
+    "id": "NRL-2301",
+    "g": 4,
+    "o": "DMS",
+    "t": "免持電話和音樂分頁應各自擁有獨立的自動重新連線順序。",
+    "v": "autoConnectBtDevices() 中 switch(profile) 分別呼叫 autoConnectHfpProfile() 和 autoConnectA2dpProfile()，各自透過 addConnectHfpToQueue() / addConnectA2dpToQueue() 獨立佇列處理",
+    "m": [
+     {
+      "s": "F2",
+      "f": 1,
+      "at": "h"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2302",
+    "g": 4,
+    "o": "DMS",
+    "t": "HU 應將已連線的網路裝置移至清單頂部，並僅使用該裝置進行自動重新連線。",
+    "v": "DeviceListManager.setLastActiveState(deviceId, CONNECTED) 更新 DB last_active_state → updateSortedDeviceArrayList() 重排；SQL ORDER BY last_active_state DESC 將已連線裝置置頂"
+   },
+   {
+    "id": "NRL-2298",
+    "g": 4,
+    "o": "DMS",
+    "t": "HU 應使用顯示的 BT 裝置順序來決定免持電話和音樂的自動重新連線掃描順序。",
+    "v": "autoConnectBtDevices() 使用 mReconnectionList = new ArrayList<>(getSortedDeviceList())，與 HMI 顯示順序（透過 EventProducer.notifySortedDeviceListChanged()）使用相同資料來源，保證一致",
+    "m": [
+     {
+      "s": "F2",
+      "f": 1,
+      "at": "h"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2315",
+    "g": 4,
+    "o": "DMS",
+    "t": "當音樂連線流程啟動時，HU 應嘗試為該裝置連接音樂 profile。",
+    "v": "BluetoothProxy.addConnectA2dpToQueue() → checkBtAndAddToQueue(PROFILE_TYPE_A2DP) → BtProfileQueueHandler → processProfileTypeA2dp() → A2dpConnectionManager.connect() 透過反射呼叫 BluetoothA2dp.connect()",
+    "m": [
+     {
+      "s": "F2",
+      "f": 1,
+      "at": "ok2"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2317",
+    "g": 4,
+    "o": "DMS",
+    "t": "當免持電話連線流程啟動時，HU 應嘗試為該裝置連接免持電話 profile。",
+    "v": "BluetoothProxy.addConnectHfpToQueue() → checkBtAndAddToQueue(PROFILE_TYPE_HFP) → BtProfileQueueHandler → processProfileTypeHfp() → HfpConnectionManager.connect() 透過反射呼叫 BluetoothHeadsetClient.connect()",
+    "m": [
+     {
+      "s": "F2",
+      "f": 1,
+      "at": "ok"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2328",
+    "g": 5,
+    "o": "DMS",
+    "t": "> 若裝置已連接至 Projection（Apple CarPlay/Android Auto）模式，則免持電話和 BT 串流音訊應被停用。 > 若裝置僅連接至免持電話，則 HU 應能連接 BT 串流音訊，但 Projection（Apple CarPlay/Android Auto）模式應被停用。 > 若裝置僅連接至 BT 串流音訊，則 HU 應能連接免持電話，但 Projection（Apple CarPlay/Android Auto）模式應被停用。",
+    "v": "ConnectionPolicyManager.autoConnectHfpProfile() 以 !isAnyProjectionActive() 守門；performChangeProfileConnectionState() 中 disableOtherProjectionProfiles() + disablePhoneProfiles() 實現互斥",
+    "m": [
+     {
+      "s": "F2",
+      "f": 0,
+      "at": "cl",
+      "miss": {
+       "zh": "無線 AA 依 Google 規格保留 HFP，和需求不同",
+       "en": "Wireless AA keeps HFP per Google, which differs from the requirement"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2783",
+    "g": 6,
+    "o": "DMS",
+    "t": "當 HU 處於 FULL-OPERATION、IDLE 或 TIMED MODE 時，HU 應持續遍歷先前已配對（即「bonded」）的 BT 裝置清單，進行「paging」，自動驗證並連接 1 或 2 個無線（BT 或 WiFi Projection）裝置，取決於哪些裝置支援免持電話（HFP）和 BT 串流音訊（BTSA），以及無線 Projection（AA/CP）。關於「Wireless Projection」的需求，請參閱 {CFTS085-588}。",
+    "v": "ConnectionPolicyManager.autoConnectBtDevices()",
+    "m": [
+     {
+      "s": "D1",
+      "f": 0,
+      "at": 5,
+      "miss": {
+       "zh": "持續依序 paging 的迴圈沒有畫",
+       "en": "The continuous paging loop is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2778",
+    "g": 6,
+    "o": "DMS",
+    "t": "當 HU 處於 SLEEP MODE 時，不應對任何先前已配對的裝置進行 paging。",
+    "v": "ConnectionPolicyManager 檢查 power mode"
+   },
+   {
+    "id": "NRL-2784",
+    "g": 6,
+    "o": "DMS",
+    "t": "Paging 演算法應使用以下流程：",
+    "v": "ConnectionPolicyManager + BtProfileQueueHandler"
+   },
+   {
+    "id": "NRL-2786",
+    "g": 6,
+    "o": "DMS",
+    "t": "HU 應按最高至最低優先級順序對所有裝置進行 paging，一旦裝置連線成功，應檢查以下功能以決定何時停止 paging：",
+    "v": "DeviceListManager.getSortedDeviceList() → BluetoothProxy"
+   },
+   {
+    "id": "NRL-2787",
+    "g": 6,
+    "o": "DMS",
+    "t": "HU 應嘗試對「最愛」裝置進行 paging、驗證並連接，取決於其驗證結果與已啟用的功能，然後 HU 應為該裝置連接特定功能。",
+    "v": "ConnectionPolicyManager favorite 優先 + enabled 檢查"
+   },
+   {
+    "id": "NRL-2788",
+    "g": 6,
+    "o": "DMS",
+    "t": "對每個先前已配對的 BT 裝置進行 paging 不應超過 5.12 秒。",
+    "v": "BtProfileQueueHandler timeout",
+    "m": [
+     {
+      "s": "F2",
+      "f": 1,
+      "miss": {
+       "zh": "5.12 秒上限沒有畫",
+       "en": "The 5.12 s limit is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2790",
+    "g": 6,
+    "o": "DMS",
+    "t": "若 HU 到達最低優先級裝置仍未連接到任何裝置或不符合上述條件，HU 應從最愛裝置重新開始 paging，並重複該演算法。",
+    "v": "ConnectionPolicyManager loop"
+   },
+   {
+    "id": "NRL-2791",
+    "g": 6,
+    "o": "DMS",
+    "t": "若目前無 HFP 裝置連線，且 HU 正在遍歷具備 HFP 或 BTSA 能力的裝置清單時，使用者按下方向盤電話硬鍵或觸控螢幕電話軟鍵，HU 應從最愛裝置開始，依最高至最低優先級順序對具備 HFP 能力的裝置進行 paging。",
+    "v": "ConnectionPolicyManager event handling"
+   },
+   {
+    "id": "NRL-2793",
+    "g": 6,
+    "o": "DMS",
+    "t": "若目前無 BTSA 裝置連線，且 HU 正在遍歷具備 HFP 或 BTSA 能力的裝置清單時，使用者進入 BTSA 首頁或相關子畫面，HU 應從最愛裝置開始，依最高至最低優先級順序對具備 BTSA 能力的裝置進行 paging。",
+    "v": "同上"
+   },
+   {
+    "id": "NRL-2794",
+    "g": 6,
+    "o": "DMS",
+    "t": "5) 若被 paging 的裝置未回應且還有其他先前已配對的裝置，HU 應接著對非「最愛」的最高優先級裝置進行 paging。",
+    "v": "BtProfileQueueHandler fallback"
+   },
+   {
+    "id": "NRL-2795",
+    "g": 6,
+    "o": "DMS",
+    "t": "4) 若被 paging 的裝置未回應且為唯一先前已配對的裝置，HU 不應繼續對同一裝置進行 paging。",
+    "v": "同上"
+   },
+   {
+    "id": "NRL-2797",
+    "g": 6,
+    "o": "DMS",
+    "t": "3) 若 HU 無法連接至裝置，或僅成功連接 HFP 或僅連接 BTSA，HU 應繼續對裝置進行 paging。",
+    "v": "ConnectionPolicyManager retry logic"
+   },
+   {
+    "id": "NRL-2799",
+    "g": 6,
+    "o": "DMS",
+    "t": "2) 若被 paging 的裝置回應且可驗證，HU 應連接至該裝置。詳情請參閱 {CFTS026-2297} -「連接裝置」。",
+    "v": "BluetoothProxy connect"
+   },
+   {
+    "id": "NRL-2801",
+    "g": 6,
+    "o": "DMS",
+    "t": "1) HU 應檢查是否有先前已配對的 BT 裝置，若至少有一個，則開始對「最愛」裝置進行 paging。",
+    "v": "ConnectionPolicyManager.autoConnectBtDevices()",
+    "m": [
+     {
+      "s": "D1",
+      "f": 0,
+      "at": 5,
+      "miss": {
+       "zh": "需求從最愛裝置開始，圖上從上次裝置開始",
+       "en": "The requirement starts from the favorite; the diagram from the last device"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2804",
+    "g": 7,
+    "o": "DMS",
+    "t": "HU 應依據已啟用的功能及目前已連線的裝置來連接裝置。",
+    "v": "ConnectionPolicyManager enabled functions 檢查",
+    "m": [
+     {
+      "s": "F2",
+      "f": 0,
+      "at": "cl"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2805",
+    "g": 7,
+    "o": "DMS",
+    "t": "若裝置回應 paging 且可驗證，HU 應連接至該裝置。",
+    "v": "BluetoothProxy connect"
+   },
+   {
+    "id": "NRL-2806",
+    "g": 7,
+    "o": "DMS",
+    "t": "3. 若該裝置已啟用 BTSA 且 HU 目前未連接 BTSA 或 Projection，HU 應將該裝置作為 BTSA 裝置連接。",
+    "v": "ConnectionPolicyManager + A2dpConnectionManager",
+    "m": [
+     {
+      "s": "F2",
+      "f": 1,
+      "at": "m"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2807",
+    "g": 7,
+    "o": "DMS",
+    "t": "2. 若該裝置已啟用 BT 電話且 HU 目前未連接 Projection 或 HFP，HU 應將該裝置作為 HFP 裝置連接。",
+    "v": "ConnectionPolicyManager + HfpConnectionManager",
+    "m": [
+     {
+      "s": "F2",
+      "f": 1,
+      "at": "h"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2808",
+    "g": 7,
+    "o": "DMS",
+    "t": "1. 若該裝置已啟用 Projection 且 HU 目前未連接 Projection、HFP 或 BTSA，HU 應透過 BT 發起無線 Projection 工作階段。詳情請參閱 {CFTS085}。",
+    "v": "ConnectionManager.requestProjectionWrapper() → CMS requestProjection()",
+    "m": [
+     {
+      "s": "E1",
+      "f": 0,
+      "at": "go",
+      "miss": {
+       "zh": "HFP、BTSA 的條件沒有畫",
+       "en": "The HFP / BTSA conditions are not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2796",
+    "g": 7,
+    "o": "DMS",
+    "t": "3. 若兩個 HFP 均已停用：1 個 HFP 裝置已連線且 1 個 BTSA 裝置已連線。",
+    "v": "ConnectionPolicyManager 策略",
+    "m": [
+     {
+      "s": "F2",
+      "f": 1,
+      "at": "ok2"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2798",
+    "g": 7,
+    "o": "DMS",
+    "t": "2. 若兩個 HFP 均已啟用：2 個 HFP 裝置已連線且 1 個 BTSA 裝置已連線。",
+    "v": "同上"
+   },
+   {
+    "id": "NRL-2800",
+    "g": 7,
+    "o": "DMS",
+    "t": "1. 一個 Projection 裝置已連線且一個 BTSA 裝置已連線。",
+    "v": "同上"
+   },
+   {
+    "id": "NRL-2792",
+    "g": 7,
+    "o": "DMS",
+    "t": "若裝置在 Device Manager 中已啟用 Projection，但在 paging 和驗證後 BT 探索報告該裝置不具備無線 Projection 能力，HU 應將該裝置重新連接至 HFP，並更改 Device Manager 設定以啟用 HFP。",
+    "v": "ConnectionPolicyManager fallback + 更新 DeviceListManager 設定",
+    "m": [
+     {
+      "s": "B1",
+      "f": 1,
+      "at": "fb",
+      "miss": {
+       "zh": "Device Manager 設定改為啟用 HFP 沒有畫",
+       "en": "Updating the Device Manager setting to HFP is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2609",
+    "g": 8,
+    "o": "DMS",
+    "t": "使用者預期僅在車輛靜止或行駛速度低於 {CFTS022-840} -「駕駛分心鎖定」章節中定義的速度時，才執行 BT 配對流程。請參閱最新版 [*HMI Logic and Flow*]「Phone Pairing」章節及 {CFTS022} -「Functional Specification」「駕駛分心鎖定」章節以了解其他駕駛分心詳情。",
+    "v": "",
+    "m": [
+     {
+      "s": "C2",
+      "f": 0,
+      "miss": {
+       "zh": "行車中限制配對沒有畫",
+       "en": "The driving restriction is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2769",
+    "g": 8,
+    "o": "DMS",
+    "t": "進入配對對話框時，PIN 碼應隨機產生。HU 應支援 SSP。請參閱最新版 [HMI Phone Logic and Flow] 以了解其他電話配對行為。",
+    "v": "",
+    "m": [
+     {
+      "s": "C2",
+      "f": 0,
+      "at": "p",
+      "miss": {
+       "zh": "隨機 PIN 沒有畫",
+       "en": "The random PIN is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2770",
+    "g": 8,
+    "o": "DMS",
+    "t": "配對流程應透過觸控式 HU HMI 啟動。",
+    "v": "",
+    "m": [
+     {
+      "s": "C2",
+      "f": 0,
+      "at": "q2"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2771",
+    "g": 8,
+    "o": "DMS",
+    "t": "HU 應提供 HU HMI 以允許新增未配對的 BT CE 裝置或刪除先前已配對的 BT 裝置。",
+    "v": "",
+    "m": [
+     {
+      "s": "C2",
+      "f": 0,
+      "at": "q2",
+      "miss": {
+       "zh": "刪除裝置的流程沒有畫",
+       "en": "Deleting a device is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2630",
+    "g": 8,
+    "o": "DMS",
+    "t": "若 TLM 取得的車速超過速度門檻值（請參閱 {CFTS026} 中定義的「MaxPairingCarSpeed」參數）",
+    "v": ""
+   },
+   {
+    "id": "NRL-2715",
+    "g": 8,
+    "o": "DMS",
+    "t": "若 TLM 未收到 $Speedometer$ 或收到 $Speedometer$ = [SNA]",
+    "v": ""
+   },
+   {
+    "id": "NRL-2702",
+    "g": 8,
+    "o": "DMS",
+    "t": "若 TLM 未收到 $Speedometer$ 或收到 $Speedometer$ = [SNA]",
+    "v": ""
+   },
+   {
+    "id": "NRL-2634",
+    "g": 9,
+    "o": "DMS",
+    "t": "使用者應能透過電話裝置畫面或 Device Manager 畫面選擇手機裝置，該畫面顯示具備免持電話能力的 BT 裝置清單。",
+    "v": "DeviceManagerServiceImpl HMI",
+    "m": [
+     {
+      "s": "I2",
+      "f": 0,
+      "at": "dl"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2635",
+    "g": 9,
+    "o": "DMS",
+    "t": "使用者應能透過按下方向盤核心電話接聽鍵並從已配對電話清單中選擇電話來選取手機裝置。",
+    "v": "DeviceManagerServiceImpl"
+   },
+   {
+    "id": "NRL-2636",
+    "g": 9,
+    "o": "DMS",
+    "t": "使用者應能前往適當的 HU 畫面，使用觸控介面進行 CE 裝置配對，以與 BT 裝置配對。",
+    "v": "DeviceManagerServiceImpl",
+    "m": [
+     {
+      "s": "C2",
+      "f": 0,
+      "at": "q2"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2660",
+    "g": 9,
+    "o": "DMS",
+    "t": "HU 應依據 [*MultiPhone HMI Logic and Flow*] 及相關 [*Device Manager HMI Logic and Flow*] 文件中的定義，實作管理同時連接 2 個免持電話 BT 裝置的行為。",
+    "v": "ConnectionPolicyManager MultiPhone"
+   },
+   {
+    "id": "NRL-2789",
+    "g": 9,
+    "o": "DMS",
+    "t": "若使用者透過選擇 Device Manager 中的圖示或選擇「斷線裝置」來斷開裝置連線，HU 應：a) 在當前點火開啟週期內，將已斷線裝置從 paging 清單中移除，然後 b) HU 應從具備能力的裝置重新開始 paging（若最近斷線的裝置不是「最愛」，則從「最愛」開始；若是「最愛」，則從非「最愛」的最高優先級裝置開始）。若 HU 連接到裝置，或 HU 到達最低優先級裝置仍未連接，則 HU 應返回清單開頭繼續 paging。若裝置因其他原因斷線（使用者未選擇「斷線裝置」選項），則 HU 應恢復對該裝置的 paging。",
+    "v": "ConnectionPolicyManager.mExcludedList",
+    "m": [
+     {
+      "s": "F1",
+      "f": 0,
+      "at": "q1",
+      "miss": {
+       "zh": "從哪一台重新開始 paging 沒有畫",
+       "en": "Where paging restarts from is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2679",
+    "g": 9,
+    "o": "DMS",
+    "t": "HU 應實作最新版相關 HMI 文件（例如參閱 [*Phone HMI Logic and Flow*] 或 [*Device Manager HMI Logic and Flow*]）中定義的 DND 需求。",
+    "v": "DeviceManagerServiceImpl DND"
+   },
+   {
+    "id": "574159",
+    "g": 10,
+    "o": "DMS",
+    "t": "HU 應使用 BT 裝置定址（即 BT MAC ID）來識別裝置。然後，應將此識別碼與等效的 USB 連線裝置（有線 Projection）進行比較，以偵測平行連線，即同一裝置使用兩種傳輸協定的情況。",
+    "v": "ConnectionManager 裝置 merge 邏輯",
+    "m": [
+     {
+      "s": "B2",
+      "f": 0,
+      "at": "q1"
+     }
+    ]
+   },
+   {
+    "id": "574158",
+    "g": 10,
+    "o": "DMS",
+    "t": "當 HU 對先前已配對的 BTSA 裝置進行 paging 並成功「驗證」時，應盡可能取得該裝置的 BT 易記名稱。若裝置未回傳 BT 易記名稱，則應使用預設名稱「Bluetooth」。",
+    "v": "BluetoothProxy",
+    "m": [
+     {
+      "s": "B2",
+      "f": 0,
+      "at": "q2",
+      "miss": {
+       "zh": "需求是用預設名稱 Bluetooth，圖上是等名稱，兩者不同",
+       "en": "The requirement uses the default name Bluetooth; the diagram waits for a name"
+      }
+     }
+    ]
+   },
+   {
+    "id": "574157",
+    "g": 10,
+    "o": "DMS",
+    "t": "在進行同一裝置偵測時，若有裝置使用不支援讀取 MAC 位址的 USB 協定（如 MTP），則應改用以下「BT 易記名稱」比對策略：",
+    "v": "ConnectionManager",
+    "m": [
+     {
+      "s": "B2",
+      "f": 0,
+      "at": "q1",
+      "miss": {
+       "zh": "讀不到 MAC 時改比對藍牙名稱，沒有畫",
+       "en": "Matching by Bluetooth name when there is no MAC is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "574156",
+    "g": 10,
+    "o": "DMS",
+    "t": "在進行同一裝置偵測時，若有裝置使用不支援讀取 MAC 位址的 USB 協定（如 MTP），則應改用以下「BT 易記名稱」比對策略：",
+    "v": "ConnectionManager",
+    "m": [
+     {
+      "s": "B2",
+      "f": 0,
+      "at": "q1",
+      "miss": {
+       "zh": "讀不到 MAC 時改比對藍牙名稱，沒有畫",
+       "en": "Matching by Bluetooth name when there is no MAC is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "574160",
+    "g": 10,
+    "o": "DMS",
+    "t": "當 CE 裝置透過 BT 連線作為 BTSA 裝置使用時，HU 應監控是否有 CE 裝置連接至 HU USB 連接埠。若有 CE 裝置連接至 HU USB 連接埠，HU 應偵測是否為同一裝置 ID，並執行以下檢查：",
+    "v": "ConnectionManager",
+    "m": [
+     {
+      "s": "B2",
+      "f": 0,
+      "at": "q1",
+      "miss": {
+       "zh": "只畫了是否同一支，後續檢查沒有畫",
+       "en": "Only the same-device question is drawn, not the checks after it"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2569",
+    "g": 11,
+    "o": "DMS",
+    "t": "表格 {CFTS026-1185} Phone Book 和 Call Logs 常數表 常數名稱 | 值 | 單位 功能中使用的常數名稱。 | 常數值 | 常數單位",
+    "v": "DeviceManagerServiceImpl PBAP 常數"
+   },
+   {
+    "id": "NRL-2573",
+    "g": 11,
+    "o": "DMS",
+    "t": "HU 應支援從支援 PBAP 和/或 OBEX profile 的 BT 裝置傳輸「外部下載電話簿」（又稱「Mobile」）。",
+    "v": "DMS PbapConnectionManager"
+   },
+   {
+    "id": "NRL-2579",
+    "g": 11,
+    "o": "DMS",
+    "t": "每部先前已配對的手機應分別儲存獨立的「外部下載電話簿」記錄。",
+    "v": "DMS per-device phonebook storage"
+   },
+   {
+    "id": "NRL-2580",
+    "g": 11,
+    "o": "DMS",
+    "t": "「外部下載電話簿」完全下載完成後，HU 應將目前選定手機的電話簿記錄儲存至非揮發性記憶體，應使用 G2P 建立新的電話撥號語音指令（若支援 VR），並將電話簿軟鍵顯示為「可用」狀態。",
+    "v": "DMS UserDb phonebook persistence",
+    "m": [
+     {
+      "s": "I2",
+      "f": 0,
+      "at": "on"
+     }
+    ]
+   },
+   {
+    "id": "NRL-2581",
+    "g": 11,
+    "o": "DMS",
+    "t": "每部已配對手機可擁有「已儲存電話簿」和「SIM 卡電話簿」（若作業系統支援）。連接至 BT 手機裝置後，HU 應嘗試從兩種電話簿下載電話記錄。HU 應根據電話簿記錄中的名字和姓氏進行分析以建立合併清單，發現重複時 HU 應使用「已儲存電話簿」記錄並捨棄「SIM 卡電話簿」記錄。",
+    "v": "DMS per-device BT profile data"
+   },
+   {
+    "id": "NRL-2582",
+    "g": 11,
+    "o": "DMS",
+    "t": "在「外部下載電話簿」下載過程中，先前儲存的已下載電話簿記錄（對應目前連線的手機）可供電話撥號/清單指令使用（觸控式和/或 VR，若支援）。然而，下載過程完成後，先前下載的記錄將被新下載的電話簿記錄取代。",
+    "v": "DMS PBAP download logic",
+    "m": [
+     {
+      "s": "I2",
+      "f": 0,
+      "at": "q2",
+      "miss": {
+       "zh": "下載期間沿用舊電話簿沒有畫（I2-3）",
+       "en": "Using the stored phonebook during a download is not drawn (I2-3)"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-2586",
+    "g": 11,
+    "o": "DMS",
+    "t": "HU 應依據 PBAP 常數表定義的上限擷取最大電話簿條目數。",
+    "v": "DMS PBAP download limits"
+   },
+   {
+    "id": "NRL-2587",
+    "g": 11,
+    "o": "DMS",
+    "t": "HU 應透過分析撥出、來電和未接來電記錄的時間戳記來建立「所有通話記錄」清單，並將所有通話記錄清單限制為常數表中定義的最近條目數。",
+    "v": "DMS call log download/merge"
+   },
+   {
+    "id": "NRL-2588",
+    "g": 11,
+    "o": "DMS",
+    "t": "通話記錄條目不應儲存至非揮發性記憶體。通話記錄在 BT 裝置發生 BT 連線轉換時、手機被選取時、或手機曾有「通話進行中」工作階段時下載（即手機已被使用且其通話記錄已更新時）。",
+    "v": "DMS connection transition triggers PBAP"
+   },
+   {
+    "id": "NRL-2589",
+    "g": 11,
+    "o": "DMS",
+    "t": "在任何「自動」下載「外部」電話簿的嘗試後（參閱 {CFTS026-710}），HU 應同時嘗試擷取撥出、來電和未接來電記錄中的任何條目（若 BT 連線裝置支援）。",
+    "v": "DMS PBAP retrieval logic"
+   },
+   {
+    "id": "NRL-2639",
+    "g": 12,
+    "o": "DMS",
+    "t": "「訊號強度」狀態表示目前選定/連線手機的行動網路訊號強度等級。HU 應顯示訊號強度，但不透過 CAN 匯流排訊號回報「訊號強度」狀態。HU 應使用從 CE 裝置接收的目前訊號強度值和最大訊號強度值，並將其縮放至 HU 上可顯示的最接近等效「格數」（請參閱最新版相關 HMI 文件以了解要顯示的格數）。",
+    "v": "DMS DeviceStatusManager.setSignalStrength()"
+   },
+   {
+    "id": "NRL-2641",
+    "g": 12,
+    "o": "DMS",
+    "t": "「服務供應商」表示裝置連線的服務供應商。HU 應顯示服務供應商指示器，但不透過 CAN 匯流排訊號回報「服務供應商」。（請參閱最新版相關 HMI 文件以了解是否應顯示服務供應商指示器）。",
+    "v": "DMS DeviceStatusManager network status"
+   },
+   {
+    "id": "NRL-2643",
+    "g": 12,
+    "o": "DMS",
+    "t": "「漫遊狀態」表示目前選定/連線手機是否處於漫遊模式。HU 應顯示漫遊狀態指示器，但不透過 CAN 匯流排訊號回報「漫遊狀態」。（請參閱最新版相關 HMI 文件以了解是否應顯示漫遊狀態指示器）。",
+    "v": "DMS DeviceStatusManager.setRoamingStatus()"
+   },
+   {
+    "id": "NRL-2645",
+    "g": 12,
+    "o": "DMS",
+    "t": "若目前選定的 BT™ 手機裝置具備透過 BT™ 訊息回報「手機狀態」資訊的能力，且該手機裝置已啟用此回報功能，則 HU 應接收手機狀態資訊。對於某些屬性，Radio 將顯示對應的「手機狀態」圖示（例如電池強度和訊號強度）並更新圖示。",
+    "v": "DMS DeviceStatusManager"
+   },
+   {
+    "id": "NRL-2688",
+    "g": 12,
+    "o": "DMS",
+    "t": "「電池強度」狀態表示目前選定/連線手機的電池電量等級。HU 應顯示電池強度，但不透過 CAN 匯流排訊號回報「電池強度」狀態。HU 應使用從 CE 裝置接收的目前電池強度值和最大電池強度值，並將其縮放至 HU 上可顯示的最接近等效「格數」（請參閱最新版相關 HMI 文件以了解要顯示的格數）。",
+    "v": "DMS DeviceStatusManager.batteryLevel"
+   },
+   {
+    "id": "NRL-2680",
+    "g": 13,
+    "o": "DMS",
+    "t": "HU 應在透過 BT 重新連接特定 CE 裝置時將計數器歸零，無論是透過 paging 演算法自動連接或使用者選擇特定 HFP 裝置。這包括 BT 連線因各種原因中斷並在執行 paging 演算法時自動重新連接的情況。",
+    "v": "DMS ConnectionPolicyManager.resetDiagDisconnectionCounterValue()"
+   },
+   {
+    "id": "NRL-2780",
+    "g": 13,
+    "o": "DMS",
+    "t": "當免持電話裝置重新連線後，HU 應允許裝置提出的任何將「私密模式」免持通話轉換至「免持模式」的請求。當轉換至「免持模式」發生時，HU 應執行轉換並顯示 Phone Home 畫面。",
+    "v": "DMS ConnectionPolicyManager auto-connect + profile grants"
+   },
+   {
+    "id": "NRL-2781",
+    "g": 13,
+    "o": "DMS",
+    "t": "在免持電話裝置連線期間，若裝置提出適當的 BT 協定請求以將「私密模式」通話中轉換至「免持模式」，HU 應允許請求並執行轉換 — 參閱 {CFTS026-798}。若 HFP 裝置未提出適當的 BT 協定請求即轉換「私密模式」通話，且 HU 可偵測到音訊已轉移，HU 應嘗試進入「HFP」模式。",
+    "v": "DMS HfpConnectionManager"
+   },
+   {
+    "id": "NRL-2741",
+    "g": 14,
+    "o": "DMS",
+    "t": "HU 應提供畫面以允許對先前已配對的 BTSA 裝置進行 paging，並選擇特定裝置作為車室輸出通道的目前音源。",
+    "v": "DMS ConnectionPolicyManager BTSA paging"
+   },
+   {
+    "id": "NRL-2752",
+    "g": 14,
+    "o": "DMS",
+    "t": "若斷線事件發生時車室正在使用 HU BTSA 音源，HU 應維持車室輸出通道連接至 BTSA 音源。 注意：此行為特意選擇與其他音源斷線時的行為不一致，在其他情況下 HU 會將車室輸出通道切換至上次使用的 Radio Group 音源。",
+    "v": "DMS BTSA connection state"
+   },
+   {
+    "id": "NRL-2756",
+    "g": 14,
+    "o": "DMS",
+    "t": "若 BTSA 裝置包含音訊資料且使用者已明確請求選擇 BTSA 音源，HU 應將車室輸出通道切換至 HU BTSA 音源並發送 $HUModeStatus$ = [HFM_BlueTooth_1_Selected]。HU 應將上次使用的車室音源參數設定為 HU BTSA 音源。HU 應更新畫面 HMI 以指示已選擇 HU BTSA 音源。若 BTSA 裝置包含音訊資料但使用者尚未請求選擇 BTSA 音源，HU 應繼續使用目前的娛樂音源。",
+    "v": "DMS A2DP/BTSA source switch（HFM variant）"
+   },
+   {
+    "id": "NRL-2757",
+    "g": 14,
+    "o": "DMS",
+    "t": "若 BTSA 裝置包含音訊資料且使用者已明確請求選擇 BTSA 音源，HU 應將車室輸出通道切換至 HU BTSA 音源並發送 $HUModeStatus$ = [PASS BlueTooth 1 selected / PASS_BT1_SEL]。HU 應將上次使用的車室音源參數設定為 HU BTSA 音源。HU 應更新畫面 HMI 以指示已選擇 HU BTSA 音源。若 BTSA 裝置包含音訊資料但使用者尚未請求選擇 BTSA 音源，HU 應繼續使用目前的娛樂音源。",
+    "v": "DMS A2DP/BTSA source switch（PASS variant）"
+   },
+   {
+    "id": "NRL-2758",
+    "g": 14,
+    "o": "DMS",
+    "t": "偵測到 BTSA 裝置已連接至 HU BTSA 輸入通道後，HU 應立即讀取 BTSA 裝置的內容並掃描任何目錄結構。",
+    "v": "DMS A2dpConnectionManager"
+   },
+   {
+    "id": "NRL-2726",
+    "g": 15,
+    "o": "DMS",
+    "t": "「Browsing_Enable」PROXI 參數用於通知瀏覽功能的存在/不存在。",
+    "v": "DMS PBAP browsing control"
+   },
+   {
+    "id": "NRL-2602",
+    "g": 15,
+    "o": "CMS",
+    "t": "BT 版本/profile 的軟體更新應依循 Google Android Automotive 版本實施。",
+    "v": "CMS BtManager BT stack lifecycle"
+   },
+   {
+    "id": "NRL-2736",
+    "g": 15,
+    "o": "CMS",
+    "t": "表格 {CFTS026-891} BT Protocol 常數表 常數名稱 | 值 | 單位 功能中使用的常數名稱。 | 常數值 | 常數單位",
+    "v": "CMS BtManager protocol constants"
+   },
+   {
+    "id": "NRL-2765",
+    "g": 15,
+    "o": "CMS",
+    "t": "HU 應支援 Bluetooth Core Specification v5.0。",
+    "v": "CMS BtManager adapter/stack version"
+   },
+   {
+    "id": "NRL-3695",
+    "g": 16,
+    "o": "Shared",
+    "t": "當使用者選擇將裝置配對至 BT 時，HU 應判斷該裝置是否支援無線 Projection。若裝置支援無線 Projection，HU 應提示使用者繼續配對流程。",
+    "v": "DMS：配對 UI 流程；CMS：BT 能力偵測",
+    "m": [
+     {
+      "s": "E2",
+      "f": 1,
+      "at": 5
+     },
+     {
+      "s": "G1",
+      "f": 0,
+      "at": "w"
+     }
+    ]
+   },
+   {
+    "id": "NRL-3696",
+    "g": 16,
+    "o": "Shared",
+    "t": "無線 Projection 配對流程完成後，HU 應連接至新配對的裝置並啟動 Projection。",
+    "v": "DMS：觸發；CMS：requestProjection()",
+    "m": [
+     {
+      "s": "G1",
+      "f": 0,
+      "at": "d"
+     }
+    ]
+   },
+   {
+    "id": "NRL-3697",
+    "g": 16,
+    "o": "Shared",
+    "t": "若使用者選擇使用 Android Auto/CarPlay，HU 應將已啟用的功能設定為 Projection，並停用 BT Phone 和 BT Audio。HU 接著應開始連接無線 Projection。",
+    "v": "DMS：更新 enabled functions；CMS：啟動 wireless projection",
+    "m": [
+     {
+      "s": "F2",
+      "f": 0,
+      "at": "cp"
+     },
+     {
+      "s": "G1",
+      "f": 0,
+      "at": "c"
+     }
+    ]
+   },
+   {
+    "id": "NRL-3698",
+    "g": 16,
+    "o": "Shared",
+    "t": "若使用者未選擇連接 Android Auto/CarPlay，HU 應繼續正常的 BT 配對流程。請參閱 {CFTS026} 和 [HMI Logic and Flow] 以了解 BT 配對需求。",
+    "v": "DMS：配對流程控制",
+    "m": [
+     {
+      "s": "G1",
+      "f": 0,
+      "at": "p",
+      "miss": {
+       "zh": "使用者選「不要」的分支沒有畫",
+       "en": "The branch where the user declines is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-3699",
+    "g": 16,
+    "o": "Shared",
+    "t": "若裝置不支援無線 Projection，HU 應繼續 BT 配對流程。",
+    "v": "DMS：配對 fallback",
+    "m": [
+     {
+      "s": "G1",
+      "f": 0,
+      "at": "b"
+     }
+    ]
+   },
+   {
+    "id": "NRL-3707",
+    "g": 17,
+    "o": "Shared",
+    "t": "當 HU 正在嘗試連接 Android Auto 裝置時，HU 應顯示連線進行中的指示，詳情請參閱 HMI。",
+    "v": "DMS：HMI 顯示；CMS：連線狀態",
+    "m": [
+     {
+      "s": "A2",
+      "f": 0,
+      "at": 6,
+      "miss": {
+       "zh": "PDM10.3 的 Connecting 畫面沒有畫",
+       "en": "The Connecting screen is not drawn"
+      }
+     },
+     {
+      "s": "G1",
+      "f": 0,
+      "at": "s"
+     }
+    ]
+   },
+   {
+    "id": "NRL-3708",
+    "g": 17,
+    "o": "Shared",
+    "t": "當使用者選擇連接 Projection 裝置時，HU 應在斷開任何使用中的 Projection 或 BT 連線前，依 HMI 指示向使用者發出警告。",
+    "v": "DMS：HMI 警告；CMS：斷開舊連線",
+    "m": [
+     {
+      "s": "E1",
+      "f": 0,
+      "at": "pop"
+     }
+    ]
+   },
+   {
+    "id": "NRL-3709",
+    "g": 17,
+    "o": "Shared",
+    "t": "當使用者請求對未連接至 USB 連接埠的裝置發起 CarPlay 或 Android Auto 連線，或 HU paging 演算法發起連線時，HU 應依據 CarPlay 和 Android Auto 規格中定義的協定發起無線 Projection 連線。",
+    "v": "CMS：requestProjection()",
+    "m": [
+     {
+      "s": "A2",
+      "f": 0,
+      "at": 1
+     }
+    ]
+   },
+   {
+    "id": "NRL-3711",
+    "g": 17,
+    "o": "Shared",
+    "t": "若使用者請求對目前已停用無線 CarPlay 設定的裝置連接無線 Projection，HU 應僅在使用者接受 HMI Logic and Flow 中描述的 HMI 警告後才發起連線。",
+    "v": "DMS：設定檢查/HMI；CMS：條件連線",
+    "m": [
+     {
+      "s": "A2",
+      "f": 0,
+      "miss": {
+       "zh": "無線 CP 已停用時的警告沒有畫",
+       "en": "The warning when wireless CP is off is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-3712",
+    "g": 17,
+    "o": "Shared",
+    "t": "若無線 Projection 連線在逾時前無法建立，HU 應指示連線失敗。請參閱 [Projection Device HMI Logic and Flow] 以了解逾時時間和特定畫面。",
+    "v": "DMS：HMI 顯示；CMS：timeout 控制",
+    "m": [
+     {
+      "s": "A2",
+      "f": 0,
+      "miss": {
+       "zh": "逾時與連線失敗的分支沒有畫",
+       "en": "The time-out / failure branch is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-3703",
+    "g": 17,
+    "o": "Shared",
+    "t": "若使用者選擇手動斷開使用中的無線 Projection 工作階段，或 HU 與無線 Projection 裝置失去連線，HU 應終止連線並依 HMI Logic and Flow 中的規定更新 HMI。HU 接著應依 {CFTS026} 中規定的方式開始 BT paging。",
+    "v": "DMS：HMI 更新 + paging；CMS：斷線",
+    "m": [
+     {
+      "s": "F1",
+      "f": 0,
+      "at": "a"
+     }
+    ]
+   },
+   {
+    "id": "NRL-3704",
+    "g": 17,
+    "o": "Shared",
+    "t": "若 HU 因使用者選擇以外的原因失去連線，HU 應依 {CFTS026} 中規定的 paging 演算法繼續對已斷線裝置進行 paging。",
+    "v": "DMS：ConnectionPolicyManager",
+    "m": [
+     {
+      "s": "F1",
+      "f": 0,
+      "at": "re"
+     }
+    ]
+   },
+   {
+    "id": "NRL-3705",
+    "g": 17,
+    "o": "Shared",
+    "t": "若 HU 因使用者選擇而失去連線，HU 不應對已斷線裝置進行 paging。",
+    "v": "DMS：mExcludedList",
+    "m": [
+     {
+      "s": "F1",
+      "f": 0,
+      "at": "no"
+     }
+    ]
+   },
+   {
+    "id": "NRL-3714",
+    "g": 17,
+    "o": "Shared",
+    "t": "關於 BT paging 演算法，請參閱 {CFTS026}。",
+    "v": "DMS：ConnectionPolicyManager"
+   },
+   {
+    "id": "NRL-3717",
+    "g": 17,
+    "o": "Shared",
+    "t": "若依 Apple/Google 要求需停用 BT，HU 應在 Projection 於 2.4GHz 頻段運作時停用 BT 子系統。",
+    "v": "CMS：BtManagerImpl"
+   },
+   {
+    "id": "NRL-3784",
+    "g": 17,
+    "o": "Shared",
+    "t": "當 HU 重新啟動時，Projection Mode 應嘗試連接至上次連線的裝置。若該裝置不可用，Projection Mode 應連接至可用的最高優先級裝置。",
+    "v": "DMS：checkLastProjectionActive()；CMS：requestProjection()",
+    "m": [
+     {
+      "s": "D1",
+      "f": 0,
+      "at": 5,
+      "miss": {
+       "zh": "上次裝置不可用時，改連最高優先裝置沒有畫",
+       "en": "The fallback to the highest-priority device is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-3755",
+    "g": 18,
+    "o": "DMS",
+    "t": "當無線或有線 Android Auto 工作階段透過螢幕上的軟體「Disconnect」按鈕或 Android Auto 切換按鈕斷開時，即使 HU 收到裝置的「ByeBye」訊息，HU 也不應連接 HFP。裝置設定不受影響。",
+    "v": "ConnectionPolicyManager disconnect 策略",
+    "m": [
+     {
+      "s": "F1",
+      "f": 0,
+      "at": "no",
+      "miss": {
+       "zh": "「也不連 HFP」沒有寫",
+       "en": "That HFP stays off too is not stated"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-3756",
+    "g": 18,
+    "o": "DMS",
+    "t": "當無線或有線 Android Auto 工作階段透過螢幕上軟體「Disconnect」按鈕以外的方式斷開，且 HU 收到裝置的「ByeBye」訊息時，HU 應維持該裝置的 HFP 連線。裝置設定不受影響。",
+    "v": "同上",
+    "m": [
+     {
+      "s": "F1",
+      "f": 0,
+      "at": "no2",
+      "miss": {
+       "zh": "AA 送出 ByeBye 後維持 HFP 沒有畫",
+       "en": "Keeping HFP after an AA ByeBye is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-3757",
+    "g": 18,
+    "o": "DMS",
+    "t": "當無線 Android Auto 工作階段斷開，且 HU 未收到裝置的「ByeBye」訊息時，HU 應維持該裝置斷線狀態，且不嘗試重新連線。裝置設定不受影響。",
+    "v": "同上",
+    "m": [
+     {
+      "s": "F1",
+      "f": 0,
+      "at": "re",
+      "miss": {
+       "zh": "相反：需求是無線 AA 斷線後不重連，圖上是自動重連",
+       "en": "Opposite: the requirement says do not reconnect wireless AA; the diagram reconnects"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-3758",
+    "g": 18,
+    "o": "DMS",
+    "t": "當有線 Android Auto 工作階段斷開，且 HU 未收到裝置的「ByeBye」訊息時，HU 應維持該裝置的 HFP 連線。裝置設定不受影響。",
+    "v": "同上",
+    "m": [
+     {
+      "s": "F1",
+      "f": 0,
+      "at": "re",
+      "miss": {
+       "zh": "有線 AA 斷線後維持 HFP 沒有畫",
+       "en": "Keeping HFP after wired AA drops is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-3785",
+    "g": 19,
+    "o": "DMS",
+    "t": "當非最愛的 Projection 啟用裝置連線時，該裝置應成為非最愛裝置中的最高優先級。",
+    "v": "DeviceListManager"
+   },
+   {
+    "id": "NRL-3787",
+    "g": 19,
+    "o": "DMS",
+    "t": "Projection 裝置應按最高至最低優先級排列。",
+    "v": "DeviceListManager.getSortedDeviceList()"
+   },
+   {
+    "id": "NRL-3789",
+    "g": 19,
+    "o": "DMS",
+    "t": "Projection Device Settings 應顯示 Projection 裝置清單。當使用者選擇一個裝置時，應能更改該裝置的設定。請參閱 HMI。",
+    "v": "DeviceManagerServiceImpl"
+   },
+   {
+    "id": "NRL-3790",
+    "g": 19,
+    "o": "DMS",
+    "t": "若有最愛裝置，該裝置應具有最高優先級。",
+    "v": "DeviceListManager"
+   },
+   {
+    "id": "NRL-3791",
+    "g": 19,
+    "o": "DMS",
+    "t": "若 Projection 裝置清單已滿且有新的 Projection 啟用裝置連線，HU 應刪除最低優先級裝置，然後將新裝置加入清單。",
+    "v": "ConnectionPolicyManager.getLeastUsedDevice()"
+   },
+   {
+    "id": "NRL-3793",
+    "g": 19,
+    "o": "DMS",
+    "t": "若裝置未勾選「Enable Projection Mode」，該裝置不應可作為 Projection 裝置連接。該裝置仍應可充電並作為原生媒體和電話功能的來源使用。",
+    "v": "DeviceManagerServiceImpl enableSettings()"
+   },
+   {
+    "id": "NRL-3794",
+    "g": 19,
+    "o": "DMS",
+    "t": "若裝置已勾選「Enable Projection Mode」，該裝置應可作為 Projection 裝置連接。",
+    "v": "同上"
+   },
+   {
+    "id": "NRL-3747",
+    "g": 19,
+    "o": "DMS",
+    "t": "當 CarPlay 裝置連接至 USB 連接埠時，HU 應不論 Device Manager 中的使用者設定為何，均將該裝置連接至 CarPlay。請參閱 Projection Mode 和 Device Manager HMI 流程以了解更多詳情。",
+    "v": "ConnectionManager USB attach 處理",
+    "m": [
+     {
+      "s": "E1",
+      "f": 0,
+      "at": "q3",
+      "miss": {
+       "zh": "「不看 Device Manager 設定」沒有寫",
+       "en": "That Device Manager settings are ignored is not stated"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-3750",
+    "g": 19,
+    "o": "DMS",
+    "t": "若 HU 收到目前已連線 BT 裝置發起無線 Android Auto 連線的請求，HU 應連接該裝置，依循 HMI 流程，如同使用者從 Device Manager 選擇連接該裝置。",
+    "v": "ConnectionPolicyManager.startWifiAaFromMd()",
+    "m": [
+     {
+      "s": "E1",
+      "f": 0,
+      "at": "a",
+      "miss": {
+       "zh": "要求來源沒有列出手機發起的無線 AA",
+       "en": "Phone-initiated wireless AA is missing from the request sources"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-3761",
+    "g": 19,
+    "o": "DMS",
+    "t": "HU 必須在任何後排 USB hub（位於前排座椅後方、面向第二/第三排座椅）上停用 CarPlay。Refresh Radios 應參閱 USB host 拓撲以判斷哪些 hub 面向後排，R1 Radios 應參閱 CFTS025-4907 以判斷哪些 hub 面向後排。",
+    "v": "DMS ConnectionManager.java USB_TYPE_REAR guard"
+   },
+   {
+    "id": "NRL-3760",
+    "g": 20,
+    "o": "CMS",
+    "t": "HU 應將連接至各連接埠編號和 HMI USB Source 的所有 Projection 裝置提供於 Projection Manager 中供選擇。",
+    "v": "CMS UsbManagerImpl"
+   },
+   {
+    "id": "NRL-3762",
+    "g": 20,
+    "o": "CMS",
+    "t": "HU 應依據首次建立的連線來判斷哪個媒體裝置連接至 HMI USB Source。",
+    "v": "CMS UsbManagerImpl"
+   },
+   {
+    "id": "NRL-3763",
+    "g": 20,
+    "o": "CMS",
+    "t": "若目前無使用中的 Projection 裝置且有新的 Projection 裝置連接至任何連接埠，HU 應在新裝置上啟動 Projection，並停用同一 HMI USB Source 上連接的其他裝置的媒體功能。",
+    "v": "CMS 狀態機",
+    "m": [
+     {
+      "s": "E1",
+      "f": 0,
+      "at": "go",
+      "miss": {
+       "zh": "停用同一 USB Source 上其他裝置的媒體功能沒有畫",
+       "en": "Disabling media of other devices on the same USB source is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-3764",
+    "g": 20,
+    "o": "CMS",
+    "t": "若目前有使用中的 Projection 且有新的 Projection 裝置連接至任何連接埠，HU 應顯示「是否要切換裝置」彈出視窗。",
+    "v": "CMS 狀態機",
+    "m": [
+     {
+      "s": "E1",
+      "f": 0,
+      "at": "pop"
+     }
+    ]
+   },
+   {
+    "id": "NRL-3766",
+    "g": 20,
+    "o": "CMS",
+    "t": "若使用者選擇連接 Projection 裝置，即使該 HMI USB Source 上已有裝置連接，該 Projection 裝置仍應可供選擇。",
+    "v": "CMS UsbManagerImpl"
+   },
+   {
+    "id": "NRL-3767",
+    "g": 20,
+    "o": "CMS",
+    "t": "若媒體或 Projection 裝置斷線，且同一 HMI USB Source 下另一個連接埠編號上已有裝置連接，HU 應允許使用者選擇該裝置作為來源。",
+    "v": "CMS UsbManagerImpl"
+   },
+   {
+    "id": "NRL-3768",
+    "g": 20,
+    "o": "CMS",
+    "t": "若 CarPlay 裝置連接至後排 USB 連接埠之一，HU 應僅將其視為媒體裝置/iPod，且不應顯示任何 CarPlay 相關 HMI。",
+    "v": "CMS UsbManagerImpl"
+   },
+   {
+    "id": "NRL-3769",
+    "g": 20,
+    "o": "CMS",
+    "t": "對於 USB 媒體，HU 應允許每個 HMI USB Source 恰好連接一個裝置，不論該 HMI USB Source 有多少可用連接埠編號。",
+    "v": "CMS UsbManagerImpl"
+   },
+   {
+    "id": "NRL-3792",
+    "g": 20,
+    "o": "CMS",
+    "t": "若同時偵測到多個新的 Projection 裝置，HU 應在連接至最低 USB 連接埠編號的裝置上啟動 Projection Mode。",
+    "v": "CMS UsbManagerImpl",
+    "m": [
+     {
+      "s": "E1",
+      "f": 0,
+      "at": "q3",
+      "miss": {
+       "zh": "同時偵測多台時選最低埠號沒有畫",
+       "en": "Choosing the lowest port when several arrive is not drawn"
+      }
+     }
+    ]
+   },
+   {
+    "id": "NRL-3812",
+    "g": 20,
+    "o": "CMS",
+    "t": "HU 必須支援 USB Host Mode 並允許 USB Role Switch。",
+    "v": "CMS UsbPortController / ConnectionManagementServiceImpl"
+   },
+   {
+    "id": "NRL-3822",
+    "g": 20,
+    "o": "CMS",
+    "t": "HU 應支援 iAP2 Client 和 USB 2.0 規格。",
+    "v": "CMS DeviceCapability.CAP_USB_IPOD + EV_START_IPOD_FORCE"
+   },
+   {
+    "id": "NRL-3718",
+    "g": 20,
+    "o": "CMS",
+    "t": "使用中的無線 Projection 連線應符合與使用中 USB Projection 連線相同的 HMI 和技術需求。請參閱上方 USB 技術需求和 Projection Device HMI Logic and Flow 以了解 HMI。",
+    "v": "CMS state machine DEVICE_MIRROR_TYPE_WIRE/WIRELESS"
+   },
+   {
+    "id": "NRL-3765",
+    "g": 21,
+    "o": "Shared",
+    "t": "若 HU 上有使用中的 Projection 工作階段，該 HMI USB Source 上的任何媒體裝置應僅供充電。",
+    "v": "DMS：ConnectionPolicyManager.chargeOnlyMode；CMS：UsbPortController.CHARGE_ONLY"
+   }
+  ]
  }
 }
