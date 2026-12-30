@@ -12863,27 +12863,27 @@
  },
  "2026-12-30": {
   "bugs": {
-   "done": 602,
+   "done": 604,
    "total": 726
   },
   "bugs_by_rca": {
    "empty": {
-    "done": 227,
+    "done": 228,
     "total": 323
    },
    "filled": {
-    "done": 375,
+    "done": 376,
     "total": 403
    }
   },
   "bugs_by_status": {
    "Blocked": {
     "done": 0,
-    "total": 48
+    "total": 49
    },
    "Done": {
-    "done": 537,
-    "total": 537
+    "done": 538,
+    "total": 538
    },
    "Eng build": {
     "done": 4,
@@ -12891,7 +12891,7 @@
    },
    "In Progress": {
     "done": 0,
-    "total": 32
+    "total": 30
    },
    "Monitoring": {
     "done": 4,
@@ -12902,38 +12902,34 @@
     "total": 6
    },
    "Non-issue": {
-    "done": 26,
-    "total": 26
-   },
-   "Ready for integration": {
-    "done": 0,
-    "total": 2
+    "done": 25,
+    "total": 25
    },
    "Ready for test": {
-    "done": 31,
-    "total": 31
+    "done": 33,
+    "total": 33
    },
    "Reopen": {
     "done": 0,
-    "total": 9
+    "total": 11
    },
    "To Do": {
     "done": 0,
-    "total": 27
+    "total": 26
    }
   },
   "bugs_by_team": {
    "MDI_System": {
     "done": 4,
-    "total": 29
+    "total": 30
    },
    "MDT_App": {
     "done": 13,
     "total": 49
    },
    "MDT_PM": {
-    "done": 58,
-    "total": 70
+    "done": 60,
+    "total": 71
    },
    "MDT_Sys_QA": {
     "done": 5,
@@ -12941,11 +12937,11 @@
    },
    "MDT_System": {
     "done": 5,
-    "total": 27
+    "total": 29
    },
    "TS_CPAA": {
     "done": 468,
-    "total": 490
+    "total": 487
    },
    "TS_FW": {
     "done": 44,
@@ -12957,7 +12953,7 @@
    },
    "Unknown": {
     "done": 5,
-    "total": 7
+    "total": 6
    }
   },
   "date": "2026-12-30",
@@ -12965,10 +12961,9 @@
    "AA": {
     "open": 26,
     "open_by_status": {
-     "Blocked": 10,
-     "In Progress": 9,
-     "Need info": 1,
-     "Reopen": 1,
+     "Blocked": 11,
+     "In Progress": 8,
+     "Reopen": 2,
      "To Do": 5
     },
     "total": 123,
@@ -12988,10 +12983,9 @@
    "all": {
     "open": 55,
     "open_by_status": {
-     "Blocked": 25,
-     "In Progress": 14,
-     "Need info": 1,
-     "Reopen": 5,
+     "Blocked": 26,
+     "In Progress": 13,
+     "Reopen": 6,
      "To Do": 10
     },
     "total": 260,
