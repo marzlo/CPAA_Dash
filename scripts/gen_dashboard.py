@@ -1225,6 +1225,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .ds-ck li.done .txt { color: var(--text-secondary); }
   .ds-ck .mt { font-size: 12px; color: var(--text-secondary); margin-top: 3px; display: flex; gap: 4px 10px; flex-wrap: wrap; align-items: center; }
   .ds-ck .cc { font-size: 13px; margin-top: 5px; padding: 5px 9px; border-radius: 6px; background: var(--page); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ds-subs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .ds-subtab { font: inherit; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; text-align: left;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); }
+  .ds-subtab:hover { border-color: var(--series-cp); }
+  .ds-subtab.on { border-color: var(--series-cp); box-shadow: inset 0 -3px 0 var(--series-cp); }
+  .ds-subtab .caption { margin: 0; }
   .ds-rq { margin-top: 6px; font-size: 13px; }
   .ds-rq > summary, .ds-ver > summary { cursor: pointer; color: var(--series-cp); }
   .ds-rq .ds-wrap { margin-top: 6px; }
@@ -14047,11 +14053,12 @@ let DESIGN = RAW.design_topics || null;
 const DS_NOTES = Object.assign({ updated_at: null, updated_by: null, checks: {}, custom: {} }, RAW.design_notes || {});
 const DS_VIEWS = ['topics', 'hot', 'checks', 'issues', 'cases', 'reqs'];
 const DS_RQ_OPEN = new Set();   // requirement lists left open under the diagrams
-const DS_UI = { rs: 'none', ro: '', view: 'topics', topic: 'A', open: false, hot: false, fail: false, edit: null, msg: '' };
+const DS_UI = { sub: {}, rs: 'none', ro: '', view: 'topics', topic: 'A', open: false, hot: false, fail: false, edit: null, msg: '' };
 try {
   const p = JSON.parse(localStorage.getItem('cpaaDesignTab') || '{}');
   if (DS_VIEWS.includes(p.view)) DS_UI.view = p.view;
   if (p.topic) DS_UI.topic = p.topic;
+  if (p.sub && typeof p.sub === 'object') DS_UI.sub = p.sub;
 } catch (err) { /* private mode */ }
 
 function dsSubs() { return (DESIGN ? DESIGN.topics : []).flatMap(tp => tp.subs.map(sub => ({ tp, sub }))); }
@@ -14384,7 +14391,17 @@ function dsViewTopics() {
         <div class="m"><span>${esc(t('ds_m_checks', n, cs.length))}</span><span>${esc(t('ds_m_issues', ks.filter(dsSolved).length, ks.length))}</span></div>
         ${ppl.length ? `<div class="pp" title="${esc(t('ds_ppl') + ': ' + ppl.map(p => p.n + ' (' + vtx(p.r) + ')').join(', '))}">👥 ${ppl.map(p => `<span>${esc(p.n)}</span>`).join(' · ')}</div>` : ''}</button>`;
     }).join('')}</div>
-    <p class="ds-goal">${esc(vtx(cur.goal))}</p>${cur.subs.map(dsSubHtml).join('')}`;
+    <p class="ds-goal">${esc(vtx(cur.goal))}</p>${dsSubTabs(cur)}${dsSubHtml(dsCurSub(cur))}`;
+}
+// One subtopic at a time; the row of tabs shows the others without scrolling.
+function dsCurSub(tp) { return tp.subs.find(s => s.id === DS_UI.sub[tp.id]) || tp.subs[0]; }
+function dsSubTabs(tp) {
+  const cur = dsCurSub(tp);
+  return `<div class="ds-subs">${tp.subs.map(s => {
+    const cs = dsChecks(s), hot = s.issues.filter(dsHot).length;
+    return `<button type="button" class="ds-subtab${s === cur ? ' on' : ''}" data-ds-sub-tab="${esc(tp.id)}|${esc(s.id)}" aria-pressed="${s === cur}"><b>${esc(s.id)}</b> ${esc(vtx(s.name))}
+      <span class="caption">${dsCount(cs)}/${cs.length}</span>${hot ? `<span class="badge ds-hot">★ ${hot}</span>` : ''}</button>`;
+  }).join('')}</div>`;
 }
 function dsViewHot() {
   const rows = dsHotKeys().map(k => {
@@ -14557,17 +14574,18 @@ async function refreshDesign() {
 function dsWire(panel) {
   if (panel.dataset.dsBound) return;
   panel.dataset.dsBound = '1';
-  const prefs = () => { try { localStorage.setItem('cpaaDesignTab', JSON.stringify({ view: DS_UI.view, topic: DS_UI.topic })); } catch (err) { /* private mode */ } };
+  const prefs = () => { try { localStorage.setItem('cpaaDesignTab', JSON.stringify({ view: DS_UI.view, topic: DS_UI.topic, sub: DS_UI.sub })); } catch (err) { /* private mode */ } };
   panel.addEventListener('click', async ev => {
     const b = ev.target.closest('button');
     if (!b) return;
     const d = b.dataset;
     if (d.dsR !== undefined) { const [k, v] = d.dsR.split('|'); DS_UI[k] = v; renderDesignPanel(); }
     else if (d.dsView) { DS_UI.view = d.dsView; prefs(); renderDesignPanel(); }
+    else if (d.dsSubTab) { const [tp, s] = d.dsSubTab.split('|'); DS_UI.sub[tp] = s; prefs(); renderDesignPanel(); }
     else if (d.dsTopic) { DS_UI.topic = d.dsTopic; prefs(); renderDesignPanel(); }
     else if (d.dsGo) {
       const [tp, sub, fig] = d.dsGo.split('|');
-      DS_UI.view = 'topics'; DS_UI.topic = tp; prefs(); renderDesignPanel();
+      DS_UI.view = 'topics'; DS_UI.topic = tp; DS_UI.sub[tp] = sub; prefs(); renderDesignPanel();
       const box = document.getElementById('ds-' + sub);
       ((fig && box.querySelectorAll('.ds-fig')[+fig]) || box).scrollIntoView({ block: 'start' });
     }
