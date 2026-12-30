@@ -3080,6 +3080,7 @@ const STRINGS = {
   hd_impact_hint: { zh: '一行一點;開頭打 ! 的那行在簡報裡會變紅色粗體', en: 'One point per line; a line starting with ! turns red and bold in the slides' },
   hd_done_hidden: { zh: n => `已隱藏 ${n} 張 Jira 狀態為 Done 的 Harman 票(按「Edit」可看到)。`, en: n => `${n} Harman ticket${n > 1 ? 's' : ''} with Jira status Done hidden (shown under Edit).` },
   hd_done_tag: { zh: 'Done,不顯示在列表和投影片', en: 'Done — left out of the view and slides' },
+  hd_keep: { zh: '關閉後仍追蹤', en: 'Still chase after close' },
   hd_none: { zh: '目前沒有 Pretest Fail case 在等 Harman 票。', en: 'No failing Pretest case is waiting on a Harman ticket.' },
   hd_tag_item: { zh: k => `Harman 標記(未連 NR1LB):${k}`, en: k => `Tagged Harman, no NR1LB link: ${k}` },
   hd_meta: { zh: (d, w) => `最後編輯:${d} by ${w}`, en: (d, w) => `Last edited ${d} by ${w}` },
@@ -12613,7 +12614,7 @@ function hdRows(plats) {
     Object.assign(e, ownerOf(e.key, m), { ownerSet: m.owner || '' });
     const clean = String(e.title || '').replace(/^(\[[^\]]*\]\s*)+/, '') || String(e.title || '');
     return Object.assign(e, { auto: true, cat: m.cat || 'CPAA Pretest', item: m.item || (e.tag ? t('hd_tag_item', clean || e.key) : clean),
-      priority: m.priority || e.prio, target: m.target || '', impact: m.impact || '', hide: !!m.hide });
+      priority: m.priority || e.prio, target: m.target || '', impact: m.impact || '', hide: !!m.hide, keep: !!m.keep });
   });
   // A hand-added row has no failing case to count from, so its case IDs can be typed in
   // (cpCases / aaCases). The workbook wins as soon as it links a case to the ticket.
@@ -12626,9 +12627,11 @@ function hdRows(plats) {
       team: nb.team || '', stCat: nb.cat || '', owner: own.owner, ownerAuto: own.ownerAuto, ownerSet: x.owner || '',
       CP: hit ? hit.CP : new Set(typed.CP), AA: hit ? hit.AA : new Set(typed.AA), typedCases: !hit && !!(typed.CP.length || typed.AA.length),
       cpCases: typed.CP.join(' '), aaCases: typed.AA.join(' '), md: new Set(), cat: x.cat || 'CPAA Pretest', item: x.item || '',
-      priority: x.priority || '', target: x.target || '', impact: x.impact || '', hide: !!x.hide });
+      priority: x.priority || '', target: x.target || '', impact: x.impact || '', hide: !!x.hide, keep: !!x.keep });
   });
-  out.forEach(r => { r.done = hdIsDone(r); });
+  // keep: one-off exception set in harman_deps.json (NR1LB-238) - closed by Harman without a
+  // fix, so it stays on the list. Every other Done ticket is hidden as usual.
+  out.forEach(r => { r.done = hdIsDone(r) && !r.keep; });
   const catOrder = [];
   out.forEach(r => { if (!catOrder.includes(r.cat)) catOrder.push(r.cat); });
   if (catOrder.includes('CPAA Pretest')) { catOrder.splice(catOrder.indexOf('CPAA Pretest'), 1); catOrder.unshift('CPAA Pretest'); }
@@ -12681,7 +12684,7 @@ function hdTableHtml(plats) {
       <td><input type="text" data-hd-k="target" value="${esc(r.target)}" placeholder="R7B / Dec 28 / TBD"></td>
       <td class="cases">${cases(r)}${r.auto ? '' : ['CP', 'AA'].map(p => `<input type="text" data-hd-k="${p.toLowerCase()}Cases" value="${esc(r[p.toLowerCase() + 'Cases'])}" placeholder="${esc(t('hd_cases_ph', p))}">`).join('')}</td>
       <td>${r.status ? `<div class="caption" style="margin:0 0 3px">${esc(t('hd_status', r.status))}${r.done ? ' · ' + esc(t('hd_done_tag')) : ''}</div>` : ''}<textarea data-hd-k="impact" placeholder="${esc(t('hd_impact_hint'))}">${esc(r.impact)}</textarea></td>
-      <td style="text-align:center"><input type="checkbox" data-hd-k="hide"${r.hide ? ' checked' : ''}>${r.auto ? '' : `<br><button type="button" class="btn small" data-hd-del="${esc(r.id)}">${esc(t('hd_del'))}</button>`}</td>
+      <td style="text-align:center"><input type="checkbox" data-hd-k="hide"${r.hide ? ' checked' : ''}>${r.keep ? `<label class="team" style="display:block"><input type="checkbox" data-hd-k="keep"${r.keep ? ' checked' : ''}> ${esc(t('hd_keep'))}</label>` : ''}${r.auto ? '' : `<br><button type="button" class="btn small" data-hd-del="${esc(r.id)}">${esc(t('hd_del'))}</button>`}</td>
     </tr>`).join('') + `<datalist id="hdCats">${cats.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
   } else {
     // View mode: one table per action owner (Harman first, then MD), like the slides.
@@ -12754,9 +12757,9 @@ function hhLeftRows(plats) {
   return [...out.values()].sort((a, b) => (b.left || '').localeCompare(a.left || '') || a.k.localeCompare(b.k));
 }
 function hhLogRows() {
-  const val = (f, v) => f === 'hide' ? t(v ? 'hh_yes' : 'hh_no') : f === 'owner' ? (v ? t('hd_own_' + v) : t('hh_auto')) : (v || t('hh_empty'));
+  const val = (f, v) => f === 'hide' || f === 'keep' ? t(v ? 'hh_yes' : 'hh_no') : f === 'owner' ? (v ? t('hd_own_' + v) : t('hh_auto')) : (v || t('hh_empty'));
   const fld = f => ({ cat: t('hd_th_cat'), item: t('hd_th_item'), jira: 'Jira', owner: t('hd_th_owner'), priority: t('hd_th_prio'), target: t('hd_th_target'),
-    impact: t('hd_th_impact'), hide: t('hd_th_hide'), cpCases: t('hd_cases_ph', 'CP'), aaCases: t('hd_cases_ph', 'AA') })[f] || f;
+    impact: t('hd_th_impact'), hide: t('hd_th_hide'), keep: t('hd_keep'), cpCases: t('hd_cases_ph', 'CP'), aaCases: t('hd_cases_ph', 'AA') })[f] || f;
   const cs = v => `CP ${v[0]} / AA ${v[1]}`;
   const ab = (a, b) => `<span class="hh-old">${esc(a)}</span> → ${esc(b)}`;
   const out = [];
@@ -12809,6 +12812,7 @@ function hdCollect(root) {
     const key = tr.dataset.hdRow;
     const v = k => { const el = tr.querySelector(`[data-hd-k="${k}"]`); return !el ? undefined : el.type === 'checkbox' ? el.checked : el.value.trim(); };
     const rec = { cat: v('cat'), item: v('item'), priority: v('priority'), target: v('target'), impact: (tr.querySelector('[data-hd-k="impact"]') || {}).value || '', hide: v('hide'), owner: v('owner') || '' };
+    if (v('keep')) rec.keep = true;
     if (key.startsWith('x:')) extra.push(Object.assign({ id: key.slice(2), jira: v('jira'), cpCases: v('cpCases') || '', aaCases: v('aaCases') || '' }, rec));
     else items[key] = rec;
   });

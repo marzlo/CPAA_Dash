@@ -24,7 +24,7 @@ from zoneinfo import ZoneInfo
 
 OUT = "harman_history.json"
 DEPS = "harman_deps.json"
-FIELDS = ["cat", "item", "jira", "owner", "priority", "target", "impact", "hide", "cpCases", "aaCases"]
+FIELDS = ["cat", "item", "jira", "owner", "priority", "target", "impact", "hide", "keep", "cpCases", "aaCases"]
 FIXED_RE = re.compile(r"^(done|closed|resolved|fixed|released|verified|ready for test|"
                       r"ready for integration|eng build|non-issue|waiver)$", re.I)
 DONE_RE = re.compile(r"^(done|closed|resolved|rejected|cancell?ed|non-issue)$", re.I)
@@ -141,7 +141,7 @@ def today_rows(data, cases, deps, risks, nb):
                     "priority": m.get("priority") or "", "target": m.get("target") or "",
                     "impact": m.get("impact") or "", "status": status, "owner": owner,
                     "CP": len(e["CP"]), "AA": len(e["AA"]), "bugs": sorted(e["bugs"]), "closed": n.get("res") or "",
-                    "state": "done" if done else "hidden" if m.get("hide") else "on"}
+                    "state": "done" if done and not m.get("keep") else "hidden" if m.get("hide") else "on"}
     return out
 
 
@@ -164,7 +164,9 @@ def record(hist, now, day):
         if old is None or old["state"] == "gone":
             note(key, "in", "", cur["status"])
         else:
-            if old["state"] != cur["state"] and "done" in (old["state"], cur["state"]):
+            # Same Jira status on both sides = somebody ticked "still chase"; the edit logs that.
+            if (old["state"] != cur["state"] and "done" in (old["state"], cur["state"])
+                    and old["status"] != cur["status"]):
                 note(key, "done" if cur["state"] == "done" else "reopen", old["status"], cur["status"])
             elif old["status"] != cur["status"]:
                 note(key, "status", old["status"], cur["status"])

@@ -185,10 +185,11 @@
       "cat": "ITU-T",
       "item": "Internal amp vehicle: no sound",
       "priority": "Highest",
-      "target": "Dec 28",
-      "impact": "!We need hot fix in early December\n!Harman feedback as Dec 28",
+      "target": "Before Jan 15",
+      "impact": "!Need the hot fix from Harman before Jan 15, otherwise the ITU-T schedule slips again\nTicket was closed on Dec 7 with no fix recorded in Jira",
       "hide": false,
-      "owner": ""
+      "owner": "",
+      "keep": true
     }
   ]
 }
