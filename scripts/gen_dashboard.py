@@ -67,6 +67,13 @@ try:
 except FileNotFoundError:
     DATA["harman_deps"] = {"updated_at": None, "updated_by": None, "items": {}, "extra": []}
 
+# What happened to that table over time (scripts/harman_history.py, daily workflow).
+try:
+    with open("harman_history.json", encoding="utf-8") as f:
+        DATA["harman_history"] = json.load(f)
+except FileNotFoundError:
+    DATA["harman_history"] = {}
+
 # The NR1LB tickets our bugs link to (scripts/fetch_nr1lb.py): status, title and Team.
 # Team "PM team" means MD owns the next step on that Harman ticket.
 try:
@@ -1633,6 +1640,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .hd-table input[data-hd-k=item] { min-width: 230px; }
   .hd-table textarea[data-hd-k=impact] { min-width: 300px; }
   .hd-table tr.hidden-row td { opacity: .45; }
+  .hh { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .hh details { margin-top: 12px; } .hh summary { cursor: pointer; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .hh .hh-old { color: var(--text-secondary); text-decoration: line-through; }
+  .hh .hh-what { white-space: pre-line; } .hh .hh-st { white-space: nowrap; }
   .hd-grp { margin: 14px 0 6px; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
   .hd-own { display: inline-block; padding: 1px 8px; border-radius: 9px; font-size: 11.5px; font-weight: 700; color: #fff; white-space: nowrap; }
   .hd-own.H { background: var(--critical); }
@@ -3072,6 +3083,33 @@ const STRINGS = {
   hd_none: { zh: '目前沒有 Pretest Fail case 在等 Harman 票。', en: 'No failing Pretest case is waiting on a Harman ticket.' },
   hd_tag_item: { zh: k => `Harman 標記(未連 NR1LB):${k}`, en: k => `Tagged Harman, no NR1LB link: ${k}` },
   hd_meta: { zh: (d, w) => `最後編輯:${d} by ${w}`, en: (d, w) => `Last edited ${d} by ${w}` },
+  hh_heading: { zh: '歷史', en: 'History' },
+  hh_caption: { zh: (a, b) => `上面表格的變化:手動編輯從 2026-12-16 起、每日自動紀錄從 ${a} 起,最後一次 ${b}。`, en: (a, b) => `What changed in the table above: hand edits since 2026-12-16, daily automatic record since ${a}, last run ${b}.` },
+  hh_caption_new: { zh: '上面表格的變化:手動編輯從 2026-12-16 起;每日自動紀錄從下一次更新開始。', en: 'What changed in the table above: hand edits since 2026-12-16; the daily automatic record starts with the next refresh.' },
+  hh_left: { zh: n => `已離開列表的票(${n})`, en: n => `Tickets no longer listed (${n})` },
+  hh_th_rec: { zh: '最後的紀錄', en: 'Last recorded' },
+  hh_th_why: { zh: '為什麼離開', en: 'Why it left' },
+  hh_th_next: { zh: '接著追蹤', en: 'Followed in' },
+  hh_th_when: { zh: '時間', en: 'When' },
+  hh_th_what: { zh: '改了什麼', en: 'Change' },
+  hh_th_bug: { zh: '卡住的 bug', en: 'Blocked bug' },
+  hh_th_closed: { zh: '結案日', en: 'Closed' },
+  hh_no_rec: { zh: '沒有手填內容', en: 'Nothing entered by hand' },
+  hh_same_bug: { zh: k => `卡住同一張 bug:${k}`, en: k => `Blocks the same bug: ${k}` },
+  hh_st_done: { zh: 'Jira 已關閉', en: 'Closed in Jira' },
+  hh_st_hidden: { zh: '手動隱藏', en: 'Hidden by hand' },
+  hh_st_gone: { zh: '沒有 Fail case 在等', en: 'No failing case waits on it' },
+  hh_log: { zh: n => `變更紀錄(${n})`, en: n => `Change log (${n})` },
+  hh_before: { zh: n => `建表前就結案的 Harman 票(${n})`, en: n => `Harman tickets closed before the table existed (${n})` },
+  hh_before_note: { zh: '這張表 2026-12-16 才建立。這些票是依 11 月以來的 Pretest 結果和 Jira 連結找回來的。', en: 'The table was created on 2026-12-16. These were traced from the Pretest results since November and their Jira links.' },
+  hh_ev_add: { zh: '開始手填 / 新增', en: 'Entered / added by hand' },
+  hh_ev_del: { zh: '手動刪除', en: 'Deleted by hand' },
+  hh_ev_in: { zh: '出現在列表', en: 'Appeared on the list' },
+  hh_ev_out: { zh: '離開列表:沒有 Fail case 在等', en: 'Left the list: no failing case waits on it' },
+  hh_ev_done: { zh: 'Jira 已關閉', en: 'Closed in Jira' },
+  hh_ev_reopen: { zh: 'Jira 重新開啟', en: 'Reopened in Jira' },
+  hh_ev_status: { zh: 'Jira 狀態', en: 'Jira status' },
+  hh_yes: { zh: '是', en: 'Yes' }, hh_no: { zh: '否', en: 'No' }, hh_auto: { zh: '自動', en: 'Auto' }, hh_empty: { zh: '(空白)', en: '(empty)' },
   hd_slide_sub: { zh: (d, src) => `更新 ${d} · Blocked cases 來自 ${src}`, en: (d, src) => `As of ${d} · blocked cases from ${src}` },
   hd_save_error: { zh: m => `儲存失敗:${m}`, en: m => `Could not save: ${m}` },
   pta_tab: { zh: p => `${p} 分析`, en: p => `${p} analysis` },
@@ -12680,6 +12718,88 @@ function hdViewHtml(plats) {
     <p class="caption" style="margin:0 0 4px">${esc(t('hd_caption', src[0] || '', src[1] || ''))}</p>
     ${HD.updated_at ? `<p class="caption" style="margin:0 0 10px">${esc(t('hd_meta', HD.updated_at.slice(0, 10), HD.updated_by || '?'))}</p>` : ''}
     <div data-hd-body>${hdTableHtml(plats)}</div>
+    ${HD_EDIT ? '' : hhHtml(plats)}
+  </div>`;
+}
+// --- History of the table above: harman_history.json, written by scripts/harman_history.py.
+// Tickets that are Done / hidden right now come from the live rows; the ones that no longer
+// block anything are only in the file.
+const HH = Object.assign({ since: '', last: '', rows: {}, notes: {}, before: [], edits: [], log: [] }, RAW.harman_history || {});
+function hhLink(k) { return /^[A-Z0-9]+-\d+$/.test(k) ? `<a href="${esc(ticketUrl(k))}" target="_blank" rel="noopener">${esc(k)}</a>` : esc(k); }
+function hhStatus(k, fallback) { return ((RAW.nr1lb || {})[k] || ptTicket(k) || {}).s || (ptTicket(k) || {}).status || fallback || ''; }
+function hhLeftRows(plats) {
+  const live = hdRows(plats), out = new Map();
+  live.filter(r => r.done || r.hide).forEach(r => {
+    const k = r.jira || r.key, h = HH.rows[k] || {}, state = r.done ? 'done' : 'hidden';
+    // An open ticket that blocks the same bug of ours is where the work goes on.
+    const nx = r.done ? live.filter(x => !x.done && !x.hide && [...x.md].some(b => r.md.has(b))).map(x => x.jira) : [];
+    const hid = HH.edits.filter(e => e.ch.some(c => c[0] === k && c[1] === 'hide' && c[3]));
+    out.set(k, { k, state, item: r.item, priority: r.priority, target: r.target, impact: r.impact, status: r.status, bugs: [...r.md],
+      left: state === 'done' ? (((RAW.nr1lb || {})[k] || {}).res || h.left || '') : ((hid.length ? hid[hid.length - 1].t.slice(0, 10) : '') || h.left || ''),
+      next: nx.length ? nx : (h.next || []) });
+  });
+  const shown = new Set(live.map(r => r.jira || r.key));
+  Object.entries(HH.rows).forEach(([k, h]) => {
+    if (!shown.has(k)) out.set(k, Object.assign({ next: [] }, h, { k, state: h.state === 'on' ? 'gone' : h.state, status: hhStatus(k, h.status) }));
+  });
+  // Hand-filled tickets that no failing case points at any more: only harman_deps.json has them.
+  Object.entries(HD.items || {}).forEach(([k, m]) => {
+    if (shown.has(k) || (out.has(k) && !m.hide) || !(m.hide || m.target || m.impact)) return;
+    const hid = HH.edits.filter(e => e.ch.some(c => c[0] === k && c[1] === 'hide' && c[3]));
+    const was = out.get(k) || {};
+    if (was.state === 'done') return;
+    out.set(k, { k, state: m.hide ? 'hidden' : 'gone', item: m.item, priority: m.priority, target: m.target, impact: m.impact, status: hhStatus(k),
+      bugs: was.bugs || [], next: was.next || [], left: m.hide && hid.length ? hid[hid.length - 1].t.slice(0, 10) : was.left || '' });
+  });
+  return [...out.values()].sort((a, b) => (b.left || '').localeCompare(a.left || '') || a.k.localeCompare(b.k));
+}
+function hhLogRows() {
+  const val = (f, v) => f === 'hide' ? t(v ? 'hh_yes' : 'hh_no') : f === 'owner' ? (v ? t('hd_own_' + v) : t('hh_auto')) : (v || t('hh_empty'));
+  const fld = f => ({ cat: t('hd_th_cat'), item: t('hd_th_item'), jira: 'Jira', owner: t('hd_th_owner'), priority: t('hd_th_prio'), target: t('hd_th_target'),
+    impact: t('hd_th_impact'), hide: t('hd_th_hide'), cpCases: t('hd_cases_ph', 'CP'), aaCases: t('hd_cases_ph', 'AA') })[f] || f;
+  const cs = v => `CP ${v[0]} / AA ${v[1]}`;
+  const ab = (a, b) => `<span class="hh-old">${esc(a)}</span> → ${esc(b)}`;
+  const out = [];
+  HH.edits.forEach(e => {
+    if (e.add.length) out.push({ d: e.t, ks: e.add, by: e.by, h: esc(t('hh_ev_add')) });
+    if (e.del.length) out.push({ d: e.t, ks: e.del, by: e.by, h: esc(t('hh_ev_del')) });
+    e.ch.forEach(c => out.push({ d: e.t, ks: [c[0]], by: e.by, h: `<b>${esc(fld(c[1]))}</b>: ${ab(val(c[1], c[2]), val(c[1], c[3]))}` }));
+  });
+  HH.log.forEach(x => {
+    const h = x.f === 'status' ? `<b>${esc(t('hh_ev_status'))}</b>: ${ab(x.a, x.b)}`
+      : x.f === 'owner' ? `<b>${esc(t('hd_th_owner'))}</b>: ${ab(val('owner', x.a), val('owner', x.b))}`
+      : x.f === 'cases' ? `<b>${esc(t('hd_th_cases'))}</b>: ${ab(cs(x.a), cs(x.b))}`
+      : esc(t('hh_ev_' + x.f)) + (x.b && x.f !== 'done' ? ` (${esc(x.b)})` : '');
+    out.push({ d: x.d, ks: [x.k], by: '', h });
+  });
+  return out.map((x, i) => [x, i]).sort((a, b) => b[0].d.localeCompare(a[0].d) || b[1] - a[1]).map(x => x[0]);
+}
+function hhHtml(plats) {
+  const left = hhLeftRows(plats), log = hhLogRows();
+  if (!left.length && !log.length && !HH.before.length) return '';
+  const zh = LANG === 'zh';
+  const nextHtml = r => {
+    const note = HH.notes[r.k] || {}, ks = [...new Set([...(r.next || []), ...(note.next || [])])];
+    return ks.map(k => { const s = hhStatus(k); return `<div>${hhLink(k)}${s ? ` <small>${esc(s)}</small>` : ''}</div>`; }).join('')
+      + (r.next && r.next.length ? `<div class="team">${esc(t('hh_same_bug', (r.bugs || []).join(', ')))}</div>` : '') || '—';
+  };
+  const rowsHtml = left.map(r => {
+    const n = HH.notes[r.k] || {};
+    const rec = [r.priority, r.target && `${t('hd_th_target')} ${r.target}`].filter(Boolean).join(' · ');
+    return `<tr><td>${hhLink(r.k)}<div class="team">${esc(r.status || '')}</div></td><td class="item">${esc(r.item || '')}</td>
+      <td class="imp">${rec ? `<div class="st">${esc(rec)}</div>` : ''}${hdImpactLines({ impact: r.impact }).map(l => `<div class="${l.cls}">${esc(l.t)}</div>`).join('') || (rec ? '' : `<div class="st">${esc(t('hh_no_rec'))}</div>`)}</td>
+      <td><b class="hh-st ${esc(r.state)}">${esc(t('hh_st_' + r.state))}</b>${r.left ? ` ${esc(r.left)}` : ''}${n.zh ? `<div>${esc(zh ? n.zh : n.en)}</div>` : ''}</td>
+      <td>${nextHtml(r)}</td></tr>`;
+  }).join('');
+  const table = (heads, body) => `<div class="table-wrap"><table class="hd-table"><thead><tr>${heads.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="hh">
+    <div class="pta-head">${esc(t('hh_heading'))}</div>
+    <p class="caption" style="margin:0 0 8px">${esc(HH.since ? t('hh_caption', HH.since, HH.last) : t('hh_caption_new'))}</p>
+    ${left.length ? `<div class="hd-grp">${esc(t('hh_left', left.length))}</div>` + table([t('hd_th_jira'), t('hd_th_item'), t('hh_th_rec'), t('hh_th_why'), t('hh_th_next')], rowsHtml) : ''}
+    ${log.length ? `<details><summary>${esc(t('hh_log', log.length))}</summary>` + table([t('hh_th_when'), t('hd_th_jira'), t('hh_th_what')],
+      log.map(x => `<tr><td style="white-space:nowrap">${esc(x.d)}${x.by ? `<div class="team">${esc(x.by)}</div>` : ''}</td><td>${x.ks.map(hhLink).join('<br>')}</td><td class="hh-what">${x.h}</td></tr>`).join('')) + '</details>' : ''}
+    ${HH.before.length ? `<details><summary>${esc(t('hh_before', HH.before.length))}</summary><p class="caption">${esc(t('hh_before_note'))}</p>` + table([t('hd_th_jira'), t('hd_th_item'), t('hh_th_bug'), t('hh_th_closed')],
+      HH.before.map(x => `<tr><td>${hhLink(x.k)}<div class="team">${esc(hhStatus(x.k, 'Done'))}</div></td><td class="item">${esc(x.t)}</td><td>${x.bugs.map(hhLink).join('<br>')}</td><td style="white-space:nowrap">${esc(x.d)}</td></tr>`).join('')) + '</details>' : ''}
   </div>`;
 }
 // Reads the edit-mode inputs back into HD (items for auto rows, extra for added rows).

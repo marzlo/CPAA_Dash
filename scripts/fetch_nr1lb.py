@@ -8,7 +8,8 @@ fields. The view needs the ticket's Team (customfield_10001): "PM team" there me
 ball is in MD's court, anything else means Harman owns the next step.
 
 Keys come from the "Linked Issues" column of every *_export.csv already fetched in this
-run, plus the Jira keys typed into harman_deps.json's extra rows. Runs after
+run, plus the Jira keys typed into harman_deps.json's extra rows and the tickets kept in
+harman_history.json (so a closed one that is reopened still shows its current status). Runs after
 fetch_jira.py and before build_data.py; needs the same JIRA_* environment variables.
 """
 import csv
@@ -49,6 +50,14 @@ def wanted_keys():
                 keys.add(k)
     except (FileNotFoundError, ValueError):
         pass
+    try:
+        with open("harman_history.json", encoding="utf-8") as f:
+            hist = json.load(f)
+        past = list(hist.get("rows") or {}) + [x.get("k", "") for x in hist.get("before") or []]
+        past += [k for n in (hist.get("notes") or {}).values() for k in n.get("next") or []]
+        keys.update(k for k in past if KEY_RE.match(k))
+    except (FileNotFoundError, ValueError):
+        pass
     return sorted(keys)
 
 
@@ -56,7 +65,7 @@ def main():
     keys = wanted_keys()
     out = {}
     url = f"https://{fetch_jira.JIRA_SITE}/rest/api/3/search/jql"
-    fields = ["summary", "status", "assignee", "priority", "duedate", "updated", TEAM_FIELD_ID]
+    fields = ["summary", "status", "assignee", "priority", "duedate", "updated", "resolutiondate", TEAM_FIELD_ID]
     for i in range(0, len(keys), 80):
         chunk = keys[i:i + 80]
         token = None
@@ -78,6 +87,7 @@ def main():
                     "pri": (f.get("priority") or {}).get("name", ""),
                     "due": f.get("duedate") or "",
                     "upd": (f.get("updated") or "")[:10],
+                    "res": (f.get("resolutiondate") or "")[:10],
                 }
             token = data.get("nextPageToken")
             if not token or not data.get("issues"):

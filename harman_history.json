@@ -1,0 +1,185 @@
+{
+ "rows": {
+  "NR1LB-251": {
+   "priority": "",
+   "target": "",
+   "impact": "",
+   "owner": "H",
+   "CP": 0,
+   "AA": 0,
+   "first": "2026-12-16",
+   "last": "",
+   "item": "ATS error: accessory took longer than 3 seconds to establish the CarPlay session",
+   "status": "Done",
+   "bugs": [
+    "NR1LT-7687"
+   ],
+   "state": "done",
+   "left": "2026-12-22",
+   "next": [
+    "NR1LB-360"
+   ]
+  },
+  "NR1LB-135": {
+   "priority": "",
+   "target": "",
+   "impact": "",
+   "owner": "M",
+   "CP": 0,
+   "AA": 0,
+   "first": "2026-12-16",
+   "last": "",
+   "item": "HU transitions to Idle after ending the Phone call while HU is in another screen",
+   "status": "Done",
+   "bugs": [
+    "NR1LT-8086"
+   ],
+   "state": "done",
+   "left": "2026-12-16",
+   "next": [
+    "NR1LB-366"
+   ]
+  }
+ },
+ "notes": {
+  "NR1LB-238": {
+   "zh": "Harman 以 Rejected 退回後關票,Jira 上沒有修正紀錄;改由 DTC 項目追蹤。",
+   "en": "Closed after Harman rejected it; no fix is recorded in Jira. Followed under the DTC items instead.",
+   "next": [
+    "NR1LD-1281"
+   ]
+  },
+  "NR1LT-7747": {
+   "zh": "AA 實驗室同意用熱啟動(STR)代替冷啟動測試,不用再追 Harman。",
+   "en": "The AA lab accepts hot boot (STR) in place of the cold boot test, so Harman is no longer chased."
+  }
+ },
+ "before": [
+  {
+   "k": "NR1LB-187",
+   "t": "[BSW-R6][Wifi] Miss the Hal/API of Wifi disconnection reason code",
+   "d": "2026-12-15",
+   "bugs": [
+    "NR1LT-4712",
+    "NR1LT-7385"
+   ]
+  },
+  {
+   "k": "NR1LB-199",
+   "t": "BT/AA HFP call: no downlink audio when the call starts while media is playing",
+   "d": "2026-12-15",
+   "bugs": [
+    "NR1LT-6908",
+    "NR1LT-6893"
+   ]
+  },
+  {
+   "k": "NR1LB-214",
+   "t": "Suspend does not happen, HU stays in standby state when Ign is off",
+   "d": "2026-12-02",
+   "bugs": [
+    "NR1LT-6874"
+   ]
+  },
+  {
+   "k": "NR1LB-205",
+   "t": "[PCTS-USB6] USB plug/unplug 3s timeout",
+   "d": "2026-11-04",
+   "bugs": [
+    "NR1LT-6924"
+   ]
+  },
+  {
+   "k": "NR1LB-119",
+   "t": "[USB Hub] USB HAL API set CarPlay mode failed with MediaHub (Mchip4916)",
+   "d": "2026-10-28",
+   "bugs": [
+    "NR1LT-6747"
+   ]
+  },
+  {
+   "k": "NR1LB-90",
+   "t": "CarPlay call: echo at far end, ECNR client never starts",
+   "d": "2026-09-04",
+   "bugs": [
+    "NR1LT-3385"
+   ]
+  }
+ ],
+ "edits": [
+  {
+   "t": "2026-12-16 02:27",
+   "by": "Leyo",
+   "add": [
+    "NR1LB-220",
+    "NR1LT-7747",
+    "NR1LB-284",
+    "NR1LB-255",
+    "NR1LB-238",
+    "NR1LD-1409"
+   ],
+   "del": [],
+   "ch": []
+  },
+  {
+   "t": "2026-12-22 18:23",
+   "by": "Leyo",
+   "add": [
+    "NR1LB-315",
+    "NR1LB-316"
+   ],
+   "del": [],
+   "ch": []
+  },
+  {
+   "t": "2026-12-22 18:28",
+   "by": "Leyo",
+   "add": [],
+   "del": [],
+   "ch": [
+    [
+     "NR1LT-7747",
+     "hide",
+     "",
+     true
+    ]
+   ]
+  },
+  {
+   "t": "2026-12-23 15:29",
+   "by": "Leyo",
+   "add": [
+    "NR1LB-322"
+   ],
+   "del": [],
+   "ch": []
+  },
+  {
+   "t": "2026-12-23 15:36",
+   "by": "Leyo",
+   "add": [],
+   "del": [],
+   "ch": [
+    [
+     "NR1LB-322",
+     "impact",
+     "Reverse camera is used in 10 CP and 5 AA cases; cases can still run, but there is no video\n[Harman] Root cause in earlyrvc (failsafe still active after handover); MR submitted Dec 18\n!Need the merge status and release version from Harman",
+     "Cases can still run, but there is no reverse camera video\n[Harman] Root cause in earlyrvc (failsafe still active after handover); MR submitted Dec 18\n!Need the merge status and release version from Harman"
+    ],
+    [
+     "NR1LB-322",
+     "cpCases",
+     "",
+     "58772 0560C E8879 81B22 3C2AD E1FF9 DF22B 872B3 4CFCF B38B7"
+    ],
+    [
+     "NR1LB-322",
+     "aaCases",
+     "",
+     "IBTVF02 IBTVF03 V10 V64 V66"
+    ]
+   ]
+  }
+ ],
+ "log": []
+}
