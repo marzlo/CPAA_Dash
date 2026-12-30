@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T07:35:49.000Z",
+  "updated_at": "2026-12-30T07:11:14.569Z",
   "updated_by": "Leyo",
   "items": {
     "NR1LB-220": {
@@ -8,7 +8,8 @@
       "priority": "High",
       "target": "R7",
       "impact": "MD in progress\nMDT/Harman will validate the latest changes",
-      "hide": false
+      "hide": false,
+      "owner": ""
     },
     "NR1LT-7747": {
       "cat": "CPAA Pretest",
@@ -16,7 +17,8 @@
       "priority": "Highest",
       "target": "TBD",
       "impact": "AA pretest ST0 needs 100 times cold boot script automatic test; it's time consuming and risky to do the manual test.\n!MD evaluating test via CAN command as alternative solution",
-      "hide": true
+      "hide": true,
+      "owner": ""
     },
     "NR1LB-284": {
       "cat": "CPAA Pretest",
@@ -24,71 +26,169 @@
       "priority": "Highest",
       "target": "TBD",
       "impact": "There was no log size issue for the ticket and Harman feedback could only in R7B.\n![Harman] Current behavior is working as per REQs [MD] No direct req in LTM",
-      "hide": false
+      "hide": false,
+      "owner": ""
+    },
+    "NR1LB-251": {
+      "cat": "CPAA Pretest",
+      "item": "ATS error: accessory took longer than 3 seconds to establish the CarPlay session. For accuracy, wait 5 seconds",
+      "priority": "Highest",
+      "target": "",
+      "impact": "",
+      "hide": false,
+      "owner": ""
+    },
+    "NR1LB-360": {
+      "cat": "CPAA Pretest",
+      "item": "ATS error: accessory took longer than 3 seconds to establish the CarPlay session. For improving iPhone18 CarPl",
+      "priority": "Highest",
+      "target": "",
+      "impact": "",
+      "hide": false,
+      "owner": ""
+    },
+    "NR1LB-296": {
+      "cat": "CPAA Pretest",
+      "item": "Music stutters / buzzing - audio output xrun on pcmMedia_ll_p and pcmChimeLoop_ll_p",
+      "priority": "Highest",
+      "target": "",
+      "impact": "",
+      "hide": false,
+      "owner": ""
+    },
+    "NR1LB-97": {
+      "cat": "CPAA Pretest",
+      "item": "[BSW-R5][VHAL] [ICS_KNOB_BROWSING]",
+      "priority": "Highest",
+      "target": "",
+      "impact": "",
+      "hide": false,
+      "owner": ""
+    },
+    "NR1LB-288": {
+      "cat": "CPAA Pretest",
+      "item": "bus0_media_out (non-MMAP): presentation position falls 20–30 ms behind its timestamp during playback. CarPlay ATS sample-rate failure",
+      "priority": "High",
+      "target": "",
+      "impact": "",
+      "hide": false,
+      "owner": ""
+    },
+    "NR1LB-366": {
+      "cat": "CPAA Pretest",
+      "item": "HU transitions to Idle after ending the Phone call while HU is in another screen",
+      "priority": "Highest",
+      "target": "",
+      "impact": "",
+      "hide": false,
+      "owner": ""
+    },
+    "NR1LB-249": {
+      "cat": "CPAA Pretest",
+      "item": "com.android.bluetooth",
+      "priority": "High",
+      "target": "",
+      "impact": "",
+      "hide": false,
+      "owner": ""
+    },
+    "NR1LB-331": {
+      "cat": "CPAA Pretest",
+      "item": "USB Error\"The USB packet ID is invalid/A NAK, STALL, or DATA0/1 packet was expected, but an IN packet was seen in",
+      "priority": "Medium",
+      "target": "",
+      "impact": "",
+      "hide": false,
+      "owner": ""
+    },
+    "NR1LB-135": {
+      "cat": "CPAA Pretest",
+      "item": "HU transitions to Idle after ending the Phone call while HU is in another screen",
+      "priority": "Medium",
+      "target": "",
+      "impact": "",
+      "hide": false,
+      "owner": ""
     }
   },
   "extra": [
     {
-      "id": "lb255",
-      "jira": "NR1LB-255",
-      "cat": "CPAA Pretest",
-      "item": "The duration from releasing the CP icon to CP screen display exceeds 500ms",
-      "priority": "High",
-      "target": "R7B Jan.15",
-      "impact": "!MD will provide the analysis of the log, target on Dec 9",
-      "hide": false
-    },
-    {
       "id": "lb322",
       "jira": "NR1LB-322",
+      "cpCases": "58772 0560C E8879 81B22 3C2AD E1FF9 DF22B 872B3 4CFCF B38B7",
+      "aaCases": "IBTVF02 IBTVF03 V10 V64 V66",
       "cat": "CPAA Pretest",
       "item": "Reverse camera shows a blue screen in R gear (NR1LT-8233)",
       "priority": "Highest",
       "target": "TBD",
       "impact": "Cases can still run, but there is no reverse camera video\n[Harman] Root cause in earlyrvc (failsafe still active after handover); MR submitted Dec 18\n!Need the merge status and release version from Harman",
       "hide": false,
-      "cpCases": "58772 0560C E8879 81B22 3C2AD E1FF9 DF22B 872B3 4CFCF B38B7",
-      "aaCases": "IBTVF02 IBTVF03 V10 V64 V66"
+      "owner": ""
     },
     {
-      "id": "lb238",
-      "jira": "NR1LB-238",
-      "cat": "ITU-T",
-      "item": "Internal amp vehicle: no sound",
-      "priority": "Highest",
-      "target": "Dec 28",
-      "impact": "!We need hot fix in early December\n!Harman feedback as Dec 28",
-      "hide": false
+      "id": "lb255",
+      "jira": "NR1LB-255",
+      "cpCases": "",
+      "aaCases": "",
+      "cat": "CPAA Pretest",
+      "item": "The duration from releasing the CP icon to CP screen display exceeds 500ms",
+      "priority": "High",
+      "target": "R7B Jan.15",
+      "impact": "!MD will provide the analysis of the log, target on Dec 9",
+      "hide": false,
+      "owner": ""
     },
     {
       "id": "ld1409",
       "jira": "NR1LD-1409",
+      "cpCases": "",
+      "aaCases": "",
       "cat": "ITU-T",
       "item": "External amp vehicle and bench: no sound (CR004)",
       "priority": "High",
       "target": "R7B Jan.15 (TBD)",
-      "impact": "!Need to follow the CR process, will feedback for the quotation by Dec 4\n!Implementation target R7B\n!Would it be possible to have pre-release also on Dec 28?",
-      "hide": false
-    },
-    {
-      "id": "lb315",
-      "jira": "NR1LB-315",
-      "cat": "Vehicle test",
-      "item": "CP Location: position freezes in tunnel, wrong speed / course",
-      "priority": "Medium",
-      "target": "TBD",
-      "impact": "!May block CP Location certification in January\nDec 8-9 road test: speed read up to 506 km/h\n[Harman] Possible IMU axis issue; needs full DR log\n![MD] Asked Harman to join next road test for logs",
-      "hide": false
+      "impact": "",
+      "hide": false,
+      "owner": ""
     },
     {
       "id": "lb316",
       "jira": "NR1LB-316",
+      "cpCases": "",
+      "aaCases": "",
       "cat": "Vehicle test",
       "item": "AA Sensor Log: GPS speed / position stuck, accelerometer axes wrong",
       "priority": "High",
       "target": "TBD",
       "impact": "Dec 10 drive: GPS speed stuck at 140.6 m/s\n[Harman] Possible IMU axis issue, affects DR / GPS\n![MD] Sent HU photo and config Dec 18, waiting for Harman",
-      "hide": false
+      "hide": false,
+      "owner": ""
+    },
+    {
+      "id": "lb315",
+      "jira": "NR1LB-315",
+      "cpCases": "",
+      "aaCases": "",
+      "cat": "Vehicle test",
+      "item": "CP Location: position freezes in tunnel, wrong speed / course",
+      "priority": "Medium",
+      "target": "TBD",
+      "impact": "!May block CP Location certification in January\nDec 8-9 road test: speed read up to 506 km/h\n[Harman] Possible IMU axis issue; needs full DR log\n![MD] Asked Harman to join next road test for logs",
+      "hide": false,
+      "owner": ""
+    },
+    {
+      "id": "lb238",
+      "jira": "NR1LB-238",
+      "cpCases": "",
+      "aaCases": "",
+      "cat": "ITU-T",
+      "item": "Internal amp vehicle: no sound",
+      "priority": "Highest",
+      "target": "Dec 28",
+      "impact": "!We need hot fix in early December\n!Harman feedback as Dec 28",
+      "hide": false,
+      "owner": ""
     }
   ]
 }
