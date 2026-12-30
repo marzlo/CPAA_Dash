@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11",
+  "updated": "2026-12-30",
   "summary": {
     "zh": [
       "CP Location 預計一月正式認證。慣導(Dead Reckoning)在工程上必須依賴陀螺儀 / 加速度 sensor 輸入才能運作。",
@@ -275,8 +275,8 @@
                 "en": "29 visible on average, 0 in use every time (median 21 later in the route)"
               },
               "cause": {
-                "zh": "核對當時 GNSS 定位狀態與每顆衛星的 usedInFix() 標記",
-                "en": "Check GNSS fix state and each satellite's usedInFix() flag at that time"
+                "zh": "車機 GNSS 內部的 usedInFix 正常，SmartProjection 轉送時漏掉這個標記（NR1LT-8656 分析）",
+                "en": "usedInFix is correct inside the head unit; SmartProjection drops the flag when forwarding (NR1LT-8656 analysis)"
               }
             },
             {
@@ -335,14 +335,13 @@
                 "en": "None match; state changed several times within 60 s of driving"
               },
               "cause": {
-                "zh": "需求待定",
-                "en": "Requirement to be decided"
+                "zh": "DD app 已算出 DrivingStatus，但 SmartProjection 沒有讀取並轉送給 AA（NR1LT-8657 分析）",
+                "en": "The DD app already builds DrivingStatus, but SmartProjection does not read it or forward it to AA (NR1LT-8657 analysis)"
               }
             },
             {
               "id": "S19",
               "status": "fail",
-              "ticket": "NR1LT-8447",
               "title": {
                 "zh": "日間 / 夜間模式",
                 "en": "Day / night mode"
@@ -383,7 +382,6 @@
             {
               "id": "S24",
               "status": "fail",
-              "ticket": "NR1LT-7996",
               "title": {
                 "zh": "油量 %、續航、低油量警告",
                 "en": "Fuel %, range, low-fuel warning"
@@ -404,7 +402,6 @@
             {
               "id": "S27",
               "status": "fail",
-              "ticket": "NR1LT-8447",
               "title": {
                 "zh": "感測器回報頻率限流",
                 "en": "Sensor rate limiting"
@@ -423,6 +420,153 @@
               }
             }
           ]
+        }
+      ],
+      "tracking": [
+        {
+          "ids": [
+            "11",
+            "12",
+            "13",
+            "16",
+            "S21"
+          ],
+          "issue": {
+            "zh": "IMU 軸向",
+            "en": "IMU axes"
+          },
+          "ticket": "NR1LB-316",
+          "state": {
+            "zh": "R7 已修，待驗證",
+            "en": "Fixed in R7, to be verified"
+          }
+        },
+        {
+          "ids": [
+            "06",
+            "21",
+            "S9",
+            "S10"
+          ],
+          "issue": {
+            "zh": "GPS 速度量化",
+            "en": "GPS speed quantised"
+          },
+          "ticket": "NR1LB-316",
+          "state": {
+            "zh": "追問中，等 VHAL 原始值",
+            "en": "Asking Harman; waiting for the raw VHAL value"
+          }
+        },
+        {
+          "ids": [
+            "17"
+          ],
+          "issue": {
+            "zh": "海拔漂移",
+            "en": "Altitude drift"
+          },
+          "ticket": "NR1LB-316",
+          "state": {
+            "zh": "包含在統包票內，需要更長的 log",
+            "en": "Covered by the umbrella ticket; needs a longer log"
+          }
+        },
+        {
+          "ids": [
+            "S7"
+          ],
+          "issue": {
+            "zh": "usedInFix = 0",
+            "en": "usedInFix = 0"
+          },
+          "ticket": "NR1LT-8656",
+          "state": {
+            "zh": "12/29 開票",
+            "en": "Ticket opened 12/29"
+          }
+        },
+        {
+          "ids": [
+            "S15"
+          ],
+          "issue": {
+            "zh": "DrivingStatus 未映射",
+            "en": "DrivingStatus not mapped"
+          },
+          "ticket": "NR1LT-8657",
+          "state": {
+            "zh": "12/29 開票",
+            "en": "Ticket opened 12/29"
+          }
+        },
+        {
+          "ids": [
+            "S19"
+          ],
+          "issue": {
+            "zh": "NightMode 未轉發",
+            "en": "NightMode not forwarded"
+          },
+          "ticket": "NR1LT-8447",
+          "state": {
+            "zh": "已完成",
+            "en": "Done"
+          }
+        },
+        {
+          "ids": [
+            "S27"
+          ],
+          "issue": {
+            "zh": "回報頻率 9.9 Hz",
+            "en": "Reported at 9.9 Hz"
+          },
+          "ticket": "NR1LT-8447",
+          "state": {
+            "zh": "已完成；有合規風險，認證沒過再 reopen",
+            "en": "Done; compliance risk, reopen if certification fails"
+          }
+        },
+        {
+          "ids": [
+            "S24"
+          ],
+          "issue": {
+            "zh": "油量不更新",
+            "en": "Fuel level not updating"
+          },
+          "ticket": "NR1LT-7996",
+          "state": {
+            "zh": "Ready for test",
+            "en": "Ready for test"
+          }
+        },
+        {
+          "ids": [
+            "S24"
+          ],
+          "issue": {
+            "zh": "低油量警告：測試條件不足",
+            "en": "Low-fuel warning: test condition not met"
+          },
+          "state": {
+            "zh": "不需開票，重測時確保油量低",
+            "en": "No ticket; make sure fuel is low in the re-test"
+          }
+        },
+        {
+          "ids": [
+            "S24"
+          ],
+          "issue": {
+            "zh": "續航 = 0：R6 未 release",
+            "en": "Range = 0: not released in R6"
+          },
+          "state": {
+            "zh": "不需開票，R7 後重測",
+            "en": "No ticket; re-test after R7"
+          }
         }
       ]
     },
@@ -486,14 +630,14 @@
           "待追問 Harman(NR1LB-315 / NR1LB-316):慣導依賴哪些 sensor 訊號、從哪條路徑讀取、Harman 內部是否有不經上層的直接通路、sensor 一月完成前後對慣導結果與 CP Location 時程的影響。",
           "隧道定位:進隧道前連續 5 秒、隧道中連續 6 秒座標完全不變,之後跳變 / 漂移,原始 NMEA 已核實(NR1LB-315,Harman)。",
           "City Route 車速:20:24:07 UTC 起 GPRMC 地速只剩 11 個固定值,642 筆中 545 筆 > 180 km/h(Harman 定位)。前 84% 正常。",
-          "Traverse 前進 / 後退航向、檔位,City Route 航向趨勢都正常;停車階段疑似航向跳變待核實。",
+          "Traverse 前進 / 後退航向、檔位,City Route 航向趨勢都正常;停車時 DR 與 GPRMC 航向相差 180°,已補入 NR1LB-315。",
           "Cycle Test 需補做真實冷、熱啟動。"
         ],
         "en": [
           "To ask Harman (NR1LB-315 / NR1LB-316): which sensor signals DR depends on, which path it reads them from, whether Harman has a direct internal path that bypasses the upper layer, and the impact on DR results and the CP Location schedule before and after the sensors land in January.",
           "Tunnel: coordinates frozen for 5 s before the tunnel and 6 s inside it, then jumps / drift; confirmed in raw NMEA (NR1LB-315, Harman).",
           "City-route speed: from 20:24:07 UTC GPRMC ground speed takes only 11 fixed values; 545 of 642 samples > 180 km/h (Harman location). The first 84% are fine.",
-          "Traverse forward / reverse heading, gear and city-route heading trend are fine; a possible heading jump while parked needs checking.",
+          "Traverse forward / reverse heading, gear and city-route heading trend are fine; while parked, DR heading and GPRMC course differ by 180°, added to NR1LB-315.",
           "Cycle test needs a real cold / warm boot retest."
         ]
       },
@@ -579,7 +723,6 @@
                 "zh": "Harman",
                 "en": "Harman"
               },
-              "ticket": "NR1LB-315",
               "title": {
                 "zh": "隧道 / Dead Reckoning:位置連續性",
                 "en": "Tunnel / dead reckoning: position continuity"
@@ -625,23 +768,80 @@
                 "en": "To verify"
               },
               "owner": {
-                "zh": "待分派",
-                "en": "Unassigned"
+                "zh": "Harman",
+                "en": "Harman"
               },
               "title": {
                 "zh": "Traverse:停車階段航向穩定性",
                 "en": "Traverse: heading while parked"
               },
               "result": {
-                "zh": "截圖中同一位置附近箭頭方向不一致,疑似停車時航向跳變",
-                "en": "Arrows near the same spot point different ways; possible heading jump while parked"
+                "zh": "停車時 DR 航向 0.41°（北）、GPRMC 航向 180.51°（南），各自穩定但相差 180°；另一台車機結果相同（12/29 分析）",
+                "en": "While parked, DR heading is 0.41° (north) and GPRMC course 180.51° (south): each stable, but 180° apart; a second head unit shows the same (12/29 analysis)"
               },
               "cause": {
-                "zh": "補齊對應時刻的 ATS / NMEA、車速、檔位與影片,先確認是否為靜止階段",
-                "en": "Collect ATS / NMEA, speed, gear and video for that moment; first confirm the car was stationary"
+                "zh": "GPRMC 航向是停車前留下的舊 GNSS 值；請 Harman 說明靜止時航向應取自哪個來源",
+                "en": "The GPRMC course is a stale GNSS value; Harman to state which source applies at standstill"
               }
             }
           ]
+        }
+      ],
+      "tracking": [
+        {
+          "ids": [
+            "05"
+          ],
+          "issue": {
+            "zh": "DRlib SIMDR ERR",
+            "en": "DRlib SIMDR ERR"
+          },
+          "ticket": "NR1LB-315",
+          "state": {
+            "zh": "等 Harman 派人跑車",
+            "en": "Waiting for Harman to join a road test"
+          }
+        },
+        {
+          "ids": [
+            "04"
+          ],
+          "issue": {
+            "zh": "GPRMC 速度量化",
+            "en": "GPRMC speed quantised"
+          },
+          "ticket": "NR1LB-315",
+          "state": {
+            "zh": "12/29 補入票內",
+            "en": "Added to the ticket 12/29"
+          }
+        },
+        {
+          "ids": [
+            "07"
+          ],
+          "issue": {
+            "zh": "航向 180° 偏差",
+            "en": "Heading off by 180°"
+          },
+          "ticket": "NR1LB-315",
+          "state": {
+            "zh": "12/29 補入票內",
+            "en": "Added to the ticket 12/29"
+          }
+        },
+        {
+          "ids": [
+            "06"
+          ],
+          "issue": {
+            "zh": "航向一致性",
+            "en": "Heading consistency"
+          },
+          "state": {
+            "zh": "不需開票，需重測，不是獨立 bug",
+            "en": "No ticket; needs a re-test, not a separate bug"
+          }
         }
       ]
     }

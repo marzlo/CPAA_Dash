@@ -1251,6 +1251,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   .vt-sec .stat-tile.fail .value { color: var(--critical); }
   .vt-sec .stat-tile.pass .value { color: var(--good); }
   .vt-sec .stat-tile.pending .value { color: #8a6200; }
+  .vt-h3 { font-size: 14px; margin: 14px 0 6px; }
+  .vt-trk-wrap { overflow-x: auto; margin-bottom: 12px; }
+  .vt-trk { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .vt-trk th { text-align: left; font-size: 12px; color: var(--text-secondary); font-weight: 600; padding: 6px 8px; white-space: nowrap; }
+  .vt-trk td { border-top: 1px solid var(--grid); padding: 7px 8px; vertical-align: top; }
+  .vt-trk td.k { white-space: nowrap; } .vt-trk td.c { min-width: 130px; }
+  .vt-trk a { color: var(--series-cp); }
+  .vt-go { border: 0; background: none; padding: 0; margin-right: 5px; font: inherit; font-weight: 700; color: var(--text-primary); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
   details.vt-group > summary, details.vt-item > summary { list-style: none; }
   details.vt-group > summary::-webkit-details-marker, details.vt-item > summary::-webkit-details-marker { display: none; }
   details.vt-group > summary::before, details.vt-item > summary::before { content: '▸'; color: var(--muted); display: inline-block;
@@ -2533,6 +2541,13 @@ const STRINGS = {
   vt_pending: { zh: '待確認', en: 'Pending' },
   vt_count: { zh: (f, p, w) => [f && `未通過 ${f}`, p && `正常 ${p}`, w && `待確認 ${w}`].filter(Boolean).join(' · '),
               en: (f, p, w) => [f && `${f} not passed`, p && `${p} OK`, w && `${w} pending`].filter(Boolean).join(' · ') },
+  vt_track: { zh: 'Test case 與追蹤票', en: 'Test cases and tracking tickets' },
+  vt_track_dt: { zh: '追蹤', en: 'Tracking' },
+  vt_no_ticket: { zh: '不需開票', en: 'No ticket' },
+  vt_th_case: { zh: 'Test case', en: 'Test case' },
+  vt_th_issue: { zh: '問題', en: 'Issue' },
+  vt_th_ticket: { zh: '追蹤票 / Jira 狀態', en: 'Ticket / Jira status' },
+  vt_th_state: { zh: '追蹤狀況', en: 'Tracking note' },
   vt_jira_status: { zh: 'Jira 目前狀態', en: 'Current Jira status' },
   vt_empty: { zh: '尚未建立 vehicle_test.json', en: 'vehicle_test.json has not been created yet' },
   tab_compare: { zh: '對照', en: 'Compare' },
@@ -13908,20 +13923,36 @@ function vtBadge(it) {
   const label = it.badge ? vtx(it.badge) : ({ fail: 'FAIL', pass: t('vt_pass'), pending: t('vt_pending') }[it.status] || it.status || '');
   return `<span class="badge ${cls}">${esc(label)}</span>`;
 }
-function vtItemHtml(it) {
+// sec.tracking maps test cases to tickets: one row per issue, {ids, issue, ticket?, state}.
+// The items take their tickets from it, so a case and the table never disagree.
+function vtTracks(sec, id) { return (sec.tracking || []).filter(r => r.ids.includes(id)); }
+function vtTrackHtml(sec) {
+  if (!(sec.tracking || []).length) return '';
+  const rows = sec.tracking.map(r => {
+    const st = r.ticket && jiraStatusOf(r.ticket);
+    const ids = r.ids.map(id => `<button type="button" class="vt-go" data-vt-go="${esc(sec.id + '|' + id)}">${esc((/^\d/.test(id) ? sec.id.toUpperCase() : '') + id)}</button>`).join(' ');
+    return `<tr><td class="c">${ids}</td><td>${vtText(vtx(r.issue))}</td><td class="k">${r.ticket ? vtTicketSt(r.ticket) : `<span class="caption">${esc(t('vt_no_ticket'))}</span>`}</td>
+      <td>${esc(st ? st.who : '')}</td><td>${vtText(vtx(r.state))}</td></tr>`;
+  }).join('');
+  return `<h3 class="vt-h3">${esc(t('vt_track'))}</h3><div class="vt-trk-wrap"><table class="vt-trk"><thead><tr><th>${esc(t('vt_th_case'))}</th><th>${esc(t('vt_th_issue'))}</th><th>${esc(t('vt_th_ticket'))}</th>
+    <th>${esc(t('th_assignee'))}</th><th>${esc(t('vt_th_state'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function vtItemHtml(it, sec) {
+  const tr = vtTracks(sec, it.id), keys = [...new Set(tr.map(r => r.ticket).concat(it.ticket).filter(Boolean))];
+  const track = tr.map(r => `${vtText(vtx(r.issue))}${r.ticket ? ' · ' + vtTicket(r.ticket) : ''} · ${vtText(vtx(r.state))}`).join('<br>');
   const rows = [['vt_expect', it.expect], ['vt_result', it.result], ['vt_cause', it.cause]]
-    .filter(([, v]) => vtx(v)).map(([k, v]) => `<dt>${esc(t(k))}</dt><dd>${vtText(vtx(v))}</dd>`).join('');
-  return `<details class="vt-item"><summary><span class="id">${esc(it.id || '')}</span>${vtBadge(it)}
-      <span>${vtText(vtx(it.title))}</span>${it.ticket ? `<span>${vtTicketSt(it.ticket)}</span>` : ''}
+    .filter(([, v]) => vtx(v)).map(([k, v]) => `<dt>${esc(t(k))}</dt><dd>${vtText(vtx(v))}</dd>`).join('') + (track ? `<dt>${esc(t('vt_track_dt'))}</dt><dd>${track}</dd>` : '');
+  return `<details class="vt-item" data-vt-item="${esc(sec.id + '|' + it.id)}"><summary><span class="id">${esc(it.id || '')}</span>${vtBadge(it)}
+      <span>${vtText(vtx(it.title))}</span>${keys.map(k => `<span>${vtTicketSt(k)}</span>`).join('')}
       ${it.owner ? `<span class="own">· ${esc(t('vt_owner'))}:${esc(vtx(it.owner))}</span>` : ''}</summary>
     ${rows ? `<dl>${rows}</dl>` : ''}</details>`;
 }
-function vtGroupHtml(g) {
+function vtGroupHtml(g, sec) {
   const n = s => (g.items || []).filter(it => it.status === s).length;
   return `<details class="vt-group"><summary><span>${esc(vtx(g.title))}</span>
       <span class="cnt">${esc(t('vt_count', n('fail'), n('pass'), n('pending')))}</span></summary>
     <div class="vt-group-body">${vtx(g.note) ? `<p class="note">${vtText(vtx(g.note))}</p>` : ''}
-      ${(g.items || []).map(vtItemHtml).join('')}</div></details>`;
+      ${(g.items || []).map(it => vtItemHtml(it, sec)).join('')}</div></details>`;
 }
 function vtSectionHtml(sec) {
   return `<section class="card vt-sec" data-vt-sec="${esc(sec.id || '')}">
@@ -13934,7 +13965,8 @@ function vtSectionHtml(sec) {
         <div class="label">${esc(vtx(st.label))}</div><div class="value">${esc(String(st.value ?? ''))}</div>
         <div class="sub">${esc(vtx(st.sub))}</div></div>`).join('')}</div>` : ''}
     ${vtList(sec.summary).length ? `<ul class="vt-sum">${vtList(sec.summary).map(x => `<li>${vtText(x)}</li>`).join('')}</ul>` : ''}
-    ${(sec.groups || []).map(vtGroupHtml).join('')}
+    ${vtTrackHtml(sec)}
+    ${(sec.groups || []).map(g => vtGroupHtml(g, sec)).join('')}
   </section>`;
 }
 function renderVehicleTestPanel() {
@@ -13962,6 +13994,12 @@ function renderVehicleTestPanel() {
   if (!panel.dataset.vtBound) {
     panel.dataset.vtBound = '1';
     panel.addEventListener('click', e => {
+      const go = e.target.closest('[data-vt-go]');
+      if (go) {
+        const it = [...panel.querySelectorAll('[data-vt-item]')].find(d => d.dataset.vtItem === go.dataset.vtGo);
+        if (it) { it.closest('.vt-group').open = true; it.open = true; it.scrollIntoView({ block: 'center' }); }
+        return;
+      }
       const b = e.target.closest('[data-vt-all]');
       if (!b) return;
       panel.querySelectorAll('details').forEach(d => { d.open = b.dataset.vtAll === '1'; });
